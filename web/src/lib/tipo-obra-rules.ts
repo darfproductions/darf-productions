@@ -29,7 +29,7 @@ export function boleteriaPorDefecto(tipo: TipoObra): boolean {
 }
 
 /** Páginas de boletería (se apagan todas juntas con con_boleteria). */
-export const PAGINAS_BOLETERIA = ["funciones", "mapa", "beneficios", "preventa", "descuentos", "boletos", "taquilla", "vendedores", "corte", "hoy", "puerta", "entregas"];
+export const PAGINAS_BOLETERIA = ["funciones", "mapa", "beneficios", "preventa", "descuentos", "boletos", "taquilla", "venta-fisica", "vendedores", "corte", "hoy", "puerta", "entregas"];
 
 // Qué página de la obra NO aplica a cada tipo (ids de panel-nav). Lo demás se ve igual que siempre.
 const NO_APLICA: Record<TipoObra, string[]> = {

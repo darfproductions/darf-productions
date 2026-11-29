@@ -236,7 +236,7 @@ export function boletosSubtabs(a: PanelAccessData, pid: string): SubTab[] {
 // 0127: Boletos en 3 secciones según el momento en que se usa cada cosa. Las rutas no cambian.
 const SECCIONES_BOLETOS: { id: string; label: string; items: string[] }[] = [
   { id: "preparar", label: "Preparar", items: ["funciones", "mapa", "beneficios", "preventa", "descuentos"] },
-  { id: "vender", label: "Vender", items: ["boletos", "taquilla", "vendedores", "corte"] },
+  { id: "vender", label: "Vender", items: ["boletos", "taquilla", "venta-fisica", "vendedores", "corte"] },
   { id: "dia", label: "Día de función", items: ["hoy", "puerta", "entregas"] },
 ];
 const ETIQUETA_BOLETOS: Record<string, string> = {
