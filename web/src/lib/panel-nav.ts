@@ -219,6 +219,8 @@ export function boletosSubtabs(a: PanelAccessData, pid: string): SubTab[] {
   return [
     { id: "boletos", label: "Ventas y órdenes", path: "boletos", show: can(a, pid, "ventas.ver") },
     { id: "taquilla", label: "Taquilla", path: "boletos/taquilla", show: can(a, pid, "ventas.operar") },
+    // 0169: lotes de boletos impresos para ferias y volanteo.
+    { id: "venta-fisica", label: "Venta física", path: "boletos/venta-fisica", show: can(a, pid, "ventas.operar") },
     { id: "funciones", label: "Funciones y horarios", path: "boletos/funciones", show: can(a, pid, "funciones.gestionar") || can(a, pid, "ventas.operar") },
     { id: "mapa", label: "Mapa de asientos", path: "boletos/mapa", show: can(a, pid, "funciones.gestionar") },
     // 0122: beneficios por zona (VIP: acceso anticipado, póster…) y su reporte de entregas.

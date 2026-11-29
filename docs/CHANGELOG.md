@@ -5,6 +5,31 @@ arquitectura, decisiones de producto). No es un changelog de cada commit —
 para eso está `git log`. Este documento registra *por qué* cambió algo, no
 solo *qué*.
 
+## 2026-11-29 — 0169: venta física con boletos impresos
+
+Diego vende en ferias y escuelas, donde la gente no compra en línea con un QR. Pidió apartar un bloque de asientos,
+imprimirlos para recortar y, al final, marcar cuáles se vendieron y liberar los que sobraron, sin que aparezcan como
+solicitudes de venta.
+
+Cómo funciona:
+- **Apartar** (`lote_fisico_crear`): toma los asientos libres y con precio de una sección, o de las filas elegidas.
+  - Los bloquea en `blocked_seats` y les da un QR y un folio en `lote_boletos`.
+  - No crea pedidos: no son solicitudes, no vencen y no cuentan como venta.
+- **Vender** (`lote_fisico_vender`): crea un pedido ya pagado por cada boleto, con su método de pago.
+  - El boleto lleva el mismo QR impreso y el asiento se desbloquea.
+  - Pasa en la puerta como cualquiera, y se busca por folio porque el folio va en el nombre del comprador.
+- **Liberar** (`lote_fisico_liberar`): desbloquea los que sobraron. Si ya no queda ninguno apartado, el lote se cierra.
+- En la puerta, un boleto impreso que no se marcó vendido sale «No encontrado».
+
+Pantallas:
+- Pestaña «Venta física» en Boletos: lotes y botón para apartar.
+- Página de cada lote: imprimir, y marcar vendidos o liberar.
+- `imprimir`: hojas carta de 6 u 8 boletos, a color (colores y logo del kit de la obra) o en blanco y negro.
+  - Doble cara: al frente el logo horizontal de DARF, el logo de la obra, el asiento y el QR; atrás la función, el
+    lugar, las puertas, la zona y el precio, el folio y el contacto.
+  - Los reversos van en espejo para voltear por el lado largo.
+  - El diseño lo aprobó Diego.
+
 ## 2026-11-24 — 0168: grupos de ensamble y documento del cast
 
 Diego, en la junta del cast de Teen Beach Movie, pidió:
