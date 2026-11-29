@@ -9,10 +9,9 @@ import { formatPerformanceDate } from "@/lib/productions";
 import { createClient } from "@/lib/supabase/server";
 import { precioBoleto, type LoteFisico } from "@/lib/venta-fisica-rules";
 import { MarcarLote } from "./MarcarLote";
+import { OpcionesImprimir } from "./OpcionesImprimir";
 
 export const metadata: Metadata = { title: "Lote de venta física" };
-
-const opcion = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Un lote: imprimir sus boletos y, después de la venta, marcar vendidos y liberar los que sobraron.
 export default async function Lote({ params, searchParams }: PageProps<"/panel/producciones/[id]/boletos/venta-fisica/[lote]">) {
@@ -25,7 +24,6 @@ export default async function Lote({ params, searchParams }: PageProps<"/panel/p
   const l = data as LoteFisico;
   const cuenta = (e: string) => l.boletos.filter((b) => b.estado === e);
   const apartados = cuenta("apartado"), vendidos = cuenta("vendido"), liberados = cuenta("liberado");
-  const imprimir = (n: number, modo: string) => `/panel/producciones/${id}/boletos/venta-fisica/${lote}/hojas?n=${n}&modo=${modo}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -44,12 +42,7 @@ export default async function Lote({ params, searchParams }: PageProps<"/panel/p
         <Card className="flex flex-col gap-3">
           <h3 className="titular text-lg">Imprimir boletos ({apartados.length})</h3>
           <p className="text-sm text-texto-2">Salen los apartados, a doble cara: frente con el logo, el asiento y el QR; reverso con la función, el lugar y el contacto. Se abre un PDF tamaño carta: imprímelo a doble cara volteando por el lado largo, al 100% (tamaño real, sin «ajustar a la página»), y recorta por las líneas punteadas.</p>
-          <div className="flex flex-wrap gap-2">
-            <a href={imprimir(8, "color")} target="_blank" rel="noopener" className={opcion}>8 por hoja · color</a>
-            <a href={imprimir(8, "bn")} target="_blank" rel="noopener" className={opcion}>8 por hoja · blanco y negro</a>
-            <a href={imprimir(6, "color")} target="_blank" rel="noopener" className={opcion}>6 por hoja · color</a>
-            <a href={imprimir(6, "bn")} target="_blank" rel="noopener" className={opcion}>6 por hoja · blanco y negro</a>
-          </div>
+          <OpcionesImprimir base={`/panel/producciones/${id}/boletos/venta-fisica/${lote}/hojas`} boletos={apartados.length} />
         </Card>
       )}
       <Card className="flex flex-col gap-3">
