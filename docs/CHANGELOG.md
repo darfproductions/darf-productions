@@ -5,6 +5,19 @@ arquitectura, decisiones de producto). No es un changelog de cada commit —
 para eso está `git log`. Este documento registra *por qué* cambió algo, no
 solo *qué*.
 
+## 2026-11-29 — 0170: venta física eligiendo en el mapa
+
+Diego no quería elegir el lote por la «sección» del asiento (centro, izquierda…), sino con el mapa y sus zonas
+(Preferente, VIP…), y poder seleccionar una fila completa.
+- `lote_fisico_crear_asientos(funcion, nombre, asientos)` aparta exactamente los asientos elegidos. Los que ya no
+  estén libres se saltan y se avisa cuántos.
+- Apartar usa el mapa de Taquilla con tres formas de elegir:
+  - un botón por zona con sus libres;
+  - tocar un asiento y luego «Seleccionar fila completa» (misma fila del mismo bloque);
+  - asientos sueltos.
+- En el boleto impreso y en la lista, «Sección» es la zona del mapa. `lote_fisico_crear`, por sección y filas, queda
+  sin usar.
+
 ## 2026-11-29 — 0169: venta física con boletos impresos
 
 Diego vende en ferias y escuelas, donde la gente no compra en línea con un QR. Pidió apartar un bloque de asientos,

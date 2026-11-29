@@ -21,6 +21,8 @@ describe("venta física", () => {
   });
 
   it("asiento sin sección ni fila", () => {
-    expect(partesAsiento({ seccion: null, fila: null, numero: null, asiento: "VIP-12" })).toEqual({ seccion: "—", fila: "—", numero: "VIP-12" });
+    expect(partesAsiento({ zona: null, seccion: null, fila: null, numero: null, asiento: "VIP-12" })).toEqual({ seccion: "—", fila: "—", numero: "VIP-12" });
+    // La sección del boleto es la zona del mapa, no el bloque (centro, izquierda…).
+    expect(partesAsiento({ zona: "Preferente", seccion: "Centro", fila: "F", numero: 11, asiento: "x" }).seccion).toBe("Preferente");
   });
 });
