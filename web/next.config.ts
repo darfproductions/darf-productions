@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
     "/wallet/apple/**": ["./public/marca/**", "./public/producciones/**"],
     // Medallas (0103/0104): se dibujan con Montserrat (assets/fuentes).
     "/medalla/**": ["./assets/fuentes/**"],
+    // Hojas de boletos impresos: se dibujan con Montserrat.
+    "/panel/producciones/*/boletos/venta-fisica/*/hojas": ["./assets/fuentes/**"],
   },
   images: {
     remotePatterns: supabaseHost

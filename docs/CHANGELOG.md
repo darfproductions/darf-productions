@@ -5,6 +5,11 @@ arquitectura, decisiones de producto). No es un changelog de cada commit —
 para eso está `git log`. Este documento registra *por qué* cambió algo, no
 solo *qué*.
 
+## 2026-11-29 — Venta física: hojas como PDF carta
+
+- Las hojas de boletos impresos ahora se descargan como **PDF tamaño carta** hecho en el servidor (`lib/hojas-boletos.tsx`): cada hoja se dibuja con el diseño aprobado y Montserrat (como la medalla, con ImageResponse) y el PDF la pone a tamaño carta. En blanco y negro los logos van en negro sólido. Se agregan Montserrat Regular y Bold a `assets/fuentes`. Como página web, Safari y el iPhone la escalaban y la partían (61–65 páginas); el PDF trae una página de frentes y una de reversos (en espejo) por hoja.
+- Sin migración.
+
 ## 2026-11-29 — 0170: venta física eligiendo en el mapa
 
 Diego no quería elegir el lote por la «sección» del asiento (centro, izquierda…), sino con el mapa y sus zonas

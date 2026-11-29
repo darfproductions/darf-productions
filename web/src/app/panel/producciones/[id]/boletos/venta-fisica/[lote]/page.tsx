@@ -43,12 +43,12 @@ export default async function Lote({ params, searchParams }: PageProps<"/panel/p
       {apartados.length > 0 && (
         <Card className="flex flex-col gap-3">
           <h3 className="titular text-lg">Imprimir boletos ({apartados.length})</h3>
-          <p className="text-sm text-texto-2">Salen los apartados, a doble cara: frente con el logo, el asiento y el QR; reverso con la función, el lugar y el contacto. Imprime a doble cara volteando por el lado largo y recorta por las líneas punteadas.</p>
+          <p className="text-sm text-texto-2">Salen los apartados, a doble cara: frente con el logo, el asiento y el QR; reverso con la función, el lugar y el contacto. Se abre un PDF tamaño carta: imprímelo a doble cara volteando por el lado largo, al 100% (tamaño real, sin «ajustar a la página»), y recorta por las líneas punteadas.</p>
           <div className="flex flex-wrap gap-2">
-            <a href={imprimir(8, "color")} className={opcion}>8 por hoja · color</a>
-            <a href={imprimir(8, "bn")} className={opcion}>8 por hoja · blanco y negro</a>
-            <a href={imprimir(6, "color")} className={opcion}>6 por hoja · color</a>
-            <a href={imprimir(6, "bn")} className={opcion}>6 por hoja · blanco y negro</a>
+            <a href={imprimir(8, "color")} target="_blank" rel="noopener" className={opcion}>8 por hoja · color</a>
+            <a href={imprimir(8, "bn")} target="_blank" rel="noopener" className={opcion}>8 por hoja · blanco y negro</a>
+            <a href={imprimir(6, "color")} target="_blank" rel="noopener" className={opcion}>6 por hoja · color</a>
+            <a href={imprimir(6, "bn")} target="_blank" rel="noopener" className={opcion}>6 por hoja · blanco y negro</a>
           </div>
         </Card>
       )}
