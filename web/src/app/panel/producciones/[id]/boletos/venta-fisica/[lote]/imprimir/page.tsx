@@ -39,7 +39,7 @@ export default async function Imprimir({ params, searchParams }: PageProps<"/pan
   const c = tema ? { fondo: tema.fondo, sup: tema.superficie, texto: tema.texto, acento: tema.acento } : { fondo: ESTILO_DARF.fondo, sup: ESTILO_DARF.superficie, texto: ESTILO_DARF.texto, acento: ESTILO_DARF.acento };
   const logoObra = tema?.logo ?? null;
   const { h } = await horarioDeFuncion(l.funcion_id, id);
-  const web = (env.siteUrl || "https://darfproductions.com").replace(/^https?:\/\//, "");
+  const web = (env.siteUrl || "https://darfproductions.com").replace(/^https?:\/\//, "").replace(/^www\./, "");
   const ig = CONTACT_CHANNELS.find((x) => x.channel === "instagram")?.handle ?? "";
   const tt = CONTACT_CHANNELS.find((x) => x.channel === "tiktok")?.handle ?? "";
   const wa = whatsappDisplay(env.whatsapp);

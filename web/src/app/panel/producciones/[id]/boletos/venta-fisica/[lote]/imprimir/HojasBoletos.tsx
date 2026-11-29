@@ -48,24 +48,25 @@ export function HojasBoletos({ boletos, qrs, n, bn, d }: { boletos: BoletoFisico
   .folio { font-size: 7.5pt; font-weight: 800; letter-spacing: .1em; }
   .r .b { flex-direction: column; justify-content: space-between; padding: 0.16in 0.18in; gap: 6px; }
   .r .cuando { font-weight: 900; line-height: 1.1; font-size: 14pt; }
-  .r .chip { font-size: 9pt; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .r .vf-chip { font-size: 9pt; font-weight: 800; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
   .r .nota { font-size: 8pt; line-height: 1.3; }
-  .r .contacto { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 2px 10px; white-space: nowrap; font-size: 8.3pt; line-height: 1.45; padding-top: 5px; }
+  .r .contacto { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 16px; row-gap: 2px; font-size: 7.8pt; line-height: 1.45; padding-top: 5px; }
+  .r .contacto span { white-space: nowrap; }
   .r .contacto b { font-weight: 800; }
   .h6 .asiento b { font-size: 20pt; } .h6 .lado { width: 1.7in; } .h6 .lado img { width: 1.45in; height: 1.45in; }
-  .h6 .r .cuando { font-size: 17pt; } .h6 .r .contacto, .h6 .r .nota { font-size: 10pt; }
+  .h6 .r .cuando { font-size: 17pt; } .h6 .r .nota { font-size: 10pt; } .h6 .r .contacto { font-size: 9.2pt; }
   .c .b { background: ${c.fondo}; color: ${c.texto}; }
   .c .asiento div { background: ${c.sup}; } .c .asiento small { color: ${c.acento}; }
   .c .lado { background: ${c.acento}; color: ${textoSobre(c.acento)}; } .c .lado img { background: #fff; padding: 5px; border-radius: 5px; }
   .c .obra-txt { color: ${c.acento}; }
-  .c.r .chip { background: ${c.acento}; color: ${textoSobre(c.acento)}; } .c.r .nota { opacity: .8; }
+  .c.r .vf-chip { background: ${c.acento}; color: ${textoSobre(c.acento)}; } .c.r .nota { opacity: .8; }
   .c.r .contacto { border-top: 1px solid ${c.sup}; } .c.r .contacto b { color: ${c.acento}; }
   .n .b { background: #fff; color: #000; border: 2px solid #000; }
   .n .darf-h { filter: brightness(0); }
   .n .obra-logo img { filter: grayscale(1) brightness(.45) contrast(2.2); }
   .n .asiento div { border: 1.5px solid #000; }
   .n .lado { border-left: 2px dashed #000; }
-  .n.r .chip { border: 1.5px solid #000; } .n.r .contacto { border-top: 1px solid #000; }
+  .n.r .vf-chip { border: 1.5px solid #000; } .n.r .contacto { border-top: 1px solid #000; }
   `;
 
   const frente = (b: BoletoFisico) => {
@@ -93,13 +94,14 @@ export function HojasBoletos({ boletos, qrs, n, bn, d }: { boletos: BoletoFisico
         {h && <p style={{ fontSize: n === 6 ? "11pt" : "9.5pt" }}>Puertas {hora(h.puertas)}</p>}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <span className="chip">{b.zona ? `${b.zona} · ` : ""}{precioBoleto(Number(b.precio))}</span>
+        <span className="vf-chip">{b.zona ? `${b.zona} · ` : ""}{precioBoleto(Number(b.precio))}</span>
         <span style={{ fontSize: "8pt", fontWeight: 800, letterSpacing: ".08em" }}>{b.folio}</span>
       </div>
       <p className="nota">Presenta el QR del frente en la entrada. Cada boleto es para una persona y solo para esta función.</p>
+      {/* Arriba web y TikTok, abajo IG y WhatsApp: la segunda columna empieza a la izquierda para que el número quepa. */}
       <div className="contacto">
-        <span><b>Web</b> {web}</span>{wa ? <span><b>WhatsApp</b> {wa}</span> : <span />}
-        {ig && <span><b>IG</b> {ig}</span>}{tt && <span><b>TikTok</b> {tt}</span>}
+        <span><b>Web</b> {web}</span><span>{tt && <><b>TikTok</b> {tt}</>}</span>
+        <span>{ig && <><b>IG</b> {ig}</>}</span><span>{wa && <><b>WhatsApp</b> {wa}</>}</span>
       </div>
     </div></div>
   ) : <div key={`vacia-${i}`} className="celda vacia" />;
