@@ -25,7 +25,7 @@ export default async function Lote({ params, searchParams }: PageProps<"/panel/p
   const l = data as LoteFisico;
   const cuenta = (e: string) => l.boletos.filter((b) => b.estado === e);
   const apartados = cuenta("apartado"), vendidos = cuenta("vendido"), liberados = cuenta("liberado");
-  const imprimir = (n: number, modo: string) => `/panel/producciones/${id}/boletos/venta-fisica/${lote}/imprimir?n=${n}&modo=${modo}`;
+  const imprimir = (n: number, modo: string) => `/panel/producciones/${id}/boletos/venta-fisica/${lote}/hojas?n=${n}&modo=${modo}`;
 
   return (
     <div className="flex flex-col gap-4">
