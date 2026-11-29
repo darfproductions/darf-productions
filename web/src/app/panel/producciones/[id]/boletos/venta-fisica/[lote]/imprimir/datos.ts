@@ -1,8 +1,7 @@
 import { CONTACT_CHANNELS, whatsappDisplay } from "@/content/contacto";
 import { env } from "@/lib/env";
 import { horarioDeFuncion } from "@/lib/logistica";
-import type { DatosPdf, LogosPdf } from "@/lib/pdf-hojas";
-import { prepararLogos } from "@/lib/pdf-logos";
+import { prepararLogos, type DatosHojas, type LogosHojas } from "@/lib/hojas-boletos";
 import { getTheme } from "@/lib/productions";
 import { createClient } from "@/lib/supabase/server";
 import { ESTILO_DARF } from "@/lib/ticket-design";
@@ -11,7 +10,7 @@ import type { BoletoFisico, LoteFisico } from "@/lib/venta-fisica-rules";
 // Lo que necesitan las hojas de un lote: boletos apartados, colores y logo de la obra, horario y contacto.
 // La base revisa el permiso (lote_fisico_detalle pide ventas.operar).
 export async function cargarHojas(pid: string, lote: string):
-  Promise<{ ok: false; message: string } | { ok: true; lote: LoteFisico; boletos: BoletoFisico[]; d: DatosPdf; logoObra: string | null }> {
+  Promise<{ ok: false; message: string } | { ok: true; lote: LoteFisico; boletos: BoletoFisico[]; d: DatosHojas; logoObra: string | null }> {
   const supabase = await createClient();
   const [{ data, error }, { data: kit }] = await Promise.all([
     supabase.rpc("lote_fisico_detalle", { p_lote: lote }),
@@ -44,12 +43,12 @@ async function bajar(url: string): Promise<Buffer | null> {
   }
 }
 
-/** Logos del PDF: baja el SVG de DARF (de /public) y el de la obra, y los convierte a JPEG (lib/pdf-logos).
+/** Logos de las hojas: baja el SVG de DARF (de /public) y el de la obra, y los deja listos (lib/hojas-boletos).
  *  `origen` es el dominio del sitio. */
-export async function logosPdf(origen: string, logoObra: string | null, bn: boolean, fondo: string): Promise<LogosPdf> {
+export async function logosHojas(origen: string, logoObra: string | null, bn: boolean): Promise<LogosHojas> {
   const [darf, obra] = await Promise.all([
     bajar(new URL("/marca/darf-horizontal-blanco.svg", origen).toString()),
     logoObra ? bajar(logoObra.startsWith("http") ? logoObra : new URL(logoObra, origen).toString()) : Promise.resolve(null),
   ]);
-  return prepararLogos(darf, obra, bn, fondo);
+  return prepararLogos(darf ? darf.toString("utf8") : null, obra, bn);
 }
