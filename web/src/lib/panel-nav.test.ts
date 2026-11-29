@@ -195,7 +195,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(bol.tabs.map((t) => t.label)).toEqual(["Preparar", "Vender", "Día de función"]);
     expect(bol.tabs.map((t) => t.items?.map((i) => i.label))).toEqual([
       ["Funciones y horarios", "Zonas y mapa", "Beneficios", "Preventa privada", "Descuentos"],
-      ["Órdenes", "Taquilla", "Vendedores", "Corte de caja"],
+      ["Órdenes", "Taquilla", "Venta física", "Vendedores", "Corte de caja"],
       ["Hoy", "Puerta", "Entregas de beneficios"],
     ]);
     expect(bol.path).toBe("boletos/funciones");
@@ -238,7 +238,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(productionGroups(taquillaG, "showman").map((x) => x.id)).toEqual(["resumen", "boletos", "mas"]);
     expect(productionGroups(taquillaG, "showman").find((x) => x.id === "boletos")?.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([
       ["preparar", ["funciones", "beneficios", "preventa"]],
-      ["vender", ["boletos", "taquilla", "vendedores", "corte"]],
+      ["vender", ["boletos", "taquilla", "venta-fisica", "vendedores", "corte"]],
       ["dia", ["hoy", "entregas"]],
     ]);
   });
@@ -260,7 +260,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     const gv = productionGroups(directorG, "showman", false, { tipo: "escuela", con_boleteria: true });
     expect(gv.map((x) => x.id)).toContain("boletos");
     expect(gv.find((x) => x.id === "boletos")!.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([
-      ["preparar", ["funciones", "mapa", "descuentos"]], ["vender", ["boletos", "taquilla", "corte"]], ["dia", ["hoy", "puerta", "entregas"]],
+      ["preparar", ["funciones", "mapa", "descuentos"]], ["vender", ["boletos", "taquilla", "venta-fisica", "corte"]], ["dia", ["hoy", "puerta", "entregas"]],
     ]);
     // Profesional (Showman): solo Cuotas, Adeudos y Evaluaciones van a Más.
     const gp = productionGroups(directorG, "showman", false, { tipo: "profesional", con_boleteria: true });
