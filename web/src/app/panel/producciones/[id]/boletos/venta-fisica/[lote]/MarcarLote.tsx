@@ -67,8 +67,8 @@ export function MarcarLote({ pid, lote, boletos }: { pid: string; lote: string; 
             <label className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${b.estado === "apartado" ? "cursor-pointer" : ""} ${sel.has(b.id) ? "border-texto bg-white/5" : "border-white/10"}`}>
               {b.estado === "apartado" && <input type="checkbox" checked={sel.has(b.id)} onChange={() => cambiar(b.id)} className="h-5 w-5 shrink-0" />}
               <span className="min-w-0 flex-1">
-                <b>{b.seccion ? `${b.seccion} · ` : ""}Fila {b.fila || "—"} · {b.numero ?? b.asiento}</b>
-                <span className="block text-xs text-texto-3">{b.folio} · {b.zona ?? ""} {precioBoleto(Number(b.precio))}{b.orden ? ` · orden ${b.orden}` : ""}</span>
+                <b>{b.zona ?? b.seccion ?? ""} · Fila {b.fila || "—"} · {b.numero ?? b.asiento}</b>
+                <span className="block text-xs text-texto-3">{b.folio} · {precioBoleto(Number(b.precio))}{b.orden ? ` · orden ${b.orden}` : ""}</span>
               </span>
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${CLASE[b.estado]}`}>{ESTADO[b.estado]}</span>
             </label>

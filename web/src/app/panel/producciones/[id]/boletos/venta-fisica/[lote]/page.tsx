@@ -15,8 +15,9 @@ export const metadata: Metadata = { title: "Lote de venta física" };
 const opcion = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Un lote: imprimir sus boletos y, después de la venta, marcar vendidos y liberar los que sobraron.
-export default async function Lote({ params }: PageProps<"/panel/producciones/[id]/boletos/venta-fisica/[lote]">) {
+export default async function Lote({ params, searchParams }: PageProps<"/panel/producciones/[id]/boletos/venta-fisica/[lote]">) {
   const { id, lote } = await params;
+  const omitidos = Number((await searchParams).omitidos ?? 0) || 0;
   const access = await requirePanel(`/panel/producciones/${id}/boletos/venta-fisica`);
   if (!can(access, id, "ventas.operar")) redirect(salidaBoletos(access, id, "boletos/venta-fisica"));
   const { data, error } = await (await createClient()).rpc("lote_fisico_detalle", { p_lote: lote });
@@ -29,6 +30,7 @@ export default async function Lote({ params }: PageProps<"/panel/producciones/[i
   return (
     <div className="flex flex-col gap-4">
       <Link href={`/panel/producciones/${id}/boletos/venta-fisica`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Venta física</Link>
+      {omitidos > 0 && <Card className="text-sm text-aviso">{omitidos} {omitidos === 1 ? "asiento ya no estaba libre (alguien lo compró mientras tanto) y no se apartó" : "asientos ya no estaban libres (alguien los compró mientras tanto) y no se apartaron"}.</Card>}
       <Card className="flex flex-col gap-2">
         <h2 className="titular text-2xl">{l.nombre}</h2>
         <p className="text-sm text-texto-2">{l.obra} · {formatPerformanceDate(l.inicia)}{l.lugar ? ` · ${l.lugar}` : ""}</p>

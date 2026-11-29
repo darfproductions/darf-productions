@@ -29,7 +29,7 @@ export default async function VentaFisica({ params }: PageProps<"/panel/producci
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3">
         <h2 className="titular text-xl">Apartar boletos para venta física</h2>
-        <p className="text-sm text-texto-2">Para ferias, escuelas o volanteo. Eliges una sección (o algunas filas), los asientos libres se bloquean y se imprimen con su QR, 6 u 8 por hoja. Después marcas cuáles se vendieron (quedan pagados y pasan en la puerta) y liberas los que sobraron. No aparecen como solicitudes de venta.</p>
+        <p className="text-sm text-texto-2">Para ferias, escuelas o volanteo. Eliges en el mapa toda una zona, filas completas o asientos sueltos; se bloquean y se imprimen con su QR, 6 u 8 por hoja. Después marcas cuáles se vendieron (quedan pagados y pasan en la puerta) y liberas los que sobraron. No aparecen como solicitudes de venta.</p>
         <NuevoLote pid={id} funciones={funciones} />
       </Card>
       <Card className="flex flex-col gap-3">

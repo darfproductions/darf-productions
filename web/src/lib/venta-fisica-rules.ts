@@ -39,7 +39,8 @@ export function precioBoleto(n: number): string {
   return `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
 }
 
-/** Texto del asiento cuando no hay sección/fila/número: la etiqueta completa. */
-export function partesAsiento(b: Pick<BoletoFisico, "seccion" | "fila" | "numero" | "asiento">): { seccion: string; fila: string; numero: string } {
-  return { seccion: b.seccion || "—", fila: b.fila || "—", numero: b.numero != null ? String(b.numero) : b.asiento };
+/** Lo que va en los recuadros del boleto. «Sección» es la zona del mapa (Preferente, VIP…); si el asiento no tiene
+ *  zona, el bloque. Sin número, la etiqueta completa. */
+export function partesAsiento(b: Pick<BoletoFisico, "zona" | "seccion" | "fila" | "numero" | "asiento">): { seccion: string; fila: string; numero: string } {
+  return { seccion: b.zona || b.seccion || "—", fila: b.fila || "—", numero: b.numero != null ? String(b.numero) : b.asiento };
 }
