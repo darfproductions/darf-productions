@@ -140,6 +140,8 @@ export const PRODUCTION_TABS: Tab[] = [
   { id: "preguntas", label: "Preguntas frecuentes", path: "preguntas", perms: ["obra.editar", "comunicados.enviar"], etapa: null },
   { id: "comunicados", label: "Comunicados", path: "comunicados", perms: ["comunicados.enviar"], etapa: null },
   { id: "equipo", label: "Equipo", path: "equipo", perms: ["equipo.gestionar"], etapa: null },
+  // 0171: tareas con fotos para el equipo y el elenco.
+  { id: "tareas", label: "Tareas", path: "tareas", perms: ["equipo.gestionar"], etapa: null },
   { id: "evaluaciones", label: "Evaluaciones", path: "evaluaciones", perms: ["rubrica.gestionar", "rubrica.proponer"], etapa: null },
   { id: "boletos", label: "Funciones y boletos", path: "boletos", perms: ["ventas.ver", "ventas.operar", "funciones.gestionar", "descuentos.gestionar", "vendedores.gestionar"], etapa: null },
   { id: "puerta", label: "Puerta", path: "puerta", perms: ["puerta.validar"], etapa: null },
@@ -181,7 +183,7 @@ const GRUPOS: { id: GrupoObra; label: string; secciones: { id: string; label: st
   { id: "gente", label: "Equipo y elenco", secciones: [
     { id: "sec-elenco", label: "Elenco", items: ["elenco"] },
     { id: "sec-integrantes", label: "Integrantes", items: ["expedientes", "cuotas", "adeudos", "solicitudes", "evaluaciones"] },
-    { id: "sec-equipo", label: "Equipo", items: ["equipo", "permisos"] },
+    { id: "sec-equipo", label: "Equipo", items: ["equipo", "tareas", "permisos"] },
   ] },
   { id: "ensayos", label: "Ensayos", secciones: [{ id: "sec-ensayos", label: "", items: ["ensayos", "comunicados", "materiales", "preguntas"] }] },
   { id: "audiciones", label: "Audiciones", secciones: [{ id: "sec-audiciones", label: "", items: ["audiciones"] }] },

@@ -39,7 +39,7 @@ describe("pestañas de la obra", () => {
     const tabs = ids(director, "hsm");
     expect(tabs[0]).toBe("resumen");
     expect(tabs.slice(-2)).toEqual(["permisos", "guia"]);
-    expect(tabs).toHaveLength(22);
+    expect(tabs).toHaveLength(23);
   });
 });
 
@@ -207,7 +207,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(sec("gente")).toEqual([
       ["Elenco", ["Elenco y equipos"]],
       ["Integrantes", ["Expedientes", "Cuotas y recaudación", "Adeudos", "Solicitudes", "Evaluaciones"]],
-      ["Equipo", ["Notas y juntas", "Permisos"]],
+      ["Equipo", ["Notas y juntas", "Tareas", "Permisos"]],
     ]);
     expect(sec("ensayos")).toEqual([["", ["Ensayos", "Avisos al elenco", "Materiales", "Preguntas"]]]);
     expect(sec("audiciones")).toEqual([["", ["Audiciones"]]]);

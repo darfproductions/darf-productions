@@ -15,6 +15,7 @@ export const PUSH_TIPOS: { id: string; label: string }[] = [
   { id: "cambio", label: "Cambios de configuración" },
   { id: "anuncio", label: "Anuncios: cuando se revela algo que pediste que te avisáramos" },
   { id: "fanzone", label: "Fan Zone: preventas y novedades del Club Fan" },
+  { id: "tarea", label: "Tareas: las que me asignan y las que marcan listas" },
 ];
 
 export type PushInfo = { publicKey: string | null; apagados: string[] };
@@ -39,4 +40,5 @@ export const PUSH_TIPOS_CUENTA: { id: string; label: string }[] = [
   { id: "equipo", label: "Avisos, materiales, notas y juntas de mi equipo" },
   { id: "anuncio", label: "Anuncios: cuando se revela algo que pediste que te avisáramos" },
   { id: "fanzone", label: "Fan Zone: preventas y novedades del Club Fan" },
+  { id: "tarea", label: "Tareas que me asignan en mi obra" },
 ];
