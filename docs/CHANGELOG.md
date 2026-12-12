@@ -5,6 +5,12 @@ arquitectura, decisiones de producto). No es un changelog de cada commit —
 para eso está `git log`. Este documento registra *por qué* cambió algo, no
 solo *qué*.
 
+## 2026-12-12 — 0171: tareas con fotos
+
+- Diego quería asignar tareas y que le suban fotos de lo hecho. Quien maneja el equipo de una obra (`equipo.gestionar`) crea la tarea en **Equipo y elenco → Equipo → Tareas**: título, qué hay que hacer, fecha límite opcional y para quién (equipo, elenco o los dos; "Elegir a todos" por grupo). A cada persona le llega aviso (tipo `tarea`) y la ve en **Mi cuenta → Mis tareas**.
+- Queda lista con que una de esas personas la marque (con nota opcional); a quien la creó le llega aviso. Se puede regresar a pendiente. Fotos opcionales, hasta 10 por tarea, comprimidas en el navegador (1600 px) y guardadas en la carpeta privada `tareas` (`<obra>/<tarea>/<archivo>`); se ven con liga temporal.
+- Tablas `tareas` y `tarea_fotos` (solo lectura con RLS; todo cambio por funciones: `tarea_crear`, `tarea_marcar`, `tarea_agregar_foto`, `tarea_quitar_foto`, `tarea_borrar`, `tareas_obra`, `mis_tareas`, `tarea_personas`). Script DEV: `supabase/dev/apply_0171_dev.sql`.
+
 ## 2026-11-29 — Venta física: hojas como PDF carta
 
 - Las hojas de boletos impresos ahora se descargan como **PDF tamaño carta** hecho en el servidor (`lib/hojas-boletos.tsx`): cada hoja se dibuja con el diseño aprobado y Montserrat (como la medalla, con ImageResponse) y el PDF la pone a tamaño carta. En blanco y negro los logos van en negro sólido. Se agregan Montserrat Regular y Bold a `assets/fuentes`. Para que cargue rápido y pese poco, lo fijo del boleto se dibuja y se guarda una vez por lote; de cada boleto solo van los recortes que cambian y el QR en vectores (100 boletos: ~12 s y ~2.5 MB). Al tocar imprimir se avisa «Preparando el PDF…». Como página web, Safari y el iPhone la escalaban y la partían (61–65 páginas); el PDF trae una página de frentes y una de reversos (en espejo) por hoja.

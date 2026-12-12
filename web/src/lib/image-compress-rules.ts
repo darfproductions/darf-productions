@@ -1,7 +1,7 @@
 // Compresión de fotos antes de subirlas (plan, bloque 1). Puro, con pruebas en
 // image-compress-rules.test.ts. El navegador hace el trabajo en lib/image-compress.ts.
 
-export type CompressKind = "logo" | "icono" | "ambiente" | "retrato" | "galeria" | "patrocinador" | "avatar" | "perfil" | "fanzone" | "documento" | "poster" | "comprobante";
+export type CompressKind = "logo" | "icono" | "ambiente" | "retrato" | "galeria" | "patrocinador" | "avatar" | "perfil" | "fanzone" | "documento" | "poster" | "comprobante" | "tarea";
 
 /** Lado mayor máximo por uso (px) y calidad. */
 export const COMPRESS: Record<CompressKind, { maxDim: number; quality: number }> = {
@@ -18,6 +18,8 @@ export const COMPRESS: Record<CompressKind, { maxDim: number; quality: number }>
   poster: { maxDim: 2560, quality: 0.88 },
   // Honorarios (0151): la foto de la transferencia solo tiene que existir y leerse; lo más ligera posible.
   comprobante: { maxDim: 1000, quality: 0.4 },
+  // Tareas (0171): que se vea lo que se hizo, sin pesar mucho.
+  tarea: { maxDim: 1600, quality: 0.72 },
 };
 
 /** Ya es ligera: no vale la pena tocarla. */

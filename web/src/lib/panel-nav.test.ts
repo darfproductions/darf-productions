@@ -39,7 +39,7 @@ describe("pestañas de la obra", () => {
     const tabs = ids(director, "hsm");
     expect(tabs[0]).toBe("resumen");
     expect(tabs.slice(-2)).toEqual(["permisos", "guia"]);
-    expect(tabs).toHaveLength(22);
+    expect(tabs).toHaveLength(23);
   });
 });
 
@@ -207,7 +207,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(sec("gente")).toEqual([
       ["Elenco", ["Elenco y equipos"]],
       ["Integrantes", ["Expedientes", "Cuotas y recaudación", "Adeudos", "Solicitudes", "Evaluaciones"]],
-      ["Equipo", ["Notas y juntas", "Permisos"]],
+      ["Equipo", ["Notas y juntas", "Tareas", "Permisos"]],
     ]);
     expect(sec("ensayos")).toEqual([["", ["Ensayos", "Avisos al elenco", "Materiales", "Preguntas"]]]);
     expect(sec("audiciones")).toEqual([["", ["Audiciones"]]]);
@@ -247,7 +247,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     const g = productionGroups(directorG, "showman", false, { tipo: "escuela", con_boleteria: false });
     expect(g.map((x) => x.id)).toEqual(["resumen", "gente", "ensayos", "audiciones", "publico", "mas"]);
     expect(g.find((x) => x.id === "gente")!.tabs.map((t) => [t.label, t.items?.map((i) => i.id)])).toEqual([
-      ["Elenco", ["elenco"]], ["Integrantes", ["expedientes", "solicitudes", "evaluaciones"]], ["Equipo", ["equipo", "permisos"]],
+      ["Elenco", ["elenco"]], ["Integrantes", ["expedientes", "solicitudes", "evaluaciones"]], ["Equipo", ["equipo", "tareas", "permisos"]],
     ]);
     expect(g.find((x) => x.id === "publico")!.tabs.map((t) => t.label)).toEqual(["Página", "Promoción"]);
     const mas = g.find((x) => x.id === "mas")!;
