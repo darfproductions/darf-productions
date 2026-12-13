@@ -3,6 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card, EstadoChip, PanelTitle } from "@/components/panel/ui";
 import { Icono } from "@/components/Icono";
+import { BarrasVenta } from "@/components/panel/BarrasVenta";
+import { progresoVentas } from "@/lib/ventas-progreso";
 import { listPanelProductions, pendingOrdersByProduction, performanceSummary } from "@/lib/panel-data";
 import { can, canAny, casa, hasVentasAccess, myProductionIds } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
@@ -21,10 +23,13 @@ export default async function VentasPage() {
   if (!hasVentasAccess(access)) redirect("/panel");
   const obras = (await listPanelProductions(access.isDirector ? undefined : myProductionIds(access)))
     .filter((p) => canAny(access, p.id, VENTAS) && conBoleteria(p) && !["archivada", "cancelada"].includes(p.estado));
-  const [pendientes, funciones] = await Promise.all([
+  const [pendientes, funciones, progresos] = await Promise.all([
     pendingOrdersByProduction(),
     Promise.all(obras.map((p) => performanceSummary(p.id))),
+    // 0172: cómo va la venta de las próximas funciones de cada obra.
+    Promise.all(obras.map((p) => progresoVentas(p.id))),
   ]);
+  const progresoDe = new Map(obras.map((p, k) => [p.id, progresos[k]]));
   const boton = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/60";
   const totalPendientes = obras.reduce((s, p) => s + (pendientes.get(p.id) ?? 0), 0);
   // Primero lo que vende o tiene algo que atender; las obras sin funciones van abajo, en una línea.
@@ -36,7 +41,7 @@ export default async function VentasPage() {
   return (
     <>
       <PanelTitle eyebrow="Ventas" title="Ventas">
-        Todas las obras en venta, juntas. Lo que urge primero; cada botón abre la página de esa obra.
+        Todas las obras en venta, juntas. Lo que urge primero y cómo va la venta de las próximas funciones (toca una para verla por zona); cada botón abre la página de esa obra.
       </PanelTitle>
       {casa(access, "casa.reportes") && (
         <Card className="flex flex-wrap items-center justify-between gap-3">
@@ -69,6 +74,9 @@ export default async function VentasPage() {
                     <span><b className="text-aviso">{n} {n === 1 ? "orden por aprobar" : "órdenes por aprobar"}</b></span>
                     <span className="text-violeta-claro"><Icono nombre="flecha-der" /></span>
                   </Link>
+                )}
+                {(progresoDe.get(p.id)?.proximas.length ?? 0) > 0 && (
+                  <BarrasVenta proximas={progresoDe.get(p.id)!.proximas} max={3} verTodas={can(access, p.id, "ventas.ver") ? `${base}/boletos` : undefined} />
                 )}
                 <div className="mt-auto flex flex-wrap gap-1.5">
                   {can(access, p.id, "ventas.ver") && <Link href={`${base}/boletos`} className={boton}>Órdenes</Link>}
