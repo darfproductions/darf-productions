@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/panel/ui";
-import { listOrders, listPerformances, listZones, salesSummary, seatCount, ventasActores, ordenesTabla } from "@/lib/boleteria";
+import { listOrders, listPerformances, listZones, salesSummary, ventasActores, ordenesTabla } from "@/lib/boleteria";
 import { filasTabla } from "@/lib/ventas-tabla-rules";
 import { DesgloseZonas } from "./DesgloseZonas";
+import { BarrasVenta } from "@/components/panel/BarrasVenta";
+import { progresoVentas } from "@/lib/ventas-progreso";
 import { can, salidaBoletos } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
 import { formatPerformanceDate } from "@/lib/productions";
-import { capacidadFuncion, occupancy } from "@/lib/sales";
 import { formatMoney } from "@/lib/tickets";
 import { createClient } from "@/lib/supabase/server";
 import { limiteTexto, tiempoRestante } from "@/lib/expiry-rules";
@@ -33,7 +34,7 @@ const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "me
 // Fecha de la venta para la tabla por zona (se arma aquí para que el navegador no la formatee distinto).
 const fechaVenta = (iso: string) => new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", day: "2-digit", month: "2-digit", year: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
-// Ventas de la obra: resumen, ocupación por función y órdenes (aprobar/rechazar/cancelar).
+// Ventas de la obra: resumen, progreso de venta por función (0172) y órdenes (aprobar/rechazar/cancelar).
 export default async function SalesPage({ params, searchParams }: PageProps<"/panel/producciones/[id]/boletos">) {
   const { id } = await params;
   const sp = await searchParams;
@@ -49,11 +50,11 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
   const buscar = typeof sp.q === "string" ? textoBusqueda(sp.q) : "";
 
   await (await createClient()).rpc("expire_due_orders", { pid: id });
-  const [funciones, s, filtradas, asientos, zonas, actores, logistica, porZona] = await Promise.all([
+  const [funciones, s, filtradas, progreso, zonas, actores, logistica, porZona] = await Promise.all([
     listPerformances(id),
     salesSummary(id),
     listOrders(id, { funcion: funcion || undefined, estado: estado || undefined, codigo: codigo || undefined, buscar: buscar || undefined }),
-    seatCount(id),
+    progresoVentas(id),
     listZones(id),
     ventasActores(id),
     getLogistica(id),
@@ -93,21 +94,9 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
       </div>
 
       <Card>
-        <h2 className="titular mb-3 text-xl">Ocupación por función</h2>
-        <ul className="flex flex-col divide-y divide-white/10 text-sm">
-          {funciones.map((f) => {
-            const v = s.porFuncion.get(f.id);
-            return (
-              <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span className="font-semibold">{formatPerformanceDate(f.starts_at)}{f.on_sale ? "" : " · sin venta"}</span>
-                <span className="text-texto-2">
-                  Vendidos {occupancy(v?.vendidos ?? 0, capacidadFuncion(asientos, f.prices, zonas))} · apartados {v?.apartados ?? 0} · {formatMoney(v?.ingresos ?? 0)}
-                </span>
-              </li>
-            );
-          })}
-          {funciones.length === 0 && <li className="py-2 text-texto-3">Esta obra no tiene funciones.</li>}
-        </ul>
+        <h2 className="titular mb-1 text-xl">Cómo va la venta</h2>
+        <p className="mb-2 text-sm text-texto-2">Una barra por función: en verde lo pagado y enseguida, en ámbar, lo apartado. Toca una función para verla por zona.</p>
+        <BarrasVenta proximas={progreso.proximas} pasadas={progreso.pasadas} />
       </Card>
 
       <Card className="p-0 md:p-0">

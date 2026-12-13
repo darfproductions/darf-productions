@@ -5,6 +5,11 @@ arquitectura, decisiones de producto). No es un changelog de cada commit —
 para eso está `git log`. Este documento registra *por qué* cambió algo, no
 solo *qué*.
 
+## 2026-12-13 — 0172: barras de progreso de venta
+
+- Diego quería ver cómo va la venta de un vistazo. En **Ventas** (cada obra, sus próximas 3 funciones) y en **Boletos** de la obra (todas, con las pasadas aparte) hay una barra por función de 0 a su capacidad: primero en verde los boletos pagados y enseguida en ámbar los apartados, con los números (pagados, apartados, quedan, de cuántos). Al tocar una función se abre una barra igual por zona (Exclusivo, VIP, Preferente…). Reemplaza la lista "Ocupación por función" de Boletos.
+- `ventas_progreso(pid)` (solo lectura; ventas.ver, ventas.operar o reportes.ver): capacidad igual a `performance_capacity`; pagados = boletos activos de órdenes aprobadas (con cortesías); apartados = de órdenes pendientes; los asientos bloqueados sin boleto (venta física apartada) se muestran aparte y no cuentan en "quedan". Script DEV: `supabase/dev/apply_0172_dev.sql`.
+
 ## 2026-12-12 — 0171: tareas con fotos
 
 - Diego quería asignar tareas y que le suban fotos de lo hecho. Quien maneja el equipo de una obra (`equipo.gestionar`) crea la tarea en **Equipo y elenco → Equipo → Tareas**: título, qué hay que hacer, fecha límite opcional y para quién (equipo, elenco o los dos; "Elegir a todos" por grupo). A cada persona le llega aviso (tipo `tarea`) y la ve en **Mi cuenta → Mis tareas**.
