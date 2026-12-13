@@ -187,18 +187,22 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
   const directorG: PanelAccessData = { isDirector: true, byProduction: {} };
   const puertaG: PanelAccessData = { isDirector: false, byProduction: { showman: ["puerta.validar"] } };
   const taquillaG: PanelAccessData = { isDirector: false, byProduction: { showman: ["ventas.ver", "ventas.operar", "reportes.ver"] } };
-  it("el Director ve las siete pestañas y boletería dentro de Boletos", () => {
+  it("el Director ve las siete pestañas y la venta dentro de Ventas", () => {
     const g = productionGroups(directorG, "showman");
-    expect(g.map((x) => x.label)).toEqual(["Resumen", "Equipo y elenco", "Ensayos", "Audiciones", "Boletos", "Página pública", "Más"]);
-    // 0127: Boletos en 3 secciones, cada una con sus páginas.
+    expect(g.map((x) => x.label)).toEqual(["Resumen", "Equipo y elenco", "Ensayos", "Audiciones", "Ventas", "Página pública", "Más"]);
+    // 0173: Ventas en 10 secciones; ninguna página de antes se pierde.
     const bol = g.find((x) => x.id === "boletos")!;
-    expect(bol.tabs.map((t) => t.label)).toEqual(["Preparar", "Vender", "Día de función"]);
+    expect(bol.tabs.map((t) => t.label)).toEqual(["Resumen", "Órdenes", "Cobranza", "Mapa de lugares", "Vendedores y códigos", "Instituciones y grupos",
+      "Cortesías", "Dinero y conciliación", "Acceso el día de la función", "Configuración"]);
     expect(bol.tabs.map((t) => t.items?.map((i) => i.label))).toEqual([
-      ["Funciones y horarios", "Zonas y mapa", "Beneficios", "Preventa privada", "Descuentos"],
-      ["Órdenes", "Taquilla", "Venta física", "Vendedores", "Corte de caja"],
-      ["Hoy", "Puerta", "Entregas de beneficios"],
+      ["Resumen"], ["Órdenes", "Taquilla", "Venta física"], ["Cobranza"], ["Mapa de lugares"], ["Vendedores y códigos"], ["Instituciones y grupos"],
+      ["Cortesías"], ["Verificar pagos", "Corte de caja"], ["Hoy", "Puerta", "Lista VIP", "Entregas de beneficios"],
+      ["Plan y metas", "Paquetes e incentivos", "Mensajes de WhatsApp", "Funciones y horarios", "Zonas y mapa", "Beneficios", "Preventa privada", "Descuentos"],
     ]);
-    expect(bol.path).toBe("boletos/funciones");
+    expect(bol.path).toBe("boletos/resumen");
+    // Todas las páginas de antes (0127) siguen.
+    const ids = bol.tabs.flatMap((t) => t.items!.map((i) => i.id));
+    for (const id of ["funciones", "mapa", "beneficios", "preventa", "descuentos", "boletos", "taquilla", "venta-fisica", "vendedores", "corte", "hoy", "puerta", "entregas"]) expect(ids).toContain(id);
   });
   it("cada pestaña trae sus páginas en secciones; una sola fila (sin tercer nivel)", () => {
     const g = productionGroups(directorG, "showman");
@@ -232,14 +236,19 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(g.find((x) => x.id === "publico")!.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([["sec-pagina", ["pagina"]], ["sec-promocion", ["difusion"]]]);
   });
   it("con pocos permisos, pocas pestañas; la liga de la pestaña es su primera página", () => {
-    // Quien solo escanea: Boletos con "Día de función" (Puerta y Entregas), directo a Puerta.
+    // Quien solo escanea: Ventas con solo "Acceso" (Puerta, Lista VIP y Entregas), directo a Puerta.
     expect(productionGroups(puertaG, "showman").map((x) => [x.id, x.path])).toEqual([["resumen", ""], ["boletos", "puerta"], ["mas", "guia"]]);
-    expect(productionGroups(puertaG, "showman").find((x) => x.id === "boletos")?.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([["dia", ["puerta", "entregas"]]]);
+    expect(productionGroups(puertaG, "showman").find((x) => x.id === "boletos")?.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([["v-acceso", ["puerta", "vip", "entregas"]]]);
     expect(productionGroups(taquillaG, "showman").map((x) => x.id)).toEqual(["resumen", "boletos", "mas"]);
     expect(productionGroups(taquillaG, "showman").find((x) => x.id === "boletos")?.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([
-      ["preparar", ["funciones", "beneficios", "preventa"]],
-      ["vender", ["boletos", "taquilla", "venta-fisica", "vendedores", "corte"]],
-      ["dia", ["hoy", "entregas"]],
+      ["v-resumen", ["resumen-venta"]], ["v-ordenes", ["boletos", "taquilla", "venta-fisica"]], ["v-cobranza", ["cobranza"]], ["v-lugares", ["lugares"]],
+      ["v-vendedores", ["vendedores"]], ["v-instituciones", ["instituciones"]], ["v-cortesias", ["cortesias"]], ["v-dinero", ["dinero", "corte"]],
+      ["v-acceso", ["hoy", "vip", "entregas"]], ["v-config", ["plan", "paquetes", "mensajes", "funciones", "beneficios", "preventa"]],
+    ]);
+    // Finanzas (solo dinero.verificar): Resumen y Dinero.
+    const fin: PanelAccessData = { isDirector: false, byProduction: { showman: ["dinero.verificar"] } };
+    expect(productionGroups(fin, "showman").find((x) => x.id === "boletos")?.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([
+      ["v-resumen", ["resumen-venta"]], ["v-dinero", ["dinero"]],
     ]);
   });
   it("tipo de producción (0139): lo que no aplica se va a Más, marcado; nada se pierde", () => {
@@ -260,7 +269,9 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     const gv = productionGroups(directorG, "showman", false, { tipo: "escuela", con_boleteria: true });
     expect(gv.map((x) => x.id)).toContain("boletos");
     expect(gv.find((x) => x.id === "boletos")!.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([
-      ["preparar", ["funciones", "mapa", "descuentos"]], ["vender", ["boletos", "taquilla", "venta-fisica", "corte"]], ["dia", ["hoy", "puerta", "entregas"]],
+      ["v-resumen", ["resumen-venta"]], ["v-ordenes", ["boletos", "taquilla", "venta-fisica"]], ["v-cobranza", ["cobranza"]], ["v-lugares", ["lugares"]],
+      ["v-instituciones", ["instituciones"]], ["v-cortesias", ["cortesias"]], ["v-dinero", ["dinero", "corte"]],
+      ["v-acceso", ["hoy", "puerta", "vip", "entregas"]], ["v-config", ["plan", "paquetes", "mensajes", "funciones", "mapa", "descuentos"]],
     ]);
     // Profesional (Showman): solo Cuotas, Adeudos y Evaluaciones van a Más.
     const gp = productionGroups(directorG, "showman", false, { tipo: "profesional", con_boleteria: true });
@@ -272,11 +283,13 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     const g = productionGroups(directorG, "showman");
     expect(tabActiva(g, "")).toEqual({ grupo: "resumen", tab: "sec-resumen", item: "resumen" });
     expect(tabActiva(g, "ficha")).toEqual({ grupo: "resumen", tab: "sec-resumen", item: "ficha" });
-    expect(tabActiva(g, "boletos")).toEqual({ grupo: "boletos", tab: "vender", item: "boletos" });
-    expect(tabActiva(g, "boletos/taquilla")).toEqual({ grupo: "boletos", tab: "vender", item: "taquilla" });
-    expect(tabActiva(g, "boletos/beneficios/entregas")).toEqual({ grupo: "boletos", tab: "dia", item: "entregas" });
-    expect(tabActiva(g, "boletos/beneficios")).toEqual({ grupo: "boletos", tab: "preparar", item: "beneficios" });
-    expect(tabActiva(g, "puerta/lista/x")).toEqual({ grupo: "boletos", tab: "dia", item: "puerta" });
+    expect(tabActiva(g, "boletos")).toEqual({ grupo: "boletos", tab: "v-ordenes", item: "boletos" });
+    expect(tabActiva(g, "boletos/taquilla")).toEqual({ grupo: "boletos", tab: "v-ordenes", item: "taquilla" });
+    expect(tabActiva(g, "boletos/beneficios/entregas")).toEqual({ grupo: "boletos", tab: "v-acceso", item: "entregas" });
+    expect(tabActiva(g, "boletos/beneficios")).toEqual({ grupo: "boletos", tab: "v-config", item: "beneficios" });
+    expect(tabActiva(g, "puerta/lista/x")).toEqual({ grupo: "boletos", tab: "v-acceso", item: "puerta" });
+    expect(tabActiva(g, "boletos/configuracion/paquetes")).toEqual({ grupo: "boletos", tab: "v-config", item: "paquetes" });
+    expect(tabActiva(g, "boletos/resumen")).toEqual({ grupo: "boletos", tab: "v-resumen", item: "resumen-venta" });
     expect(tabActiva(g, "expedientes/abc/")).toEqual({ grupo: "gente", tab: "sec-integrantes", item: "expedientes" });
     expect(tabActiva(g, "expedientes/cuotas")).toEqual({ grupo: "gente", tab: "sec-integrantes", item: "cuotas" });
     expect(tabActiva(g, "permisos")).toEqual({ grupo: "gente", tab: "sec-equipo", item: "permisos" });

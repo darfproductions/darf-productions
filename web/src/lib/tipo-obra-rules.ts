@@ -29,7 +29,9 @@ export function boleteriaPorDefecto(tipo: TipoObra): boolean {
 }
 
 /** Páginas de boletería (se apagan todas juntas con con_boleteria). */
-export const PAGINAS_BOLETERIA = ["funciones", "mapa", "beneficios", "preventa", "descuentos", "boletos", "taquilla", "venta-fisica", "vendedores", "corte", "hoy", "puerta", "entregas"];
+export const PAGINAS_BOLETERIA = ["funciones", "mapa", "beneficios", "preventa", "descuentos", "boletos", "taquilla", "venta-fisica", "vendedores", "corte", "hoy", "puerta", "entregas",
+  // 0173: las secciones nuevas de Ventas.
+  "resumen-venta", "cobranza", "lugares", "dinero", "instituciones", "cortesias", "vip", "plan", "paquetes", "mensajes"];
 
 // Qué página de la obra NO aplica a cada tipo (ids de panel-nav). Lo demás se ve igual que siempre.
 const NO_APLICA: Record<TipoObra, string[]> = {

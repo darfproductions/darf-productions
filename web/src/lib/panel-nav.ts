@@ -143,7 +143,7 @@ export const PRODUCTION_TABS: Tab[] = [
   // 0171: tareas con fotos para el equipo y el elenco.
   { id: "tareas", label: "Tareas", path: "tareas", perms: ["equipo.gestionar"], etapa: null },
   { id: "evaluaciones", label: "Evaluaciones", path: "evaluaciones", perms: ["rubrica.gestionar", "rubrica.proponer"], etapa: null },
-  { id: "boletos", label: "Funciones y boletos", path: "boletos", perms: ["ventas.ver", "ventas.operar", "funciones.gestionar", "descuentos.gestionar", "vendedores.gestionar"], etapa: null },
+  { id: "boletos", label: "Funciones y boletos", path: "boletos", perms: ["ventas.ver", "ventas.operar", "funciones.gestionar", "descuentos.gestionar", "vendedores.gestionar", "ventas.configurar", "cortesias.aprobar", "dinero.verificar", "instituciones.gestionar"], etapa: null },
   { id: "puerta", label: "Puerta", path: "puerta", perms: ["puerta.validar"], etapa: null },
   { id: "programa", label: "Programa digital", path: "programa", perms: ["programa.editar"], etapa: null },
   { id: "reportes", label: "Reportes", path: "reportes", perms: ["reportes.ver"], etapa: null },
@@ -187,7 +187,7 @@ const GRUPOS: { id: GrupoObra; label: string; secciones: { id: string; label: st
   ] },
   { id: "ensayos", label: "Ensayos", secciones: [{ id: "sec-ensayos", label: "", items: ["ensayos", "comunicados", "materiales", "preguntas"] }] },
   { id: "audiciones", label: "Audiciones", secciones: [{ id: "sec-audiciones", label: "", items: ["audiciones"] }] },
-  { id: "boletos", label: "Boletos", secciones: [] },
+  { id: "boletos", label: "Ventas", secciones: [] },
   { id: "publico", label: "Página pública", secciones: [
     { id: "sec-pagina", label: "Página", items: ["pagina", "contenido", "imagen", "avisos"] },
     { id: "sec-promocion", label: "Promoción", items: ["difusion", "programa"] },
@@ -216,36 +216,63 @@ function paginasObra(a: PanelAccessData, pid: string, mias: Map<string, Tab>): M
 }
 const ETIQUETA: Record<string, string> = {};
 
+/** Permisos que dejan entrar a Ventas de la obra (0173 agrega configurar, cortesías, dinero e instituciones). */
+export const PERMISOS_VENTAS = ["ventas.ver", "ventas.operar", "funciones.gestionar", "descuentos.gestionar", "vendedores.gestionar",
+  "reportes.ver", "ventas.configurar", "cortesias.aprobar", "dinero.verificar", "instituciones.gestionar"];
+
 /** Las páginas de boletería que veo (antes eran pastillas dentro de "Funciones y boletos"). */
 export function boletosSubtabs(a: PanelAccessData, pid: string): SubTab[] {
+  const ver = can(a, pid, "ventas.ver"), operar = can(a, pid, "ventas.operar");
+  const configura = can(a, pid, "ventas.configurar");
   return [
-    { id: "boletos", label: "Ventas y órdenes", path: "boletos", show: can(a, pid, "ventas.ver") },
-    { id: "taquilla", label: "Taquilla", path: "boletos/taquilla", show: can(a, pid, "ventas.operar") },
+    // 0173: el tablero de la venta (metas, ritmo, canales, alertas).
+    { id: "resumen-venta", label: "Resumen", path: "boletos/resumen", show: ver || operar || canAny(a, pid, ["reportes.ver", "dinero.verificar", "cortesias.aprobar", "instituciones.gestionar", "ventas.configurar"]) },
+    { id: "boletos", label: "Ventas y órdenes", path: "boletos", show: ver },
+    { id: "taquilla", label: "Taquilla", path: "boletos/taquilla", show: operar },
     // 0169: lotes de boletos impresos para ferias y volanteo.
-    { id: "venta-fisica", label: "Venta física", path: "boletos/venta-fisica", show: can(a, pid, "ventas.operar") },
-    { id: "funciones", label: "Funciones y horarios", path: "boletos/funciones", show: can(a, pid, "funciones.gestionar") || can(a, pid, "ventas.operar") },
+    { id: "venta-fisica", label: "Venta física", path: "boletos/venta-fisica", show: operar },
+    { id: "cobranza", label: "Cobranza", path: "boletos/cobranza", show: ver || operar },
+    { id: "lugares", label: "Mapa de lugares", path: "boletos/lugares", show: ver || operar },
+    { id: "funciones", label: "Funciones y horarios", path: "boletos/funciones", show: can(a, pid, "funciones.gestionar") || operar },
     { id: "mapa", label: "Mapa de asientos", path: "boletos/mapa", show: can(a, pid, "funciones.gestionar") },
     // 0122: beneficios por zona (VIP: acceso anticipado, póster…) y su reporte de entregas.
     // 0123: códigos de preventa privada (antes de la del Club Fan).
-    { id: "preventa", label: "Preventa privada", path: "boletos/preventa", show: can(a, pid, "funciones.gestionar") || can(a, pid, "ventas.ver") },
-    { id: "beneficios", label: "Beneficios", path: "boletos/beneficios", show: can(a, pid, "funciones.gestionar") || can(a, pid, "ventas.ver") },
+    { id: "preventa", label: "Preventa privada", path: "boletos/preventa", show: can(a, pid, "funciones.gestionar") || ver },
+    { id: "beneficios", label: "Beneficios", path: "boletos/beneficios", show: can(a, pid, "funciones.gestionar") || ver },
     { id: "descuentos", label: "Descuentos", path: "boletos/descuentos", show: can(a, pid, "descuentos.gestionar") },
-    { id: "corte", label: "Corte de caja", path: "boletos/corte", show: can(a, pid, "ventas.ver") || can(a, pid, "reportes.ver") },
-    { id: "vendedores", label: "Vendedores", path: "boletos/vendedores", show: can(a, pid, "ventas.ver") || can(a, pid, "vendedores.gestionar") },
+    { id: "corte", label: "Corte de caja", path: "boletos/corte", show: ver || can(a, pid, "reportes.ver") },
+    { id: "dinero", label: "Verificar pagos", path: "boletos/dinero", show: ver || canAny(a, pid, ["reportes.ver", "dinero.verificar"]) },
+    { id: "vendedores", label: "Vendedores", path: "boletos/vendedores", show: ver || can(a, pid, "vendedores.gestionar") },
+    { id: "instituciones", label: "Instituciones y grupos", path: "boletos/instituciones", show: ver || can(a, pid, "instituciones.gestionar") },
+    { id: "cortesias", label: "Cortesías", path: "boletos/cortesias", show: ver || operar || can(a, pid, "cortesias.aprobar") },
+    { id: "vip", label: "Lista VIP", path: "boletos/vip", show: ver || can(a, pid, "puerta.validar") },
+    { id: "plan", label: "Plan y metas", path: "boletos/configuracion", show: ver || configura },
+    { id: "paquetes", label: "Paquetes e incentivos", path: "boletos/configuracion/paquetes", show: ver || configura },
+    { id: "mensajes", label: "Mensajes de WhatsApp", path: "boletos/configuracion/mensajes", show: ver || configura },
   ].filter((t) => t.show).map(({ id, label, path }) => ({ id, label, path }));
 }
 
-// 0127: Boletos en 3 secciones según el momento en que se usa cada cosa. Las rutas no cambian.
+// 0173: Ventas en 10 secciones, en el orden en que se trabaja la venta. Ninguna página de antes se pierde: todas
+// quedan dentro de alguna sección (Taquilla y Venta física en Órdenes; Funciones, Zonas, Beneficios, Preventa y
+// Descuentos en Configuración; Hoy, Puerta y Entregas en Acceso). Las rutas no cambian.
 const SECCIONES_BOLETOS: { id: string; label: string; items: string[] }[] = [
-  { id: "preparar", label: "Preparar", items: ["funciones", "mapa", "beneficios", "preventa", "descuentos"] },
-  { id: "vender", label: "Vender", items: ["boletos", "taquilla", "venta-fisica", "vendedores", "corte"] },
-  { id: "dia", label: "Día de función", items: ["hoy", "puerta", "entregas"] },
+  { id: "v-resumen", label: "Resumen", items: ["resumen-venta"] },
+  { id: "v-ordenes", label: "Órdenes", items: ["boletos", "taquilla", "venta-fisica"] },
+  { id: "v-cobranza", label: "Cobranza", items: ["cobranza"] },
+  { id: "v-lugares", label: "Mapa de lugares", items: ["lugares"] },
+  { id: "v-vendedores", label: "Vendedores y códigos", items: ["vendedores"] },
+  { id: "v-instituciones", label: "Instituciones y grupos", items: ["instituciones"] },
+  { id: "v-cortesias", label: "Cortesías", items: ["cortesias"] },
+  { id: "v-dinero", label: "Dinero y conciliación", items: ["dinero", "corte"] },
+  { id: "v-acceso", label: "Acceso el día de la función", items: ["hoy", "puerta", "vip", "entregas"] },
+  { id: "v-config", label: "Configuración", items: ["plan", "paquetes", "mensajes", "funciones", "mapa", "beneficios", "preventa", "descuentos"] },
 ];
 const ETIQUETA_BOLETOS: Record<string, string> = {
-  funciones: "Funciones y horarios", mapa: "Zonas y mapa", boletos: "Órdenes", preventa: "Preventa privada",
+  funciones: "Funciones y horarios", mapa: "Zonas y mapa", boletos: "Órdenes", preventa: "Preventa privada", vendedores: "Vendedores y códigos",
+  instituciones: "Instituciones y grupos",
 };
 
-/** Páginas de boletería que veo agrupadas en Preparar · Vender · Día de función (solo las que tienen algo). */
+/** Páginas de Ventas que veo agrupadas en sus 10 secciones (solo las que tienen algo). */
 export function boletosSecciones(a: PanelAccessData, pid: string, conPuerta: boolean): SubTab[] {
   const paginas = new Map(boletosSubtabs(a, pid).map((t) => [t.id, { ...t, label: ETIQUETA_BOLETOS[t.id] ?? t.label }]));
   // "Hoy" junta el día de función para quien lo coordina; quien solo escanea entra directo a Puerta.
@@ -314,7 +341,7 @@ export function paginasDeGrupos(grupos: GrupoTabs[]): { grupo: string; label: st
 }
 
 /** Qué grupo, pestaña y página están abiertos: la ruta más larga que coincide (Resumen solo exacto).
- *  En Boletos (0127) la pestaña es la sección (Preparar, Vender, Día de función) y `item` la página. */
+ *  En Ventas (0127, 10 secciones desde 0173) la pestaña es la sección (Resumen, Órdenes, Cobranza…) y `item` la página. */
 export function tabActiva(grupos: GrupoTabs[], sub: string): { grupo: GrupoObra | null; tab: string | null; item?: string | null } {
   const limpio = sub.replace(/^\/+|\/+$/g, "");
   const coincide = (path: string) => (path === "" ? limpio === "" : limpio === path || limpio.startsWith(`${path}/`));

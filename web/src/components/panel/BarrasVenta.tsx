@@ -80,7 +80,8 @@ function Funcion({ f }: { f: FuncionBarra }) {
 }
 
 // Progreso de venta (0172): una barra por función con pagados y apartados; al tocarla se abre por zona.
-export function BarrasVenta({ proximas, pasadas = [], max, verTodas }: { proximas: FuncionBarra[]; pasadas?: FuncionBarra[]; max?: number; verTodas?: string }) {
+export function BarrasVenta({ proximas, pasadas = [], max, verTodas, error }: { proximas: FuncionBarra[]; pasadas?: FuncionBarra[]; max?: number; verTodas?: string; error?: boolean }) {
+  if (error) return <p className="text-sm text-aviso">No se pudo leer el avance de la venta. Si es la primera vez, falta correr el script 0172 en la base.</p>;
   const visibles = max ? proximas.slice(0, max) : proximas;
   return (
     <div className="flex flex-col">
