@@ -21,6 +21,10 @@ import { getLogistica } from "@/lib/logistica";
 import { horario, textoPuertas } from "@/lib/logistica-rules";
 import { Icono } from "@/components/Icono";
 import { codigoOrden, PREFIJO_ORDEN, restoCodigo } from "@/lib/codigo-orden";
+import { instituciones as listaInstituciones, ordenesVenta, planVenta, vendedoresAvance } from "@/lib/ventas-plan";
+import { nombresCortos } from "@/lib/ventas-plan-rules";
+import { DatosVenta, EtiquetasVenta, type ListasVenta } from "./DatosVenta";
+import { SelectorFuncion } from "@/components/ventas/comun";
 
 export const metadata: Metadata = { title: "Ventas y órdenes" };
 
@@ -50,7 +54,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
   const buscar = typeof sp.q === "string" ? textoBusqueda(sp.q) : "";
 
   await (await createClient()).rpc("expire_due_orders", { pid: id });
-  const [funciones, s, filtradas, progreso, zonas, actores, logistica, porZona] = await Promise.all([
+  const [funciones, s, filtradas, progreso, zonas, actores, logistica, porZona, venta, plan, insts, vendedores] = await Promise.all([
     listPerformances(id),
     salesSummary(id),
     listOrders(id, { funcion: funcion || undefined, estado: estado || undefined, codigo: codigo || undefined, buscar: buscar || undefined }),
@@ -59,7 +63,21 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
     ventasActores(id),
     getLogistica(id),
     ordenesTabla(id),
+    // 0173: datos de la venta (canal, vendedor, institución, paquete…).
+    ordenesVenta(id),
+    planVenta(id),
+    listaInstituciones(id),
+    vendedoresAvance(id),
   ]);
+  const ventaDe = new Map(venta.ordenes.map((v) => [v.id, v]));
+  const cortos = nombresCortos(funciones.filter((f) => !f.cancelada_at).map((f) => ({ id: f.id, starts_at: f.starts_at })));
+  const listas: ListasVenta = {
+    canales: plan.canales.filter((c) => c.activo).map((c) => ({ id: c.id, nombre: c.nombre })),
+    instituciones: insts.lista.map((i) => ({ id: i.id, nombre: i.nombre })),
+    vendedores: vendedores.filter((v) => v.activo).map((v) => ({ id: v.seller_id, nombre: v.nombre, codigo: v.codigo })),
+    paquetes: plan.paquetes,
+    funciones: [...cortos].map(([fid, nombre]) => ({ id: fid, nombre })),
+  };
   const quien = (uid: string | null | undefined) => (uid ? actores.get(uid) ?? "equipo" : null);
   const ordenes = filtradas;
   const obra = (await getPanelProduction(id))?.nombre ?? "DARF";
@@ -76,6 +94,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
 
   return (
     <>
+      <SelectorFuncion base={`/panel/producciones/${id}/boletos`} funciones={funciones} actual={funcion} extra={{ estado, q: buscar }} />
       <DesgloseZonas pid={id} editar={operar} filas={filasTabla(porZona, zonas).map((f) => ({ ...f, fechaTexto: fechaVenta(f.fecha), funcionTexto: nombreFuncion.get(f.funcionId) ?? "" }))}
         zonas={zonas.map((z) => ({ id: z.id, nombre: z.nombre, color: z.color ?? null }))}
         funciones={funciones.map((f) => ({ id: f.id, nombre: formatPerformanceDate(f.starts_at) }))} />
@@ -105,13 +124,6 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
           <div className="flex flex-wrap gap-2 text-xs">
             {[["", "Todas"], ["pendiente", "Por aprobar"], ["aprobado", "Aprobadas"], ["rechazado", "Canceladas y vencidas"]].map(([v, l]) => (
               <Link key={v} href={q("estado", v)} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === v ? "border-texto" : "border-white/20"}`}>{l}</Link>
-            ))}
-            <span className="mx-1 text-texto-3">·</span>
-            <Link href={q("funcion", "")} className={`rounded-full border px-3 py-1.5 font-semibold ${!funcion ? "border-texto" : "border-white/20"}`}>Todas las funciones</Link>
-            {funciones.map((f) => (
-              <Link key={f.id} href={q("funcion", f.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${funcion === f.id ? "border-texto" : "border-white/20"}`}>
-                {formatPerformanceDate(f.starts_at)}
-              </Link>
             ))}
           </div>
         </div>
@@ -173,6 +185,8 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
                   {o.tickets.filter((t) => t.cancelled_by).map((t) => `${t.seat_label ?? "General"} cancelado por ${quien(t.cancelled_by)}${t.cancel_motivo ? ` (${t.cancel_motivo})` : ""}`).join(" · ")}
                 </p>
               )}
+              <EtiquetasVenta v={ventaDe.get(o.id)} l={listas} />
+              {operar && <DatosVenta pid={id} o={o} v={ventaDe.get(o.id)} l={listas} />}
               {operar && <OrderActions pid={id} o={o} obra={obra} funcion={nombreFuncion.get(o.performance_id) ?? ""} limite={o.status === "pendiente" && o.expires_at ? limiteTexto(o.expires_at) : null} ligaCuenta={ligaCuenta} puertas={puertasDe.get(o.performance_id) ?? null} />}
             </li>
           ))}

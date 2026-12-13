@@ -12,6 +12,10 @@ import { addAccountSeller, addExternalSeller, setSellerActive } from "./actions"
 import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 import { textoAvance, textoTramo, type ComisionRow, type Tramo } from "@/lib/comision-rules";
 import { TramosComision } from "./TramosComision";
+import { AvanceVendedores } from "./AvanceVendedores";
+import { planVenta, vendedoresAvance } from "@/lib/ventas-plan";
+import { getPanelProduction } from "@/lib/panel-data";
+import { origenSitio } from "@/lib/site-origin";
 import { deshacerPago, pagarComision } from "./actions";
 
 export const metadata: Metadata = { title: "Vendedores" };
@@ -25,7 +29,7 @@ export default async function Vendedores({ params }: PageProps<"/panel/produccio
   const gestiona = can(access, id, "vendedores.gestionar");
   if (!gestiona && !can(access, id, "ventas.ver")) redirect(salidaBoletos(access, id, "boletos/vendedores"));
   const supabase = await createClient();
-  const [{ data, error }, com, tramosRes, pagosRes, obraRes, precios] = await Promise.all([
+  const [{ data, error }, com, tramosRes, pagosRes, obraRes, precios, avance, plan, prod, origen] = await Promise.all([
     supabase.rpc("seller_list", { pid: id }),
     // 0129: comisiones (en vivo), sus tablas y los pagos hechos.
     supabase.rpc("comisiones_obra", { pid: id }),
@@ -33,6 +37,11 @@ export default async function Vendedores({ params }: PageProps<"/panel/produccio
     supabase.from("comision_pagos").select("id, seller_id, monto, nota, pagado_at").eq("production_id", id).order("pagado_at", { ascending: false }),
     supabase.from("productions").select("concluded, performances(starts_at)").eq("id", id).maybeSingle(),
     supabase.from("performance_price_categories").select("price, performances!inner(production_id)").eq("performances.production_id", id),
+    // 0173: avance contra la meta y premios.
+    vendedoresAvance(id),
+    planVenta(id),
+    getPanelProduction(id),
+    origenSitio(),
   ]);
   // 0110: ordenados por boletos vendidos.
   const rows = rankingVendedores((data ?? []) as SellerRow[]);
@@ -58,6 +67,8 @@ export default async function Vendedores({ params }: PageProps<"/panel/produccio
 
   return (
     <div className="flex flex-col gap-4">
+      <AvanceVendedores pid={id} obra={prod?.nombre ?? "la obra"} origen={origen} vendedores={avance} incentivos={plan.incentivos} plantillas={plan.plantillas}
+        entrega={gestiona || can(access, id, "ventas.operar")} metas={can(access, id, "ventas.configurar")} />
       <Card className="flex flex-col gap-3">
         <h2 className="titular text-xl">Vendedores</h2>
         <p className="text-sm text-texto-2">

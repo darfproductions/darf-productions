@@ -573,7 +573,7 @@ create or replace function ventas_ordenes(pid text) returns jsonb
 language plpgsql stable security definer set search_path = public as $$
 begin
   if not _venta_ve(pid) then raise exception 'No autorizado'; end if;
-  perform expire_due_orders(pid);
+  -- (El vencimiento automático lo corre la página antes; aquí solo se lee.)
   return (
     select coalesce(jsonb_agg(x order by x->>'created_at' desc), '[]'::jsonb) from (
       select jsonb_build_object(

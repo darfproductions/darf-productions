@@ -46,7 +46,38 @@ export function ObraTabs({ base, grupos, conteo, pid, tipo }: { base: string; gr
           </Link>
         ))}
       </nav>
-      {abierto && nPaginas > 1 && (
+      {/* 0173: Ventas tiene 10 secciones: una fila con las secciones y, abajo, las páginas de la sección abierta. */}
+      {abierto && abierto.id === "boletos" && abierto.tabs.length > 1 && (
+        <>
+          <nav aria-label="Secciones de Ventas" className="-mx-1 flex items-center gap-1.5 overflow-x-auto pt-2.5 pb-1">
+            {abierto.tabs.map((t) => (
+              <Link
+                key={t.id}
+                href={liga(t.path)}
+                aria-current={t.id === tab ? "page" : undefined}
+                className={`flex shrink-0 items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold ${t.id === tab ? "border-texto bg-texto text-sala" : "border-white/20 text-texto-2 hover:border-white/50"}`}
+              >
+                {t.label}{num(deTab(t))}
+              </Link>
+            ))}
+          </nav>
+          {(abierto.tabs.find((t) => t.id === tab)?.items?.length ?? 0) > 1 && (
+            <nav aria-label="Páginas de la sección" className="-mx-1 flex items-center gap-1 overflow-x-auto py-1.5">
+              {abierto.tabs.find((t) => t.id === tab)!.items!.map((p) => (
+                <Link
+                  key={p.id}
+                  href={liga(p.path)}
+                  aria-current={p.id === paginaActiva ? "page" : undefined}
+                  className={`flex shrink-0 items-center border-b-2 px-2.5 py-1.5 text-[13px] font-semibold ${p.id === paginaActiva ? "border-violeta-claro text-texto" : "border-transparent text-texto-3 hover:text-texto"}`}
+                >
+                  {p.label}{num(conteo[p.id] ?? 0)}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </>
+      )}
+      {abierto && (abierto.id !== "boletos" || abierto.tabs.length === 1) && nPaginas > 1 && (
         <nav aria-label={abierto.label} className="-mx-1 flex items-center gap-1.5 overflow-x-auto py-2.5">
           {secciones.map((sec, k) => (
             <span key={sec.seccion || k} className={`flex shrink-0 items-center gap-1.5 ${k > 0 ? "ml-2 border-l border-white/15 pl-3" : ""}`}>
