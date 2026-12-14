@@ -26,6 +26,7 @@
     "@fontsource-variable/montserrat": "5.2.8",
     "@supabase/supabase-js": "2.117.3",
     "darf-apple": "file:plugins/darf-apple",
+    "jsqr": "1.4.0",
     "qrcode": "1.5.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",

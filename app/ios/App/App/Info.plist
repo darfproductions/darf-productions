@@ -79,5 +79,11 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>DARF usa la cámara para escanear boletos y gafetes, y para tomar fotos de tus documentos y de tus audiciones.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>DARF usa tus fotos para tu perfil, tus documentos y tus audiciones.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>DARF guarda tus boletos, tu credencial y la imagen «Voy a ir» en tus fotos cuando lo pides.</string>
 </dict>
 </plist>

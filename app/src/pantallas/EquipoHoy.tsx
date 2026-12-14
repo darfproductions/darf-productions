@@ -1,0 +1,148 @@
+import { Link } from "react-router";
+import { can } from "@/lib/panel-nav";
+import { pendienteHref, pendienteTexto } from "@/lib/panel-home-rules";
+import { Icono } from "~/componentes/Icono";
+import { esHoyMx, leerHoy, type EnsayoHoy, type FuncionHoy } from "~/lib/equipo";
+import { useEquipo } from "~/lib/equipo-contexto";
+import { useSesion } from "~/lib/sesion";
+import { abrirWeb, useCarga } from "~/lib/usar";
+
+// Pestaña Equipo: lo del día para quien trabaja en una obra. Funciones (escanear la puerta), ensayos (pasar lista),
+// lo que está pendiente y las obras. Lo que todavía no es nativo abre el panel de la web.
+
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+
+export function EquipoHoy() {
+  const { acceso, equipo } = useEquipo();
+  const { sesion } = useSesion();
+  const { datos, error, cargando } = useCarga(() => (acceso ? leerHoy(acceso) : Promise.resolve(null)), [acceso]);
+
+  if (!equipo) {
+    return (
+      <main className="pantalla"><div className="contenido">
+        <h1 className="titulo-grande">Equipo</h1>
+        <p className="suave" style={{ marginTop: 12 }}>Esta pestaña es para quien trabaja en una obra de DARF.</p>
+      </div></main>
+    );
+  }
+
+  const hoyF = datos?.funciones.filter((f) => esHoyMx(f.starts_at)) ?? [];
+  const proxF = datos?.funciones.filter((f) => !esHoyMx(f.starts_at)).slice(0, 4) ?? [];
+  const uid = sesion?.user.id ?? "";
+
+  return (
+    <main className="pantalla">
+      <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div>
+          <span className="etiqueta">{new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Mexico_City" }).format(new Date())}</span>
+          <h1 className="titulo-grande" style={{ marginTop: 4 }}>Hoy</h1>
+        </div>
+        {cargando && !datos && <div className="esqueleto" style={{ height: 200, borderRadius: 24 }} />}
+        {error && <p className="aviso error">No pudimos cargar el día. Revisa tu conexión.</p>}
+
+        {datos && hoyF.map((f) => <TarjetaFuncion key={f.id} f={f} puerta={!!acceso && can(acceso, f.production_id, "puerta.validar")} />)}
+
+        {datos && datos.ensayos.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Ensayos</h2>
+            <div className="tarjeta lista">
+              {datos.ensayos.slice(0, 8).map((e) => <FilaEnsayo key={e.id} e={e} uid={uid} />)}
+            </div>
+          </section>
+        )}
+
+        {datos && datos.pendientes.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Por hacer</h2>
+            <div className="tarjeta lista">
+              {datos.pendientes.slice(0, 12).map((p, i) => (
+                <button key={`${p.tipo}-${p.production_id}-${p.ref_id ?? i}`} className="fila" onClick={() => abrirWeb(pendienteHref(p))}>
+                  <span style={{ minWidth: 30, height: 30, borderRadius: 15, padding: "0 8px", background: "var(--acento)", color: "#ffffff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{p.n}</span>
+                  <span className="crece" style={{ display: "flex", flexDirection: "column" }}>
+                    <span>{pendienteTexto(p)}</span>
+                    {p.production_id && <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>{datos.nombre.get(p.production_id) ?? ""}</span>}
+                  </span>
+                  <Icono nombre="externo" tamano={16} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {datos && proxF.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Próximas funciones</h2>
+            <div className="tarjeta lista">
+              {proxF.map((f) => (
+                <div key={f.id} className="fila" style={{ cursor: "default" }}>
+                  <Icono nombre="calendario" tamano={18} />
+                  <span className="crece" style={{ display: "flex", flexDirection: "column" }}>
+                    <span>{f.obra}</span>
+                    <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>{fecha(f.starts_at)}{f.venue ? ` · ${f.venue}` : ""}</span>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {datos && datos.obras.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Mis obras</h2>
+            <div className="tarjeta lista">
+              {datos.obras.map((o) => (
+                <button key={o.id} className="fila" onClick={() => abrirWeb(`/panel/producciones/${o.id}`)}>
+                  <span className="crece">{o.nombre}</span>
+                  <Icono nombre="externo" tamano={16} />
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {datos && !hoyF.length && !datos.ensayos.length && !datos.pendientes.length && (
+          <div className="tarjeta" style={{ padding: 20 }}><p style={{ margin: 0 }}>Nada pendiente por hoy.</p></div>
+        )}
+        <button className="boton contorno" onClick={() => abrirWeb("/panel")}>Abrir el panel completo</button>
+      </div>
+    </main>
+  );
+}
+
+function TarjetaFuncion({ f, puerta }: { f: FuncionHoy; puerta: boolean }) {
+  return (
+    <section className="tarjeta" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span className="pildora" style={{ background: "#14532d", color: "#bbf7d0" }}>Función hoy</span>
+        <span className="suave" style={{ fontSize: 13, fontWeight: 700 }}>{hora(f.starts_at)}</span>
+      </div>
+      <div>
+        <h2 className="titulo-seccion" style={{ fontSize: 22 }}>{f.obra}</h2>
+        {f.venue && <p className="suave" style={{ margin: "2px 0 0", fontSize: 13 }}>{f.venue}</p>}
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        {puerta && <Link to={`/equipo/puerta/${f.production_id}`} className="boton principal" style={{ flex: 1 }}><Icono nombre="qr" tamano={18} /> Escanear puerta</Link>}
+        <button className="boton contorno" style={{ flex: 1 }} onClick={() => abrirWeb(`/panel/producciones/${f.production_id}/boletos/hoy`)}>Día de función</button>
+      </div>
+    </section>
+  );
+}
+
+function FilaEnsayo({ e, uid }: { e: EnsayoHoy; uid: string }) {
+  const hoy = esHoyMx(e.inicia);
+  const encargado = !!e.encargados?.includes(uid);
+  return (
+    <Link to={`/equipo/ensayo/${e.id}`} className="fila">
+      <Icono nombre="lista" tamano={18} />
+      <span className="crece" style={{ display: "flex", flexDirection: "column" }}>
+        <span>{e.titulo} · {e.obra}</span>
+        <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>
+          {hoy ? `Hoy ${hora(e.inicia)}` : fecha(e.inicia)}{e.lugar ? ` · ${e.lugar}` : ""}
+          {e.cerrado_at ? " · Lista cerrada" : e.abierto_at ? " · Abierto" : encargado ? " · Eres encargado" : ""}
+        </span>
+      </span>
+      <Icono nombre="derecha" tamano={16} />
+    </Link>
+  );
+}

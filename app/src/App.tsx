@@ -6,12 +6,16 @@ import { Barra } from "~/componentes/Barra";
 import { AparienciaProvider } from "~/lib/apariencia";
 import { completarRegreso, REGRESO } from "~/lib/entrar-social";
 import { SesionProvider } from "~/lib/sesion";
+import { EquipoProvider } from "~/lib/equipo-contexto";
 import { Acceso, destinoTrasEntrar } from "~/pantallas/Acceso";
 import { Boletos, PasarBoletos } from "~/pantallas/Boletos";
 import { Cuenta } from "~/pantallas/Cuenta";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Notificaciones } from "~/pantallas/Notificaciones";
 import { Credencial } from "~/pantallas/Credencial";
+import { EquipoHoy } from "~/pantallas/EquipoHoy";
+import { PasarLista } from "~/pantallas/PasarLista";
+import { Puerta } from "~/pantallas/Puerta";
 import { EditarPerfil, MisEventos, MisVentas, Transacciones } from "~/pantallas/CuentaSecciones";
 import { MisHonorarios, PerfilProfesional } from "~/pantallas/CuentaPro";
 import { Artista, Contacto, Nosotros } from "~/pantallas/Paginas";
@@ -23,7 +27,7 @@ import { Obra } from "~/pantallas/Obra";
 import { Obras } from "~/pantallas/Obras";
 
 // La barra de pestañas solo va en las cuatro pantallas principales; el detalle de una obra y el acceso la ocultan.
-const CON_BARRA = new Set(["/", "/obras", "/boletos", "/cuenta"]);
+const CON_BARRA = new Set(["/", "/obras", "/boletos", "/equipo", "/cuenta"]);
 
 function Marco() {
   const { pathname } = useLocation();
@@ -76,6 +80,9 @@ function Marco() {
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/artista/:slug" element={<Artista />} />
+        <Route path="/equipo" element={<EquipoHoy />} />
+        <Route path="/equipo/puerta/:pid" element={<Puerta />} />
+        <Route path="/equipo/ensayo/:rid" element={<PasarLista />} />
         <Route path="/acceso" element={<Acceso />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
@@ -88,9 +95,11 @@ export function App() {
   return (
     <AparienciaProvider>
       <SesionProvider>
-        <BrowserRouter>
-          <Marco />
-        </BrowserRouter>
+        <EquipoProvider>
+          <BrowserRouter>
+            <Marco />
+          </BrowserRouter>
+        </EquipoProvider>
       </SesionProvider>
     </AparienciaProvider>
   );
