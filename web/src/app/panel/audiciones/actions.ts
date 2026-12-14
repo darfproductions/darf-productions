@@ -498,6 +498,30 @@ export async function deskCheckin(aid: string, ref: string): Promise<DeskResult>
   return data as DeskResult;
 }
 
+/** 0162: encender o apagar "Todos llegan, marca solo a quien faltó" (al encender, todos quedan como llegados). */
+export async function setAsumirLlegada(aid: string, on: boolean): Promise<{ ok: boolean; message: string }> {
+  const { data, error } = await (await createClient()).rpc("audition_asumir_llegada", { aid, p_on: on });
+  if (error) return { ok: false, message: mensajeError(error) };
+  revalidatePath(base(aid), "layout");
+  return { ok: true, message: on ? `Listo: ${data ?? 0} ${data === 1 ? "persona quedó" : "personas quedaron"} como llegadas. Marca solo a quien faltó.` : "Listo: se vuelve a marcar quién llegó." };
+}
+
+/** 0162: volver a dar por llegados a quienes aún no (por ejemplo, altas nuevas); no regresa a quien faltó. */
+export async function todosLlegaron(aid: string): Promise<{ ok: boolean; message: string }> {
+  const { data, error } = await (await createClient()).rpc("audition_todos_llegaron", { aid });
+  if (error) return { ok: false, message: mensajeError(error) };
+  revalidatePath(base(aid), "layout");
+  return { ok: true, message: `${data ?? 0} ${data === 1 ? "persona más quedó" : "personas más quedaron"} como llegadas.` };
+}
+
+/** 0162: "Faltó" (sale de la fila) o "Sí vino" (vuelve). */
+export async function marcarFalto(aid: string, app: string, falto: boolean): Promise<{ ok: boolean; message?: string }> {
+  const { error } = await (await createClient()).rpc("audition_falto", { aid, app, p_falto: falto });
+  if (error) return { ok: false, message: mensajeError(error) };
+  revalidatePath(base(aid), "layout");
+  return { ok: true };
+}
+
 /** Entró a audicionar / terminó / deshacer el último paso. */
 export async function deskStep(aid: string, app: string, paso: "entro" | "termino" | "deshacer"): Promise<{ ok: boolean; message?: string }> {
   const supabase = await createClient();
@@ -565,7 +589,9 @@ export async function saveScore(_p: AudState, f: FormData): Promise<AudState> {
     { onConflict: "application_id,judge_id,ronda" },
   );
   if (error) return { ok: false, message: error.message };
-  revalidatePath(`${base(aid)}/evaluacion`);
+  // Sin revalidatePath: el formulario ya muestra lo que se guardó, y volver a armar la pantalla (Modo audición, con
+  // fila, fotos y personajes) en cada «Guardar» de cada juez la saturaba y dejaba «Guardando…» pegado.
+  void aid;
   return { ok: true, message: "Guardado." };
 }
 
@@ -623,11 +649,13 @@ export async function moverFila(aid: string, app: string, a: "arriba" | "abajo" 
  *  están ya en un grupo). Devuelve cuántos grupos se armaron. */
 export async function juntarSugeridos(aid: string): Promise<{ ok: boolean; grupos: number; message?: string }> {
   const supabase = await createClient();
-  const [{ data: lista }, { data: sistema }, { data: grupos }] = await Promise.all([
+  const [{ data: lista }, { data: sistema }, { data: grupos }, { data: separados }] = await Promise.all([
     supabase.rpc("audition_day_list", { aid }), supabase.rpc("audition_respuestas_sistema", { aid }), supabase.rpc("audition_grupos", { aid }),
+    supabase.rpc("audition_no_juntar", { aid }),
   ]);
   const con = new Map(((sistema ?? []) as { id: string; companeros: string | null }[]).map((x) => [x.id, x.companeros]));
-  const enGrupo = new Set(((grupos ?? []) as { id: string }[]).map((g) => g.id));
+  // 0165: quien ya está en un grupo o se separó a mano no se junta solo.
+  const enGrupo = new Set([...((grupos ?? []) as { id: string }[]).map((g) => g.id), ...((separados ?? []) as string[])]);
   const personas = ((lista ?? []) as { id: string; nombre: string; entered_at: string | null; estado: string }[])
     .filter((r) => !r.entered_at && !["cancelado", "no_cumple"].includes(r.estado) && !enGrupo.has(r.id))
     .map((r) => ({ id: r.id, nombre: r.nombre, con: con.get(r.id) ?? null }));

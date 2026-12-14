@@ -5,6 +5,166 @@ arquitectura, decisiones de producto). No es un changelog de cada commit —
 para eso está `git log`. Este documento registra *por qué* cambió algo, no
 solo *qué*.
 
+## 2026-12-13 — 0173: Ventas ordenada para ejecutar el plan de ventas
+
+- Diego pidió reordenar Ventas para trabajar el plan de Showman (1,000 lugares, $150,000 nuevos) y que sirva igual para Encanto, Grease y las demás: **todo configurable por obra** y **sin perder ninguna página de antes**. La pestaña "Boletos" de la obra ahora se llama **Ventas** y tiene 10 secciones: Resumen · Órdenes (con Taquilla y Venta física) · Cobranza · Mapa de lugares · Vendedores y códigos · Instituciones y grupos · Cortesías · Dinero y conciliación (con Corte de caja) · Acceso el día de la función (Hoy, Puerta, Lista VIP, Entregas) · Configuración (Plan y metas, Paquetes e incentivos, Mensajes de WhatsApp, Funciones, Zonas y mapa, Beneficios, Preventa, Descuentos). Las rutas de antes no cambian. Arriba de cada sección, el selector de función (4:00 · 7:00 · ambas).
+- Base (0173, solo agrega; nada de lo que existe cambia): `venta_config`, `venta_canales`, `venta_metas_semana`, `venta_plantillas`, `venta_paquetes`, `venta_incentivos`, `venta_premios`, `venta_metas_vendedor`, `instituciones` (+ pagos de aportación), `cortesia_solicitudes`, `cobranza_contactos`; columnas nuevas en `orders` (canal, institución, nota, fecha límite propia, paquete, comprobante, cuenta, verificación del pago, descuento especial); carpeta privada `comprobantes`. Funciones: `ventas_tablero`, `ventas_ordenes`, `ventas_vendedores`, `lugares_funcion`, `acceso_vip`, `orden_datos_venta`, `orden_aplicar_paquete`, `orden_cambiar_funcion`, `boleto_cambiar_asiento`, `boleto_precio`, `orden_aprobar_descuento`, `orden_verificar_pago`, `cortesia_decidir` (pasarse del tope solo el Director), `cortesia_entregar`. Permisos nuevos: `ventas.configurar`, `cortesias.aprobar`, `dinero.verificar`, `instituciones.gestionar` (Producción y Dirección de la obra los tienen; a Pato, Regina, Emiliano… se les dan en Permisos). Todo queda en la bitácora.
+- Liberar = cancelar el apartado con motivo "Liberado" (misma función de siempre). Los paquetes se aplican desde el panel a una orden; no cambian lo que ve el público al apartar. Los códigos de vendedor no cambian. Mensajes siempre con "aparta tu lugar" y "lugares".
+- Script DEV: `supabase/dev/apply_0173_dev.sql` (incluye el plan de Showman ya cargado: canales con metas, cortes semanales, paquetes, premios, tope 60, WhatsApp, fecha límite 18 dic). Para deshacer: `supabase/dev/deshacer_0173_dev.sql`.
+
+## 2026-12-13 — 0172: barras de progreso de venta
+
+- Diego quería ver cómo va la venta de un vistazo. En **Ventas** (cada obra, sus próximas 3 funciones) y en **Boletos** de la obra (todas, con las pasadas aparte) hay una barra por función de 0 a su capacidad: primero en verde los boletos pagados y enseguida en ámbar los apartados, con los números (pagados, apartados, quedan, de cuántos). Al tocar una función se abre una barra igual por zona (Exclusivo, VIP, Preferente…). Reemplaza la lista "Ocupación por función" de Boletos.
+- `ventas_progreso(pid)` (solo lectura; ventas.ver, ventas.operar o reportes.ver): capacidad igual a `performance_capacity`; pagados = boletos activos de órdenes aprobadas (con cortesías); apartados = de órdenes pendientes; los asientos bloqueados sin boleto (venta física apartada) se muestran aparte y no cuentan en "quedan". Script DEV: `supabase/dev/apply_0172_dev.sql`.
+
+## 2026-12-12 — 0171: tareas con fotos
+
+- Diego quería asignar tareas y que le suban fotos de lo hecho. Quien maneja el equipo de una obra (`equipo.gestionar`) crea la tarea en **Equipo y elenco → Equipo → Tareas**: título, qué hay que hacer, fecha límite opcional y para quién (equipo, elenco o los dos; "Elegir a todos" por grupo). A cada persona le llega aviso (tipo `tarea`) y la ve en **Mi cuenta → Mis tareas**.
+- Queda lista con que una de esas personas la marque (con nota opcional); a quien la creó le llega aviso. Se puede regresar a pendiente. Fotos opcionales, hasta 10 por tarea, comprimidas en el navegador (1600 px) y guardadas en la carpeta privada `tareas` (`<obra>/<tarea>/<archivo>`); se ven con liga temporal.
+- Tablas `tareas` y `tarea_fotos` (solo lectura con RLS; todo cambio por funciones: `tarea_crear`, `tarea_marcar`, `tarea_agregar_foto`, `tarea_quitar_foto`, `tarea_borrar`, `tareas_obra`, `mis_tareas`, `tarea_personas`). Script DEV: `supabase/dev/apply_0171_dev.sql`.
+
+## 2026-11-29 — Venta física: hojas como PDF carta
+
+- Las hojas de boletos impresos ahora se descargan como **PDF tamaño carta** hecho en el servidor (`lib/hojas-boletos.tsx`): cada hoja se dibuja con el diseño aprobado y Montserrat (como la medalla, con ImageResponse) y el PDF la pone a tamaño carta. En blanco y negro los logos van en negro sólido. Se agregan Montserrat Regular y Bold a `assets/fuentes`. Para que cargue rápido y pese poco, lo fijo del boleto se dibuja y se guarda una vez por lote; de cada boleto solo van los recortes que cambian y el QR en vectores (100 boletos: ~12 s y ~2.5 MB). Al tocar imprimir se avisa «Preparando el PDF…». Como página web, Safari y el iPhone la escalaban y la partían (61–65 páginas); el PDF trae una página de frentes y una de reversos (en espejo) por hoja.
+- Sin migración.
+
+## 2026-11-29 — 0170: venta física eligiendo en el mapa
+
+Diego no quería elegir el lote por la «sección» del asiento (centro, izquierda…), sino con el mapa y sus zonas
+(Preferente, VIP…), y poder seleccionar una fila completa.
+- `lote_fisico_crear_asientos(funcion, nombre, asientos)` aparta exactamente los asientos elegidos. Los que ya no
+  estén libres se saltan y se avisa cuántos.
+- Apartar usa el mapa de Taquilla con tres formas de elegir:
+  - un botón por zona con sus libres;
+  - tocar un asiento y luego «Seleccionar fila completa» (misma fila del mismo bloque);
+  - asientos sueltos.
+- En el boleto impreso y en la lista, «Sección» es la zona del mapa. `lote_fisico_crear`, por sección y filas, queda
+  sin usar.
+
+## 2026-11-29 — 0169: venta física con boletos impresos
+
+Diego vende en ferias y escuelas, donde la gente no compra en línea con un QR. Pidió apartar un bloque de asientos,
+imprimirlos para recortar y, al final, marcar cuáles se vendieron y liberar los que sobraron, sin que aparezcan como
+solicitudes de venta.
+
+Cómo funciona:
+- **Apartar** (`lote_fisico_crear`): toma los asientos libres y con precio de una sección, o de las filas elegidas.
+  - Los bloquea en `blocked_seats` y les da un QR y un folio en `lote_boletos`.
+  - No crea pedidos: no son solicitudes, no vencen y no cuentan como venta.
+- **Vender** (`lote_fisico_vender`): crea un pedido ya pagado por cada boleto, con su método de pago.
+  - El boleto lleva el mismo QR impreso y el asiento se desbloquea.
+  - Pasa en la puerta como cualquiera, y se busca por folio porque el folio va en el nombre del comprador.
+- **Liberar** (`lote_fisico_liberar`): desbloquea los que sobraron. Si ya no queda ninguno apartado, el lote se cierra.
+- En la puerta, un boleto impreso que no se marcó vendido sale «No encontrado».
+
+Pantallas:
+- Pestaña «Venta física» en Boletos: lotes y botón para apartar.
+- Página de cada lote: imprimir, y marcar vendidos o liberar.
+- `imprimir`: hojas carta de 6 u 8 boletos, a color (colores y logo del kit de la obra) o en blanco y negro.
+  - Doble cara: al frente el logo horizontal de DARF, el logo de la obra, el asiento y el QR; atrás la función, el
+    lugar, las puertas, la zona y el precio, el folio y el contacto.
+  - Los reversos van en espejo para voltear por el lado largo.
+  - El diseño lo aprobó Diego.
+
+## 2026-11-24 — 0168: grupos de ensamble y documento del cast
+
+Diego, en la junta del cast de Teen Beach Movie, pidió:
+- grupos de ensamble además del ensamble general;
+- el cast dividido por protagonistas, apoyo, grupos y ensamble general;
+- descargarlo antes de mandar;
+- desde cada personaje, buscar a alguien y ponerlo ahí.
+
+Cambios:
+- `audition_roles.categoria`: protagonista, apoyo o ensamble (grupo). Si está vacía, se usa la del personaje de la obra.
+  - Solo agrega una columna: el cast ya armado no cambia.
+- `audition_cast_personaje` recibe la categoría.
+- El tablero trae la categoría.
+- Al mandar, quien queda en un grupo de ensamble recibe una oferta de Ensamble con el nombre del grupo.
+- Pantalla:
+  - el tablero va por secciones;
+  - cada personaje tiene «+ Agregar a alguien…»;
+  - «Agregar un personaje o grupo de ensamble» con Tipo.
+- Descargas: «Documento del cast» (`cast/documento`, para guardar como PDF) y Excel (`exportar/cast`).
+
+## 2026-11-24 — 0167: ajuste del cast con resultados, desempate y solo Dirección general
+
+Diego quería que, al cerrar la votación, el ajuste del cast mostrara antes que nada los resultados. También que la
+propuesta resolviera empates y que el cast solo lo moviera el director de la obra en la junta. Y que ahí mismo se
+pudieran inventar personajes. Los resultados antes no tenían una pantalla propia.
+- Propuesta (`_audition_propuesta`, igual en `votacion-rules.ts`), del personaje más importante al menos:
+  - Gana el más votado.
+  - Empate: más «Opción 1» de los jueces, luego el promedio, luego el número de turno.
+  - Si el más votado ya quedó en un personaje más importante, pasa al siguiente más votado.
+  - Cada caso se anota en `auditions.propuesta_notas` y se ve en el tablero y en los resultados.
+  - Antes, un empate metía a los dos y el personaje se quedaba vacío si el ganador ya tenía papel.
+- Permiso nuevo `audiciones.cast`. Lo tienen Dirección general y los administradores, y se puede dar a otro rol.
+  - Lo piden mover, agregar o quitar personajes, regresar a la votación y mandar.
+  - Quien gestiona la audición ve todo, pero no mueve.
+- `audition_resultados(aid)`: por personaje, el ranking (votos, Opción 1, promedio), las abstenciones, qué votó cada juez,
+  quién está en el cast y la nota. Lo ven la dirección y los jueces, en «Cast» y en «Votación».
+- En el ajuste se pueden agregar personajes y asignarlos (`audition_cast_personaje`). También quitar los que quedaron
+  vacíos y sin votos.
+- «Elegir callback» ya pregunta si el callback es hoy mismo u otra fecha (fecha, hora y lugar), igual que «Terminar
+  audiciones». Usa `audition_cerrar_ronda`, que manda el QR por correo si es otra fecha. La barra de etapas ya no
+  tiene «Siguiente: Callback» suelto. «Solo guardar la selección» guarda sin avisar.
+- La prueba de 0089 se actualizó a la regla nueva (empate y segundo lugar).
+
+## 2026-11-24 — 0166: evaluaciones de todos los jueces, votación en PDF y expediente
+
+Diego quería, antes de votar, una tabla con lo que puso cada juez de cada aspirante. En la votación quería tocar a
+alguien y ver eso mismo, y al final descargar la votación en PDF y un expediente con todo.
+- `audition_evaluaciones(aid)` reúne calificaciones, opciones de personaje y notas de cada juez por ronda.
+  - La dirección lo ve siempre.
+  - Los jueces lo ven a partir de la votación (decisión de Diego). Antes cada juez solo ve lo suyo, para no influirse.
+- `audition_expediente(aid)` (solo la dirección) junta:
+  - datos y conteos;
+  - jueces;
+  - quién pasó a callback;
+  - entrevistas;
+  - votos por personaje con qué votó cada juez;
+  - cast y ofertas.
+  - Los votos y el cast salen ya cerrada la votación, igual que en pantalla.
+- Pantallas:
+  - Excel de evaluaciones (`exportar/evaluaciones`), en «Elegir callback», Calificaciones y Votación.
+  - «Ver evaluaciones» por persona en la votación y en «Elegir callback».
+  - `votacion/pdf` y la pestaña «Expediente».
+  - Los PDF son páginas para «Guardar como PDF» desde el navegador, sin librerías nuevas (decisión de Diego).
+
+## 2026-11-24 — 0165: «Separar» ya no se deshace al reordenar
+
+Diego: separaba a alguien de su grupo y al «Cambiar el orden» se volvía a juntar, porque reordenar junta primero a
+quienes se mencionaron en «¿Con quién pasas?». «Separar» ahora marca a la persona (`no_juntar`) y ya no se junta sola;
+«Pasan juntos» a mano quita la marca. En «Pasan en grupo» (Solicitudes, Día de la audición y Modo audición) se ven
+los grupos armados, con «Separar» por persona o «Separar todo el grupo».
+
+## 2026-11-24 — Formularios que no se borran, códigos de descuento y cortesías
+
+Diego: al fallar un formulario se borraba todo lo escrito (React vacía el formulario al mandar). `ActionForm` y el nuevo
+`FormSinBorrar` (que ahora usan todos los formularios de la página: panel, Mi cuenta, audiciones, entrar, contacto…)
+mandan sin que se vacíen; solo se limpian los de alta (comentarios, materiales, solicitudes…) cuando se guardó bien. El código de descuento avisa antes de mandar si lleva algo que
+no se permite (solo letras, números, guion o guion bajo; sin espacios ni &). En las solicitudes pendientes de Boletos,
+«Aprobar como cortesía» aprueba la orden y la deja en $0 con su motivo (boletos válidos).
+
+## 2026-11-23 — 0164: Invitación directa con la inscripción cerrada
+
+Diego: cerrar la inscripción pero dejar entrar todavía a alguien invitándolo. La invitación directa del panel (con el
+correo de su cuenta) le abre la inscripción aunque ya haya cerrado por estado o por fecha, mientras la convocatoria
+esté abierta o cerrada (no en borrador ni finalizada). La página le dice que tiene una invitación y le muestra el
+formulario; en Mi cuenta, «Te invitaron a audicionar» también sale con la inscripción cerrada.
+
+## 2026-11-23 — 0163: «Todos llegan» sin hora falsa
+
+Diego: si se usa «Todos llegan», la hora de llegada no es real. `audition_applications.llegada_asumida`: quien se dio
+por llegado dice «Se dio por llegado» en la lista y en su ficha; si escanea su QR o se marca «Sí vino», vuelve a ser
+una llegada real con su hora.
+
+## 2026-11-23 — 0162: Día de la audición, «Todos llegan»
+
+Diego: en algunas audiciones (escuelas) es más fácil dar por llegados a todos y marcar solo a quien faltó. Opción por
+audición en Día de la audición (`auditions.asumir_llegada`, apagada por omisión): al encenderla todos los de la lista
+quedan como llegados con su turno (no las solicitudes sin aprobar); «Faltó» los saca de la fila (`falto_at`) y «Sí
+vino» los regresa. Si alguien escanea su QR después, deja de contar como falta.
+
 ## 2026-11-21 — 0161: Honorarios, cómo quiere cobrar cada quien
 
 Diego: en Mi cuenta, Mis honorarios, cada quien elige transferencia o efectivo y pone su CLABE y titular, siempre (aunque

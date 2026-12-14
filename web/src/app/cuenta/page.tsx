@@ -1,3 +1,4 @@
+import { FormSinBorrar } from "@/components/FormSinBorrar";
 import { lineasDesdeBoletos, textosBoleto, type BeneficioBoleto } from "@/lib/beneficios-rules";
 import { textoAvance, type ComisionRow } from "@/lib/comision-rules";
 import type { Metadata } from "next";
@@ -97,6 +98,11 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
   const { count: mesesHon } = await supabase.from("hon_mes_personas").select("periodo", { count: "exact", head: true });
   // 0161: Mis honorarios, para creativos y elenco de obras profesionales (o quien ya tenga pagos).
   const { data: honAplica } = await supabase.rpc("mis_honorarios_aplica");
+  // 0171: Mis tareas (las que me asignaron), con cuántas siguen pendientes.
+  const [{ count: tareasMias }, { count: tareasPend }] = await Promise.all([
+    supabase.from("tareas").select("id", { count: "exact", head: true }).contains("personas", [session.userId]),
+    supabase.from("tareas").select("id", { count: "exact", head: true }).contains("personas", [session.userId]).eq("estado", "pendiente"),
+  ]);
   // Lo que no depende de las órdenes se pide desde ya, junto con ellas (la página tarda lo de la consulta más lenta).
   const resto = Promise.all([
     listMyApplications(session.userId), listMyInvites(), listMyOffers(), supabase.rpc("my_productions"), supabase.rpc("my_unread_announcements"),
@@ -576,6 +582,14 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
               <span className="text-xs text-texto-2">Lo que apartaste, tus pagos y las funciones a las que fuiste.</span>
             </a>
           </div>
+          {(tareasMias ?? 0) > 0 && (
+            <a href="/cuenta/tareas" className="flex flex-col gap-1 rounded-2xl bg-telon p-6 hover:bg-telon-2">
+              <span className="text-lg font-bold">Mis tareas <Icono nombre="flecha-der" /></span>
+              <span className="text-sm text-texto-2">
+                {(tareasPend ?? 0) > 0 ? `Tienes ${tareasPend} ${tareasPend === 1 ? "tarea pendiente" : "tareas pendientes"}.` : "No tienes tareas pendientes."} Márcalas listas y sube fotos si quieres.
+              </span>
+            </a>
+          )}
           {((mesesHon ?? 0) > 0 || honAplica === true) && (
             <a href="/cuenta/honorarios" className="flex flex-col gap-1 rounded-2xl bg-telon p-6 hover:bg-telon-2">
               <span className="text-lg font-bold">Mis honorarios <Icono nombre="flecha-der" /></span>
@@ -594,9 +608,9 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
             </div>
           </details>
           <div className="flex flex-wrap items-center gap-4">
-            <form action={logout}>
+            <FormSinBorrar action={logout}>
               <button className="rounded-full border border-white/30 px-6 py-3 text-sm font-bold">Cerrar sesión</button>
-            </form>
+            </FormSinBorrar>
             <a href="/cuenta/eliminar" className="text-sm font-semibold text-texto-3 underline hover:text-texto">Eliminar mi cuenta</a>
           </div>
         </aside>

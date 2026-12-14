@@ -63,7 +63,7 @@ export function wrap(s: string, n: number): string[] {
   return out.length ? out : [""];
 }
 
-function qrPath(token: string, x: number, y: number, size: number): string {
+export function qrPath(token: string, x: number, y: number, size: number): string {
   const q = QRCode.create(token, { errorCorrectionLevel: "M" });
   const n = q.modules.size;
   const quiet = 2;

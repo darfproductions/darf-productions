@@ -54,7 +54,8 @@ export async function guardarOpciones(aid: string, app: string, ronda: number, o
   const p = opciones.map((v, i) => ({ opcion: i + 1, role_id: v })).filter((x) => x.role_id);
   const { error } = await (await createClient()).rpc("audition_picks_set", { app, p_ronda: ronda, p });
   if (error) return { ok: false, message: mensajeError(error) };
-  revalidatePath(`/panel/audiciones/${aid}/evaluacion`);
+  // Sin revalidatePath (igual que saveScore): no se vuelve a armar toda la pantalla en cada cambio de opción.
+  void aid;
   return { ok: true };
 }
 
@@ -108,6 +109,22 @@ export async function moverEnCast(aid: string, app: string, destino: string): Pr
   const { error } = await (await createClient()).rpc("audition_cast_move", { aid, app, p_destino: destino });
   if (error) return { ok: false, message: mensajeError(error) };
   revalidatePath(`/panel/audiciones/${aid}/cast`);
+  return { ok: true };
+}
+
+/** 0167: un personaje nuevo en el ajuste (y, si se dice, a quién se le da). Solo Dirección general. */
+export async function agregarPersonaje(aid: string, nombre: string, app: string | null, categoria: "protagonista" | "apoyo" | "ensamble" = "apoyo"): Promise<{ ok: boolean; message?: string }> {
+  const { error } = await (await createClient()).rpc("audition_cast_personaje", { aid, p_nombre: nombre.trim(), p_app: app || null, p_categoria: categoria });
+  if (error) return { ok: false, message: mensajeError(error) };
+  revalidatePath(`/panel/audiciones/${aid}`, "layout");
+  return { ok: true };
+}
+
+/** 0167: quitar un personaje vacío y sin votos (agregado por error en el ajuste). */
+export async function quitarPersonaje(aid: string, rid: string): Promise<{ ok: boolean; message?: string }> {
+  const { error } = await (await createClient()).rpc("audition_cast_quitar_personaje", { aid, rid });
+  if (error) return { ok: false, message: mensajeError(error) };
+  revalidatePath(`/panel/audiciones/${aid}`, "layout");
   return { ok: true };
 }
 
