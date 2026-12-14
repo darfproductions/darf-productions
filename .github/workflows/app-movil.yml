@@ -113,6 +113,10 @@ jobs:
           </dict>
           </plist>
           EOF
+      - name: Liberar certificados de compilaciones anteriores
+        run: node scripts/limpiar-certificados.mjs
+        env:
+          ASC_KEY_PATH: ${{ runner.temp }}/AuthKey.p8
       - name: Compilar (archive)
         working-directory: app/ios/App
         run: |
