@@ -28,3 +28,10 @@ export function grupoAcademy(p: ObraEmpresa): GrupoAcademy | null {
 
 /** La nota "Presentado por DARF Productions" solo se ve cuando DARF Academy ya está abierta al público. */
 export const mostrarPresentadoPor = (p: ObraEmpresa, academyPublica: boolean) => academyPublica && esDeAcademy(p);
+
+/**
+ * Dónde vive la página de la obra (y su venta). Las obras de Academy se venden desde la sección de
+ * Academy en cuanto está abierta al público; antes, todo sigue en /producciones como hoy.
+ */
+export const rutaObra = (p: ObraEmpresa & { id: string }, academyPublica: boolean) =>
+  academyPublica && esDeAcademy(p) ? `/academy/${p.id}` : `/producciones/${p.id}`;

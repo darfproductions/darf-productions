@@ -5,12 +5,12 @@ import { redirect } from "next/navigation";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { Card, EstadoChip, PanelTitle, input } from "@/components/panel/ui";
 import { Icono } from "@/components/Icono";
-import { getAcademyPublica } from "@/lib/academy";
+import { getAcademyComoPagar, getAcademyPublica } from "@/lib/academy";
 import { GRUPOS_ACADEMY, grupoAcademy, type GrupoAcademy } from "@/lib/academy-rules";
 import { esCasa } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { abrirAcademy, guardarObraAcademy } from "./actions";
+import { abrirAcademy, guardarComoPagar, guardarObraAcademy } from "./actions";
 
 export const metadata: Metadata = { title: "DARF Academy" };
 
@@ -22,10 +22,11 @@ export default async function PanelAcademy() {
   const access = await requirePanel("/panel/academy");
   if (!esCasa(access)) redirect("/panel");
   const supabase = await createClient();
-  const [publica, obrasRes, puedeRes] = await Promise.all([
+  const [publica, obrasRes, puedeRes, pago] = await Promise.all([
     getAcademyPublica(),
     supabase.from("productions").select("id, nombre, estado, empresa, academy_en_productions, academy_grupo, destacada").neq("estado", "cancelada").order("created_at", { ascending: false }),
     supabase.rpc("puede_academy"),
+    getAcademyComoPagar(supabase),
   ]);
   const obras = (obrasRes.data ?? []) as Obra[];
   const puede = puedeRes.data === true;
@@ -69,6 +70,33 @@ export default async function PanelAcademy() {
         {deAcademy.length ? (
           <ul className="flex flex-col gap-2">{deAcademy.map((o) => <FilaObra key={o.id} o={o} puede={puede} />)}</ul>
         ) : <p className="text-sm text-texto-3">Aún no hay obras de DARF Academy.</p>}
+      </Card>
+
+      <Card className="mt-4 flex flex-col gap-3">
+        <h2 className="titular text-xl">Cómo pagan la mensualidad</h2>
+        <p className="text-sm text-texto-2">
+          Los alumnos de las obras de Academy lo ven junto a sus pagos, en la página de su obra. Solo lo ven cuentas con sesión, no el público.
+          Los pagos se siguen registrando en Pagos de cada obra.
+        </p>
+        {puede ? (
+          <ActionForm action={guardarComoPagar} submit="Guardar" submitClass="w-fit rounded-full bg-texto px-4 py-2 text-xs font-bold text-sala">
+            <div className="grid gap-4 md:grid-cols-2">
+              <label className="flex flex-col gap-1 text-xs font-semibold">Transferencia
+                <textarea name="transferencia" rows={4} maxLength={600} defaultValue={pago.transferencia ?? ""} className={input}
+                  placeholder="Banco, titular, CLABE y qué poner en el concepto (por ejemplo, el nombre del alumno)." />
+              </label>
+              <label className="flex flex-col gap-1 text-xs font-semibold">Efectivo
+                <textarea name="efectivo" rows={4} maxLength={600} defaultValue={pago.efectivo ?? ""} className={input}
+                  placeholder="Dónde y cuándo se paga en efectivo (por ejemplo, en el ensayo del sábado, con quién)." />
+              </label>
+            </div>
+          </ActionForm>
+        ) : (
+          <dl className="grid gap-3 text-sm md:grid-cols-2">
+            <div><dt className="text-xs font-semibold text-texto-3">Transferencia</dt><dd className="whitespace-pre-line">{pago.transferencia ?? "Sin escribir"}</dd></div>
+            <div><dt className="text-xs font-semibold text-texto-3">Efectivo</dt><dd className="whitespace-pre-line">{pago.efectivo ?? "Sin escribir"}</dd></div>
+          </dl>
+        )}
       </Card>
 
       {puede && otras.length > 0 && (

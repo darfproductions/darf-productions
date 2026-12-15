@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { getAcademyPublica } from "@/lib/academy";
+import { rutaObra } from "@/lib/academy-rules";
 import { ProductionView } from "@/components/ProductionView";
 import { getProduction } from "@/lib/productions";
 import { cleanSellerCode } from "@/lib/seller-rules";
@@ -25,9 +27,13 @@ export async function generateMetadata({ params }: PageProps<"/producciones/[slu
 export default async function ProductionPage({ params, searchParams }: PageProps<"/producciones/[slug]">) {
   const { slug } = await params;
   // ?v=CODIGO: link de un vendedor; el código pasa a "Elegir asientos" (0050).
-  const vendedor = cleanSellerCode((await searchParams).v);
-  const data = await getProduction(slug);
+  const v = (await searchParams).v;
+  const vendedor = cleanSellerCode(v);
+  const [data, academyPublica] = await Promise.all([getProduction(slug), getAcademyPublica()]);
   if (!data) notFound();
+  // DARF Academy (0187): ya abierta al público, sus obras se ven y se venden desde /academy (con el link del vendedor).
+  const ruta = rutaObra(data.production, academyPublica);
+  if (ruta !== `/producciones/${data.production.id}`) redirect(`${ruta}${typeof v === "string" ? `?v=${encodeURIComponent(v)}` : ""}`);
   // 0119: los socios del Club Fan ven los cambios publicados solo para fans.
   const capa = (await getSession()) ? await getCapa(data.production.id, "fans") : {};
   return <ProductionView data={data} vendedor={vendedor} capa={capa} />;

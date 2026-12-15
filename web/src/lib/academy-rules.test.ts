@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { esDeAcademy, grupoAcademy, mostrarPresentadoPor, saleEnProductions } from "@/lib/academy-rules";
+import { esDeAcademy, grupoAcademy, mostrarPresentadoPor, rutaObra, saleEnProductions } from "@/lib/academy-rules";
 
 describe("DARF Academy: dónde sale cada obra", () => {
   const showman = { empresa: "productions", academy_en_productions: true };
@@ -24,5 +24,14 @@ describe("DARF Academy: dónde sale cada obra", () => {
     expect(mostrarPresentadoPor(madrigal, false)).toBe(false);
     expect(mostrarPresentadoPor(madrigal, true)).toBe(true);
     expect(mostrarPresentadoPor(showman, true)).toBe(false);
+  });
+});
+
+describe("rutaObra", () => {
+  it("las de Academy se venden desde Academy solo cuando ya está abierta", () => {
+    const madrigal = { id: "lafamiliamadrigal", empresa: "academy", academy_en_productions: true };
+    expect(rutaObra(madrigal, false)).toBe("/producciones/lafamiliamadrigal");
+    expect(rutaObra(madrigal, true)).toBe("/academy/lafamiliamadrigal");
+    expect(rutaObra({ id: "showman", empresa: "productions" }, true)).toBe("/producciones/showman");
   });
 });
