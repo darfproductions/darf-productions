@@ -5,7 +5,7 @@ import { leerCartelera } from "~/lib/datos";
 import { DarfNativo, type NombreIcono } from "~/lib/nativo";
 import { supabase } from "~/lib/supabase";
 
-// Widgets (fase 6e). La app arma un resumen pequeño y lo guarda en el teléfono (App Group en iOS,
+// Widgets (fase 6e). La app arma un resumen pequeño y lo guarda en el teléfono (llavero compartido en iOS,
 // SharedPreferences en Android); los widgets solo lo dibujan, sin red ni sesión propia. Se actualiza al abrir
 // la app y al volver a ella. Las cifras de ventas van marcadas como privadas: iOS las tapa con el teléfono bloqueado.
 

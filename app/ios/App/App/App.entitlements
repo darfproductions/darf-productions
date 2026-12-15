@@ -6,9 +6,10 @@
 	<array>
 		<string>Default</string>
 	</array>
-	<key>com.apple.security.application-groups</key>
+	<key>keychain-access-groups</key>
 	<array>
-		<string>group.com.darfproductions.app</string>
+		<string>$(AppIdentifierPrefix)com.darfproductions.app</string>
+		<string>$(AppIdentifierPrefix)com.darfproductions.app.compartido</string>
 	</array>
 </dict>
 </plist>

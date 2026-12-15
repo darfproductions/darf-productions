@@ -1,12 +1,11 @@
 import WidgetKit
 import SwiftUI
+import Security
 
-// Widgets de DARF (fase 6e). La app guarda un resumen en el App Group (DarfNativoPlugin.guardarWidget);
+// Widgets de DARF (fase 6e). La app guarda un resumen en el llavero compartido (DarfNativoPlugin.guardarWidget);
 // aquí solo se dibuja. Sin red ni sesión: lo que se ve es lo último que la app supo.
 //   - "Mi próxima función": cuenta regresiva, obra, lugar y fecha. Sin boletos, la cartelera.
 //   - "Equipo": pendientes y la siguiente función con lugares vendidos (privados: se tapan con el teléfono bloqueado).
-
-let GRUPO = "group.com.darfproductions.app"
 
 struct Instantanea: Codable {
     struct Boleto: Codable { let obra: String; let lugar: String; let lugares: Int; let inicia: String; let venue: String?; let fondo: String?; let acento: String?; let texto: String? }
@@ -17,7 +16,11 @@ struct Instantanea: Codable {
     let equipo: Equipo?
 
     static func leer() -> Instantanea? {
-        guard let texto = UserDefaults(suiteName: GRUPO)?.string(forKey: "widget"), let datos = texto.data(using: .utf8) else { return nil }
+        guard let grupo = Bundle.main.object(forInfoDictionaryKey: "DarfLlavero") as? String else { return nil }
+        let busqueda: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "darf.widget",
+                                       kSecAttrAccount as String: "widget", kSecAttrAccessGroup as String: grupo, kSecReturnData as String: true]
+        var resultado: CFTypeRef?
+        guard SecItemCopyMatching(busqueda as CFDictionary, &resultado) == errSecSuccess, let datos = resultado as? Data else { return nil }
         return try? JSONDecoder().decode(Instantanea.self, from: datos)
     }
 }
