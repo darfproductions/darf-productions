@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/entrar/actions";
 import { FormSinBorrar } from "@/components/FormSinBorrar";
@@ -56,7 +56,10 @@ export function PanelShell({ menu, obras, pendientes, avisos, nombre, rol, panel
         {contenido}
       </aside>
       <div className="flex min-w-0 flex-col">
-        <div className="sticky top-0 z-30 border-b border-linea bg-sala/90 px-4 py-2.5 backdrop-blur md:px-8 print:hidden">{arriba}</div>
+        <div className="sticky top-0 z-30 flex items-center gap-2 border-b border-linea bg-sala/90 px-4 py-2.5 backdrop-blur md:px-8 print:hidden">
+          {path !== "/panel" && <Regresar />}
+          <div className="min-w-0 flex-1">{arriba}</div>
+        </div>
         <main className="flex min-w-0 flex-col gap-6 px-4 pb-28 pt-6 md:px-8 lg:pb-16 print:p-0">{children}</main>
       </div>
 
@@ -220,5 +223,21 @@ function MenuLateral({ path, obra, obras, base, menu, pendientes, avisos, nombre
         </FormSinBorrar>
       </div>
     </>
+  );
+}
+
+// Regresar a la pantalla anterior (Diego 2026-12-15: en celular había que abrir el menú para volver).
+// Si se entró directo por una liga y no hay pantalla anterior del panel, va al Inicio.
+function Regresar() {
+  const router = useRouter();
+  return (
+    <button type="button" aria-label="Regresar" title="Regresar"
+      onClick={() => {
+        const delPanel = document.referrer.startsWith(window.location.origin) && window.history.length > 1;
+        if (delPanel) router.back(); else router.push("/panel");
+      }}
+      className="grid size-10 shrink-0 place-items-center rounded-full border border-linea-2 text-texto-2 hover:border-white/50 hover:text-texto">
+      <Icono nombre="flecha-izq" />
+    </button>
   );
 }

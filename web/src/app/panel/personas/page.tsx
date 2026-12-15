@@ -26,9 +26,9 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
     supabase.rpc("people_directory", { q: q || null }),
     supabase.rpc("admin_list_users", { q: q || null }),
     supabase.rpc("people_link_suggestions"),
-    // Puestos de Casa DARF (0102): solo el admin los ve.
-    access.isDirector ? supabase.rpc("casa_lista") : Promise.resolve({ data: null }),
-    access.isDirector ? supabase.from("panel_roles").select("id, nombre").eq("alcance", "casa") : Promise.resolve({ data: null }),
+    // Puestos de Casa DARF (0102). 0184: los ve todo quien entra al Directorio (antes solo el admin general y la lista salía en 0).
+    supabase.rpc("casa_lista"),
+    supabase.from("panel_roles").select("id, nombre").eq("alcance", "casa"),
     // Cuentas vacías (0111): solo el admin las ve y las borra.
     access.isDirector ? supabase.rpc("cuentas_vacias") : Promise.resolve({ data: null }),
     // 0176: cuentas sin ficha con acceso a alguna obra con puesto de equipo.

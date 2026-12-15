@@ -15,7 +15,9 @@ export function PanelTitle({ eyebrow, title, children }: { eyebrow?: string; tit
 }
 
 export function Card({ children, className = "", id }: { children: React.ReactNode; className?: string; id?: string }) {
-  return <div id={id} className={`rounded-[18px] border border-linea bg-telon p-5 md:p-6 ${className}`}>{children}</div>;
+  // Si la pantalla pide su propio relleno (p-0, p-4...), ese manda; antes ganaba el de base y el p-0 no se aplicaba.
+  const relleno = /(^|\s)p-\d/.test(className) ? "" : "p-5 md:p-6";
+  return <div id={id} className={`rounded-[18px] border border-linea bg-telon ${relleno} ${className}`}>{children}</div>;
 }
 
 const ESTADOS: Record<string, string> = {

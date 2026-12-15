@@ -50,7 +50,7 @@ export default async function PanelProductions({ searchParams }: PageProps<"/pan
           {obras.map((p) => {
             const faltan = kitMissing(p).length;
             return (
-              <li key={p.id} className="flex flex-wrap items-center gap-2 pr-5 hover:bg-telon-2">
+              <li key={p.id} className="flex flex-col hover:bg-telon-2 sm:flex-row sm:items-center">
                 <Link href={`/panel/producciones/${p.id}`} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-3 px-5 py-4">
                   <div className="min-w-0">
                     <p className="font-bold">{p.nombre}</p>
@@ -66,15 +66,17 @@ export default async function PanelProductions({ searchParams }: PageProps<"/pan
                     <EstadoChip estado={p.estado} />
                   </div>
                 </Link>
-                {p.estado === "publicada" && can(access, p.id, "obra.publicar") && !conPoster.has(p.id) && (
+                {p.estado === "publicada" && can(access, p.id, "obra.publicar") && (
+                <div className="flex flex-wrap items-center gap-3 px-5 pb-4 sm:shrink-0 sm:pb-0 sm:pl-0">
+                {!conPoster.has(p.id) && (
                   <Link href={`/panel/producciones/${p.id}/pagina/imagen#poster`} className="text-xs text-texto-3 underline-offset-4 hover:underline" title="Sin póster oficial la portada usa la imagen de ambiente">
                     Sin póster destacado
                   </Link>
                 )}
-                {p.estado === "publicada" && can(access, p.id, "obra.publicar") && (
-                  p.destacada
+                {p.destacada
                     ? <span className="text-sm font-bold text-aviso" title="Destacada en la portada"><Icono nombre="estrella" /> En portada</span>
-                    : <ActionForm inline action={setFeatured} hidden={{ pid: p.id }} submit={<><Icono nombre="estrella-vacia" /> Destacar en portada</>} submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />
+                    : <ActionForm inline action={setFeatured} hidden={{ pid: p.id }} submit={<><Icono nombre="estrella-vacia" /> Destacar en portada</>} submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />}
+                </div>
                 )}
               </li>
             );
