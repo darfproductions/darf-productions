@@ -35,3 +35,12 @@ export const mostrarPresentadoPor = (p: ObraEmpresa, academyPublica: boolean) =>
  */
 export const rutaObra = (p: ObraEmpresa & { id: string }, academyPublica: boolean) =>
   academyPublica && esDeAcademy(p) ? `/academy/${p.id}` : `/producciones/${p.id}`;
+
+/**
+ * La obra en grande de /academy: la que eligieron en el panel si sigue vigente; si no, la primera en cartelera y,
+ * si no hay, la primera próxima. Sin vigentes, ninguna.
+ */
+export function academyDestacada<T extends { id: string; estadoPublico: string }>(obras: T[], elegida: string | null): T | null {
+  const vigentes = obras.filter((o) => o.estadoPublico !== "archivo");
+  return vigentes.find((o) => o.id === elegida) ?? vigentes.find((o) => o.estadoPublico === "cartelera") ?? vigentes[0] ?? null;
+}

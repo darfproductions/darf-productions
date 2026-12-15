@@ -15,13 +15,13 @@ export function lineaObra(p: PublicProduction): string {
 
 // Tarjeta de obra (guía): póster 16:9 con ambiente (o el póster oficial), tinte de la obra y logo; estado arriba;
 // nombre, fecha y sede, y flecha en círculo. Al pasar el mouse sube y la imagen crece.
-export function ProductionCard({ p, sizes = "(min-width: 768px) 45vw, 100vw", cta }: { p: PublicProduction; sizes?: string; /** Texto en lugar de la flecha (p. ej. "Galería y créditos"). */ cta?: string }) {
+export function ProductionCard({ p, sizes = "(min-width: 768px) 45vw, 100vw", cta, base = "/producciones" }: { p: PublicProduction; sizes?: string; /** Texto en lugar de la flecha (p. ej. "Galería y créditos"). */ cta?: string; /** DARF Academy: "/academy". */ base?: string }) {
   const t = getTheme(p);
   // Póster oficial (0093): en celular la tarjeta es 3:4 con el póster limpio; en computadora, el 16:9.
   const movil = posterUrl(p, "tarjeta-celular");
   const ancha = posterUrl(p, "destacada");
   return (
-    <Link href={`/producciones/${p.id}`} className="tarjeta tarjeta-hover group block">
+    <Link href={`${base}/${p.id}`} className="tarjeta tarjeta-hover group block">
       <div className={`relative overflow-hidden ${movil ? "aspect-[3/4] md:aspect-[16/9]" : "aspect-[16/9]"}`} style={{ background: t?.fondo ?? "var(--telon-2)" }}>
         <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none">
           {t ? <ArtFill theme={t} alt={p.nombre} sizes={sizes} imagen={ancha?.url} imagenMovil={movil?.url} /> : <span className="titular absolute inset-x-6 bottom-6 text-3xl">{p.nombre}</span>}

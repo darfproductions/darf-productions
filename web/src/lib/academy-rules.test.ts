@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { esDeAcademy, grupoAcademy, mostrarPresentadoPor, rutaObra, saleEnProductions } from "@/lib/academy-rules";
+import { esDeAcademy, grupoAcademy, academyDestacada, mostrarPresentadoPor, rutaObra, saleEnProductions } from "@/lib/academy-rules";
 
 describe("DARF Academy: dónde sale cada obra", () => {
   const showman = { empresa: "productions", academy_en_productions: true };
@@ -33,5 +33,19 @@ describe("rutaObra", () => {
     expect(rutaObra(madrigal, false)).toBe("/producciones/lafamiliamadrigal");
     expect(rutaObra(madrigal, true)).toBe("/academy/lafamiliamadrigal");
     expect(rutaObra({ id: "showman", empresa: "productions" }, true)).toBe("/producciones/showman");
+  });
+});
+
+describe("academyDestacada", () => {
+  const grease = { id: "grease", estadoPublico: "proximamente" };
+  const madrigal = { id: "madrigal", estadoPublico: "cartelera" };
+  const vieja = { id: "vieja", estadoPublico: "archivo" };
+  it("respeta la elegida en el panel si sigue vigente", () => {
+    expect(academyDestacada([grease, madrigal], "grease")?.id).toBe("grease");
+  });
+  it("si no hay elegida (o ya es archivo), la primera en cartelera y luego la próxima", () => {
+    expect(academyDestacada([grease, madrigal], null)?.id).toBe("madrigal");
+    expect(academyDestacada([grease, vieja], "vieja")?.id).toBe("grease");
+    expect(academyDestacada([vieja], null)).toBeNull();
   });
 });
