@@ -47,9 +47,13 @@ type Pago = MiPago & { fondo_aplicado?: boolean };
 
 async function leerHonorarios() {
   // "*": así funciona aunque la base todavía no tenga las columnas de 0175.
+  // 0186: las cabezas de DARF pueden leer las filas de todos; aquí solo van las mías (mis_personas).
+  const { data: ids } = await supabase.rpc("mis_personas");
+  const mias = ((ids ?? []) as (string | { mis_personas: string })[]).map((x) => (typeof x === "string" ? x : x.mis_personas));
+  const sinNadie = ["00000000-0000-0000-0000-000000000000"];
   const [m, c, ob, a, dp] = await Promise.all([
-    supabase.from("hon_mes_personas").select("*").order("periodo", { ascending: false }),
-    supabase.from("hon_cierre_personas").select("*"),
+    supabase.from("hon_mes_personas").select("*").in("person_id", mias.length ? mias : sinNadie).order("periodo", { ascending: false }),
+    supabase.from("hon_cierre_personas").select("*").in("person_id", mias.length ? mias : sinNadie),
     supabase.rpc("mis_honorarios_obras"),
     supabase.rpc("mis_honorarios_aplica"),
     supabase.from("hon_datos_pago").select("metodo, titular, banco, clabe").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
