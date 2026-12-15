@@ -12,6 +12,7 @@ end $$;
 
 -- La ficha de persona y su pago del mes (como si el mes ya estuviera cerrado). Prefiere efectivo.
 create temp table t175 as select gen_random_uuid() as person;
+grant select on t175 to authenticated;
 insert into people (id, nombre, profile_id) select person, 'Persona 0175', '00000000-0000-0000-0000-0000000175a1' from t175;
 insert into hon_meses (periodo, total_pagado, reserva_mes, resultado) values ('2099-01-01', 990, 5, '{}'::jsonb) on conflict do nothing;
 insert into hon_mes_personas (periodo, person_id, nombre, pago, bruto, partes)
