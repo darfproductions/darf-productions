@@ -29,7 +29,7 @@ export async function crearProyecto(_p: ObraState, f: FormData): Promise<ObraSta
   const supabase = await createClient();
   // 0139: el tipo se elige al crear; la escuela empieza sin boletería por DARF (se cambia en Ficha).
   const tipo = tipoDe({ tipo: str(f, "tipo") });
-  // 0176: cada obra nueva elige su empresa.
+  // 0177: cada obra nueva elige su empresa.
   const empresa = empresaValida(str(f, "empresa"));
   if (!empresa) return { ok: false, message: "Elige si es de DARF Productions o de DARF Academy." };
   const { error } = await supabase.from("productions").insert({ id, nombre, temporada: str(f, "temporada") || null, asistente_paso: 1, tipo, con_boleteria: boleteriaPorDefecto(tipo), empresa });

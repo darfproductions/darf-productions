@@ -10,7 +10,7 @@ import { partesMx } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Cumpleaños" };
 
-// Cumpleaños (0176): de tu gente, quien comparte algún crédito contigo (Casa DARF, tu empresa y tus obras).
+// Cumpleaños (0177): de tu gente, quien comparte algún crédito contigo (Casa DARF, tu empresa y tus obras).
 // Quien maneja Personas puede ver además los de todas las cuentas.
 export default async function Cumpleanos({ searchParams }: PageProps<"/panel/cumpleanos">) {
   const access = await requirePanel("/panel/cumpleanos");

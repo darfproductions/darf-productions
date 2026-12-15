@@ -1,4 +1,4 @@
--- 0177: Calendario maestro y calendario del panel.
+-- 0178: Calendario maestro y calendario del panel.
 -- agenda_todo(): todo lo que pasa en DARF en un rango (ensayos, llamados, funciones, juntas, montajes, eventos,
 -- audiciones, callbacks y showcases confirmados). Es interna: no se le da a nadie directo.
 -- calendario_eventos(): la liga privada de "Mi calendario DARF"; a la cuenta maestra (admin) le da TODO.
@@ -97,7 +97,7 @@ begin
   if p_token is null or p_token !~ '^[0-9a-f]{64}$' then return null; end if;
   select user_id into uid from calendario_ligas where token = p_token;
   if uid is null then return null; end if;
-  -- 0177: la cuenta maestra (admin) ve TODO lo de DARF: ensayos, llamados, funciones, juntas, eventos, audiciones,
+  -- 0178: la cuenta maestra (admin) ve TODO lo de DARF: ensayos, llamados, funciones, juntas, eventos, audiciones,
   -- callbacks y showcases confirmados.
   if exists (select 1 from profiles where id = uid and rol = 'admin') then
     return json_build_object(

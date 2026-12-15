@@ -9,7 +9,7 @@ const HORA_24 = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-d
 const DIA_LARGO = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const SEMANA = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
-// Calendario del panel (0177): en compu, el mes en cuadrícula; en el celular, la lista de los días con algo.
+// Calendario del panel (0178): en compu, el mes en cuadrícula; en el celular, la lista de los días con algo.
 export function CalendarioMes({ todos, mes, hoy, filtro, base = "/panel/calendario" }: { todos: EventoAgenda[]; mes: string; hoy: string; filtro: Set<string>; base?: string }) {
   const eventos = filtro.size ? todos.filter((e) => filtro.has(e.tipo)) : todos;
   const dias = porDia(eventos);

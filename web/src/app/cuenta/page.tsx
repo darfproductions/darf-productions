@@ -103,7 +103,7 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
   const { count: mesesHon } = await supabase.from("hon_mes_personas").select("periodo", { count: "exact", head: true });
   // 0161: Mis honorarios, para creativos y elenco de obras profesionales (o quien ya tenga pagos).
   const { data: honAplica } = await supabase.rpc("mis_honorarios_aplica");
-  // 0176: si soy empleado de la empresa, la tarjeta a "Mi trabajo en DARF".
+  // 0177: si soy empleado de la empresa, la tarjeta a "Mi trabajo en DARF".
   const { count: soyEmpleado } = await supabase.from("empleados").select("id", { count: "exact", head: true }).eq("user_id", session.userId);
   // 0171: Mis tareas (las que me asignaron), con cuántas siguen pendientes.
   const [{ count: tareasMias }, { count: tareasPend }] = await Promise.all([

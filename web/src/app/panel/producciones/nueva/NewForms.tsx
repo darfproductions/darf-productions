@@ -39,7 +39,7 @@ export function CreateForm() {
   return (
     <FormSinBorrar action={run} className="flex flex-col gap-4">
       <NameFields />
-      {/* 0176: cada obra o taller nuevo elige su empresa (su dinero va aparte). */}
+      {/* 0177: cada obra o taller nuevo elige su empresa (su dinero va aparte). */}
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-semibold">Empresa</legend>
         <div className="grid gap-2 sm:grid-cols-2">

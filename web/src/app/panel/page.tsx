@@ -48,7 +48,7 @@ export default async function PanelHome() {
   const home: Home = { funciones: [], ensayos: [], juntas: [], eventos: [], cambios: [], ...((homeData ?? {}) as Partial<Home>) };
   const nombreObra = new Map(obras.map((p) => [p.id, p.nombre]));
 
-  // Cumpleaños de la semana (0176): solo de quien comparte algún crédito contigo (Casa DARF, tu empresa, tus obras).
+  // Cumpleaños de la semana (0177): solo de quien comparte algún crédito contigo (Casa DARF, tu empresa, tus obras).
   const misCumples = await supabase.rpc("mis_cumples");
   const listas = [misCumples];
   const cumples = cumplesProximos(listas.flatMap((r) => (r.data ?? []) as Cumple[]), 7);

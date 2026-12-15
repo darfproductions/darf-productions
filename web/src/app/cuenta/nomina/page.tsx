@@ -15,7 +15,7 @@ type Mov = Movimiento & { id: string; empleado_id: string; concepto: string | nu
 const etiqueta = (xs: { id: string; label: string }[], id: string) => xs.find((x) => x.id === id)?.label ?? id;
 const nombreMes = (m: string) => new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`));
 
-// Mi trabajo en DARF (0176): si soy empleado de la empresa, mi puesto y lo que me han pagado o descontado.
+// Mi trabajo en DARF (0177): si soy empleado de la empresa, mi puesto y lo que me han pagado o descontado.
 // La base solo me deja ver lo mío.
 export default async function MiNomina() {
   await requireSession("/cuenta/nomina");

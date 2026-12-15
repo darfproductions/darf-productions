@@ -31,9 +31,9 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
     access.isDirector ? supabase.from("panel_roles").select("id, nombre").eq("alcance", "casa") : Promise.resolve({ data: null }),
     // Cuentas vacías (0111): solo el admin las ve y las borra.
     access.isDirector ? supabase.rpc("cuentas_vacias") : Promise.resolve({ data: null }),
-    // 0175: cuentas sin ficha con acceso a alguna obra con puesto de equipo.
+    // 0176: cuentas sin ficha con acceso a alguna obra con puesto de equipo.
     supabase.rpc("cuentas_en_equipos"),
-    // 0176: empleados de la empresa (Productions o Academy).
+    // 0177: empleados de la empresa (Productions o Academy).
     supabase.rpc("cuentas_empleados"),
   ]);
   const vaciasLista = (vaciasRes.data ?? []) as { id: string; email: string; nombre: string | null }[];
@@ -89,7 +89,7 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
         ))}
       </nav>
 
-      {/* 0175: listas desplegables por tipo de persona. Al buscar se abren las que tienen resultados. */}
+      {/* 0176: listas desplegables por tipo de persona. Al buscar se abren las que tienen resultados. */}
       <div className="flex flex-col gap-2.5">
         {LISTAS.map((l) => {
           const lista = listas[l.id];

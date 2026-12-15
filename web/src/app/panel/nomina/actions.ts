@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { empresaValida, tipoMovimientoValido } from "@/lib/empresa-rules";
 import { createClient } from "@/lib/supabase/server";
 
-// Empleados de la empresa y su nómina (0176). La base exige el permiso casa.nomina.
+// Empleados de la empresa y su nómina (0177). La base exige el permiso casa.nomina.
 
 const s = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const monto = (f: FormData, k: string) => { const v = Number(s(f, k).replace(/[$,\s]/g, "")); return Number.isFinite(v) && v >= 0 ? Math.round(v * 100) / 100 : null; };

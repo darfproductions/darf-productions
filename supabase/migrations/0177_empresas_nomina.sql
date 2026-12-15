@@ -1,4 +1,4 @@
--- 0176: DARF Productions y DARF Academy; empleados de la empresa con su nómina; cumpleaños de "tu gente".
+-- 0177: DARF Productions y DARF Academy; empleados de la empresa con su nómina; cumpleaños de "tu gente".
 --
 -- 1. empresas: DARF Productions y DARF Academy. Cada obra o taller es de una (las que ya existen, de Productions).
 --    El dinero de cada empresa va aparte; la gente (cuentas, fichas, Casa DARF) es la misma.

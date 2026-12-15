@@ -430,7 +430,7 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
     out.push({ id: "sitio", label: "Sitio", href: sitio[0].href, subs: sitio,
       match: ["/panel/ajustes/sitio", "/panel/ajustes/club", "/panel/ajustes/difusion", "/panel/ajustes/darfy", "/panel/contacto", "/panel/eventos", "/panel/showcases"] });
   }
-  // Empleados y nómina (0176): personal de la empresa, Productions y Academy.
+  // Empleados y nómina (0177): personal de la empresa, Productions y Academy.
   if (casa(a, "casa.nomina")) {
     out.push({ id: "nomina", label: "Empleados y nómina", href: "/panel/nomina", subs: [{ href: "/panel/nomina", label: "Empleados y nómina" }], match: ["/panel/nomina"] });
   }

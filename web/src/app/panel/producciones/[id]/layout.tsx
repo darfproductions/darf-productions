@@ -22,7 +22,7 @@ export default async function ProductionWorkspace({ children, params }: LayoutPr
   const concluida = p.estado === "archivada";
   const grupos = productionGroups(access, id, concluida, p);
   const conteo = conteoPorPestana(await getPendientes(), id);
-  // 0176: de qué empresa es (si la base aún no tiene la columna, no se muestra).
+  // 0177: de qué empresa es (si la base aún no tiene la columna, no se muestra).
   const { data: emp } = await (await createClient()).from("productions").select("empresa").eq("id", id).maybeSingle();
   const empresa = (emp as { empresa?: string } | null)?.empresa;
 

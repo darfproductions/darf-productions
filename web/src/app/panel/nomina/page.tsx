@@ -24,7 +24,7 @@ type Mov = Movimiento & { id: string; empleado_id: string; concepto: string | nu
 
 const etiqueta = (xs: { id: string; label: string }[], id: string) => xs.find((x) => x.id === id)?.label ?? id;
 
-// Empleados de la empresa (no de una obra): puesto, contrato, sueldo y todo lo que se les paga o descuenta (0176).
+// Empleados de la empresa (no de una obra): puesto, contrato, sueldo y todo lo que se les paga o descuenta (0177).
 // Cada empresa lleva su dinero aparte: arriba se elige Productions o Academy.
 export default async function Nomina({ searchParams }: PageProps<"/panel/nomina">) {
   await requireCasa("casa.nomina", "/panel/nomina");

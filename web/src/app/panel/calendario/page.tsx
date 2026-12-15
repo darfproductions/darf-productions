@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Calendario" };
 
-// Calendario del panel (0177): todo lo que pasa en tus obras y en la empresa que manejas. La cuenta maestra ve todo.
+// Calendario del panel (0178): todo lo que pasa en tus obras y en la empresa que manejas. La cuenta maestra ve todo.
 // En compu, el mes en cuadrícula; en el celular, la lista de los días con algo.
 export default async function Calendario({ searchParams }: PageProps<"/panel/calendario">) {
   const access = await requirePanel("/panel/calendario");

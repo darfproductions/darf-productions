@@ -1,4 +1,4 @@
--- 0175: Personas en listas (Casa DARF, equipos de producción, elenco, todas las cuentas).
+-- 0176: Personas en listas (Casa DARF, equipos de producción, elenco, todas las cuentas).
 -- people_directory ahora dice si la persona es de algún equipo (créditos creativo, producción,
 -- crew o técnico, o acceso a una obra con un puesto que no sea "Integrante") y si es elenco
 -- (créditos de reparto o ensamble). cuentas_en_equipos da las cuentas sin ficha que tienen

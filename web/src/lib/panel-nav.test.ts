@@ -44,7 +44,7 @@ describe("pestañas de la obra", () => {
 });
 
 describe("menú del panel (esqueleto nuevo, 0138)", () => {
-  it("taquilla: Hoy, Mis obras, Ventas y Sitio (eventos); un juez: Hoy y Mis obras; el Director, las ocho (0149: Honorarios; 0176: Empleados y nómina)", () => {
+  it("taquilla: Hoy, Mis obras, Ventas y Sitio (eventos); un juez: Hoy y Mis obras; el Director, las ocho (0149: Honorarios; 0177: Empleados y nómina)", () => {
     expect(globalSections(taquillaMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Ventas", "Sitio"]);
     expect(globalSections(juezMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras"]);
     expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Personas", "Ventas", "Sitio", "Empleados y nómina", "Honorarios", "Ajustes"]);

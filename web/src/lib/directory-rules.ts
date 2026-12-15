@@ -28,9 +28,9 @@ export type FilaDirectorio = {
   fichaHref: string;
   /** Cuenta vacía que se puede borrar (0111). */
   vacia: boolean;
-  /** 0175: créditos de equipo (creativo, producción, crew, técnico) o acceso a una obra con puesto de equipo. */
+  /** 0176: créditos de equipo (creativo, producción, crew, técnico) o acceso a una obra con puesto de equipo. */
   equipo: boolean;
-  /** 0175: créditos de reparto o ensamble. */
+  /** 0176: créditos de reparto o ensamble. */
   elenco: boolean;
 };
 

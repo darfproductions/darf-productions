@@ -1,4 +1,4 @@
--- DARF 2.0 — SOLO PARA "DARF 2.0 DEV". Deshace 0177, 0176 y 0175.
+-- DARF 2.0 — SOLO PARA "DARF 2.0 DEV". Deshace 0178, 0177 y 0176.
 -- OJO: borra los empleados y sus movimientos de nómina, y la empresa de cada obra (todas vuelven a ser solo DARF
 -- Productions). Úsalo solo si estas migraciones dieron problemas.
 do $$ begin
@@ -8,7 +8,7 @@ do $$ begin
   end if;
 end $$;
 begin;
--- 0177
+-- 0178
 drop function if exists public.panel_calendario(timestamptz, timestamptz);
 CREATE OR REPLACE FUNCTION public.calendario_eventos(p_token text)
  RETURNS json
@@ -93,7 +93,7 @@ begin
     ) x), '[]'::json));
 end $function$;
 drop function if exists public.agenda_todo(timestamptz, timestamptz);
--- 0176
+-- 0177
 drop function if exists public.mis_cumples();
 drop function if exists public.cuentas_empleados();
 drop table if exists empleado_movimientos;
@@ -102,7 +102,7 @@ delete from role_permissions where permission_id = 'casa.nomina';
 delete from permissions where id = 'casa.nomina';
 alter table productions drop column if exists empresa;
 drop table if exists empresas;
--- 0175
+-- 0176
 drop function if exists public.cuentas_en_equipos();
 drop function if exists public.people_directory(text);
 CREATE OR REPLACE FUNCTION public.people_directory(q text DEFAULT NULL::text)

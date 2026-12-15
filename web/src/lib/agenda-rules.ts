@@ -1,6 +1,6 @@
 import { isoMx } from "./dates";
 
-// Calendario del panel (0177): ensayos, llamados, funciones, juntas, montajes, eventos, audiciones y showcases.
+// Calendario del panel (0178): ensayos, llamados, funciones, juntas, montajes, eventos, audiciones y showcases.
 
 export type TipoAgenda = "ensayo" | "llamado" | "funcion" | "junta" | "montaje" | "otro" | "evento" | "audicion" | "showcase";
 export const TIPOS_AGENDA: { id: TipoAgenda; label: string; color: string }[] = [

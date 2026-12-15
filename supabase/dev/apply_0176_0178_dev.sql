@@ -1,5 +1,5 @@
 -- DARF 2.0 — SOLO PARA EL PROYECTO SUPABASE "DARF 2.0 DEV" (la base de darfproductions.com).
--- 0175, 0176 y 0177: Personas en listas; DARF Productions y DARF Academy con empleados y nómina; cumpleaños de tu gente;
+-- 0176, 0177 y 0178: Personas en listas; DARF Productions y DARF Academy con empleados y nómina; cumpleaños de tu gente;
 -- calendario maestro y calendario del panel. Solo agrega; no borra datos. Se puede correr más de una vez. Si la base no es DEV, aborta.
 do $$ begin
   if to_regclass('darf_env.marker') is null
@@ -8,7 +8,7 @@ do $$ begin
   end if;
 end $$;
 
--- 0175: Personas en listas (Casa DARF, equipos de producción, elenco, todas las cuentas).
+-- 0176: Personas en listas (Casa DARF, equipos de producción, elenco, todas las cuentas).
 -- people_directory ahora dice si la persona es de algún equipo (créditos creativo, producción,
 -- crew o técnico, o acceso a una obra con un puesto que no sea "Integrante") y si es elenco
 -- (créditos de reparto o ensamble). cuentas_en_equipos da las cuentas sin ficha que tienen
@@ -50,7 +50,7 @@ grant execute on function public.cuentas_en_equipos() to authenticated;
 
 commit;
 
--- 0176: DARF Productions y DARF Academy; empleados de la empresa con su nómina; cumpleaños de "tu gente".
+-- 0177: DARF Productions y DARF Academy; empleados de la empresa con su nómina; cumpleaños de "tu gente".
 --
 -- 1. empresas: DARF Productions y DARF Academy. Cada obra o taller es de una (las que ya existen, de Productions).
 --    El dinero de cada empresa va aparte; la gente (cuentas, fichas, Casa DARF) es la misma.
@@ -199,7 +199,7 @@ grant execute on function public.mis_cumples() to authenticated;
 
 commit;
 
--- 0177: Calendario maestro y calendario del panel.
+-- 0178: Calendario maestro y calendario del panel.
 -- agenda_todo(): todo lo que pasa en DARF en un rango (ensayos, llamados, funciones, juntas, montajes, eventos,
 -- audiciones, callbacks y showcases confirmados). Es interna: no se le da a nadie directo.
 -- calendario_eventos(): la liga privada de "Mi calendario DARF"; a la cuenta maestra (admin) le da TODO.
@@ -298,7 +298,7 @@ begin
   if p_token is null or p_token !~ '^[0-9a-f]{64}$' then return null; end if;
   select user_id into uid from calendario_ligas where token = p_token;
   if uid is null then return null; end if;
-  -- 0177: la cuenta maestra (admin) ve TODO lo de DARF: ensayos, llamados, funciones, juntas, eventos, audiciones,
+  -- 0178: la cuenta maestra (admin) ve TODO lo de DARF: ensayos, llamados, funciones, juntas, eventos, audiciones,
   -- callbacks y showcases confirmados.
   if exists (select 1 from profiles where id = uid and rol = 'admin') then
     return json_build_object(
