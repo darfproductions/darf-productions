@@ -20,17 +20,25 @@ const nombreMes = (periodo: string) => mayus(new Date(`${periodo.slice(0, 7)}-15
 // efectivo), si ya lo confirmé o avisé que no me llegó, y cuánto llevo cobrado en total y por obra. La base solo me deja
 // ver lo mío (hon_mes_personas y hon_cierre_personas, por mi ficha de persona).
 export default async function MisHonorarios() {
-  await requireSession("/cuenta/honorarios");
+  const session = await requireSession("/cuenta/honorarios");
   const supabase = await createClient();
+  // 0186: solo mis fichas. A las cabezas la base les deja ver los pagos de todos; sin este filtro, su "Mis honorarios"
+  // mezclaba pagos ajenos.
+  const { data: misIds } = await supabase.rpc("mis_personas");
+  const ids = ((misIds ?? []) as string[]).length ? (misIds as string[]) : ["00000000-0000-0000-0000-000000000000"];
   // "*": así la página sigue funcionando aunque la base todavía no tenga las columnas de 0175.
-  const [{ data: dm }, { data: dc }, { data: dob }, { data: aplica }, { data: dp }] = await Promise.all([
-    supabase.from("hon_mes_personas").select("*").order("periodo", { ascending: false }),
-    supabase.from("hon_cierre_personas").select("*"),
+  const [{ data: dm }, { data: dc }, { data: dob }, { data: aplica }, { data: dp }, { data: emps }, { count: enCasa }] = await Promise.all([
+    supabase.from("hon_mes_personas").select("*").in("person_id", ids).order("periodo", { ascending: false }),
+    supabase.from("hon_cierre_personas").select("*").in("person_id", ids),
     supabase.rpc("mis_honorarios_obras"),
     // 0161: a quién le toca (creativos y elenco de obras profesionales) y cómo quiere cobrar.
     supabase.rpc("mis_honorarios_aplica"),
     supabase.from("hon_datos_pago").select("metodo, titular, banco, clabe").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    // 0186: si además es empleado de la empresa o está en Casa DARF.
+    supabase.from("empleados").select("empresa, puesto, sueldo, periodicidad, activo").eq("user_id", session.userId).eq("activo", true),
+    supabase.from("casa_members").select("user_id", { count: "exact", head: true }).eq("user_id", session.userId),
   ]);
+  const empleos = (emps ?? []) as { empresa: string; puesto: string; sueldo: number; periodicidad: string }[];
   type Fila = Omit<MiPago, "tipo" | "id" | "titulo"> & { periodo?: string; cierre_id?: string; titulo?: string | null; fondo_aplicado?: boolean };
   const fila = (x: Fila) => ({ metodo: x.metodo ?? null, no_llego_at: x.no_llego_at ?? null, no_llego_nota: x.no_llego_nota ?? null });
   const meses = ((dm ?? []) as Fila[]).map((x) => ({ ...x, ...fila(x), tipo: "mes" as const, id: x.periodo!, titulo: nombreMes(x.periodo!) }));
@@ -95,6 +103,18 @@ export default async function MisHonorarios() {
         Cómo quieres cobrar y lo que DARF te ha pagado: cuánto, cuándo, cómo y de qué obra (cada mes y en los cierres de temporada).
       </PageHeading>
       <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+      {(empleos.length > 0 || (enCasa ?? 0) > 0) && (
+        <section aria-labelledby="de-darf" className="flex flex-col gap-3 rounded-2xl bg-telon p-6">
+          <h2 id="de-darf" className="titular text-xl">Lo que recibes de DARF</h2>
+          <ul className="flex flex-col gap-2 text-sm text-texto-2">
+            <li><b className="text-texto">Honorarios de las obras:</b> abajo, cada mes y en cada cierre de temporada.</li>
+            {(enCasa ?? 0) > 0 && <li><b className="text-texto">Casa DARF:</b> tu parte llega en los cierres de temporada y aparece abajo, en el desglose de cada cierre.</li>}
+            {empleos.map((e, i) => (
+              <li key={i}><b className="text-texto">Sueldo como {e.puesto} ({e.empresa === "academy" ? "DARF Academy" : "DARF Productions"}):</b> {pesosRed(Number(e.sueldo))} {e.periodicidad}. Tus pagos, comisiones, bonos y descuentos están en <Link href="/cuenta/nomina" className="font-bold text-violeta-claro underline">Mi trabajo en DARF</Link>.</li>
+            ))}
+          </ul>
+        </section>
+      )}
       {aplica ? (
         <section aria-labelledby="como-cobro" className="flex flex-col gap-3 rounded-2xl bg-telon p-6">
           <h2 id="como-cobro" className="titular text-xl">Cómo quiero cobrar</h2>

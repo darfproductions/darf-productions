@@ -443,7 +443,8 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
   // Honorarios (0149): solo las cabezas de DARF.
   if (a.isDirector || a.cabeza) {
     const hon: Section[] = [
-      { href: "/panel/honorarios/mes", label: "El mes" }, { href: "/panel/honorarios/ingresos", label: "Ingresos" }, { href: "/panel/honorarios/cierres", label: "Cierres de temporada" },
+      { href: "/panel/honorarios/mes", label: "El mes" }, { href: "/panel/honorarios/ingresos", label: "Ingresos" }, { href: "/panel/honorarios/pagos", label: "Lo que paga DARF" },
+      { href: "/panel/honorarios/cierres", label: "Cierres de temporada" },
       { href: "/panel/honorarios/reserva", label: "Reserva" }, { href: "/panel/honorarios", label: "Obras y reglas" },
       { href: "/panel/honorarios/compartidos", label: "Compartidos" }, { href: "/panel/honorarios/bolsas", label: "Bolsas y porcentajes" },
     ];

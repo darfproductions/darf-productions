@@ -341,6 +341,6 @@ describe("Honorarios (0149)", () => {
     expect(panelMenu(casaSinCabeza).some((s) => s.id === "honorarios")).toBe(false);
     expect(panelMenu(casaSinCabeza).some((s) => s.id === "nomina")).toBe(false);
     expect(panelMenu({ ...casaSinCabeza, casa: ["casa.nomina"] }).find((s) => s.id === "nomina")?.href).toBe("/panel/nomina");
-    expect(panelMenu(cabeza).find((s) => s.id === "honorarios")?.subs.map((x) => x.href)).toEqual(["/panel/honorarios/mes", "/panel/honorarios/ingresos", "/panel/honorarios/cierres", "/panel/honorarios/reserva", "/panel/honorarios", "/panel/honorarios/compartidos", "/panel/honorarios/bolsas"]);
+    expect(panelMenu(cabeza).find((s) => s.id === "honorarios")?.subs.map((x) => x.href)).toEqual(["/panel/honorarios/mes", "/panel/honorarios/ingresos", "/panel/honorarios/pagos", "/panel/honorarios/cierres", "/panel/honorarios/reserva", "/panel/honorarios", "/panel/honorarios/compartidos", "/panel/honorarios/bolsas"]);
   });
 });
