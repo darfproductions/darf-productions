@@ -144,6 +144,9 @@ function MenuLateral({ path, obra, obras, base, menu, pendientes, avisos, nombre
         <Link href="/panel/notificaciones" aria-current={path === "/panel/notificaciones" ? "page" : undefined} className={`${fila} ${path === "/panel/notificaciones" ? "bg-telon-2 text-texto" : "text-texto-2 hover:bg-telon-2"}`}>
           <Icono nombre="campana" />Avisos{num(avisos, true)}
         </Link>
+        <Link href="/panel/calendario" aria-current={path === "/panel/calendario" ? "page" : undefined} className={`${fila} ${path === "/panel/calendario" ? "bg-telon-2 text-texto" : "text-texto-2 hover:bg-telon-2"}`}>
+          <Icono nombre="calendario" />Calendario
+        </Link>
 
         {obra && (
           <>

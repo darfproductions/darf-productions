@@ -170,7 +170,7 @@ export default async function PanelHome() {
         <div className="grid gap-6 lg:grid-cols-2">
           {semana.length > 0 && (
             <Card className="flex flex-col gap-3">
-              <h2 className="titular text-xl">Esta semana</h2>
+              <div className="flex items-baseline justify-between gap-2"><h2 className="titular text-xl">Esta semana</h2><Link href="/panel/calendario" className="text-sm font-bold text-violeta-claro">Calendario <Icono nombre="flecha-der" /></Link></div>
               <ul className="flex flex-col divide-y divide-white/10">
                 {semana.map((x) => (
                   <li key={x.key}>
