@@ -13,7 +13,7 @@ import { getMemberData, signDocs } from "@/lib/members";
 import { origen } from "@/lib/gafete";
 import { getRecibo } from "@/lib/pagos";
 import { conceptoPago, ligaWhatsApp, mensajeRecibo, sePuedeBorrar } from "@/lib/pago-rules";
-import { can } from "@/lib/panel-nav";
+import { can, casa } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
 import { porcentaje } from "@/lib/rehearsal-rules";
 import { RequestCard } from "@/components/requests/RequestCard";
@@ -23,6 +23,9 @@ import { addIncident, addMeasure, addPayment, annulPayment, markReviewed, perdon
 import { isoMx } from "@/lib/dates";
 import { mayus } from "@/lib/dates";
 import { Icono } from "@/components/Icono";
+import { ContratosPersona } from "@/components/panel/ContratosPersona";
+import { getContratosDe, obrasParaContratos, signPersonales } from "@/lib/personales";
+import { TIPOS_IDENTIFICACION } from "@/lib/requisitos-rules";
 
 export const metadata: Metadata = { title: "Expediente" };
 
@@ -57,6 +60,14 @@ export default async function MemberPage({ params }: PageProps<"/panel/produccio
   const falta = pendientesTexto(d.person, pend, d.member);
   const nAdv = cuentaAdvertencias(d.incidencias);
   const urls = verExp ? await signDocs(d.docs.map((x) => x.archivo_path)) : new Map<string, string>();
+  // 0174: contratos de la persona (los que puedo ver) e identificación oficial (bucket privado "personales").
+  const [contratos, obrasContrato, { data: identData }] = verExp ? await Promise.all([
+    getContratosDe(uid), obrasParaContratos(access),
+    supabase.from("person_files").select("identificacion_tipo, identificacion_path").eq("user_id", uid).maybeSingle(),
+  ]) : [[], [], { data: null }];
+  const ident = identData as { identificacion_tipo: string | null; identificacion_path: string | null } | null;
+  const urlsPersonales = verExp ? await signPersonales([...contratos.map((c) => c.archivo_path), ident?.identificacion_path]) : new Map<string, string>();
+  const verIdent = ident?.identificacion_path ? urlsPersonales.get(ident.identificacion_path) : undefined;
   const ms = d.fee ? estadoCuotas(d.fee, d.terms, d.pagos, new Date(), d.alta) : [];
   const insc = d.fee ? estadoInscripcion(d.fee, d.terms, d.pagos) : { debe: 0, pagado: 0, estado: "no_aplica" as const };
   const fmt = (x: string) => new Date(`${x}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric" });
@@ -125,6 +136,18 @@ export default async function MemberPage({ params }: PageProps<"/panel/produccio
             <h2 className="titular mb-3 text-xl">Datos</h2>
             <p className="mb-4 text-sm text-texto-2">Son los datos únicos de la persona (se usan en todas sus obras). Los llena el integrante desde Mi cuenta; aquí puedes corregirlos. Si el integrante cambia algo después, vuelve a “Por revisar”.</p>
             <ExpedienteForm pid={id} uid={uid} f={d.person} esMenor={esMenor} />
+          </Card>
+
+          <Card id="contratos" className="scroll-mt-24 flex flex-col gap-3">
+            <h2 className="titular text-xl">Contratos</h2>
+            <p className="text-sm text-texto-2">
+              Sube la copia firmada: a qué producciones (o a Casa DARF o la empresa) se asocia y su vigencia. La persona la ve en Mi cuenta (página y app).
+              {" "}Identificación oficial: {ident?.identificacion_path
+                ? <>{TIPOS_IDENTIFICACION[ident.identificacion_tipo ?? "otra"] ?? "Identificación"}{verIdent && <> · <a href={verIdent} target="_blank" rel="noreferrer" className="font-bold text-violeta-claro underline">ver</a></>}</>
+                : <span className="text-texto-3">todavía no la sube</span>}.
+            </p>
+            <ContratosPersona uid={uid} contratos={contratos.map((c) => ({ ...c, url: urlsPersonales.get(c.archivo_path) }))}
+              obras={obrasContrato} obraInicial={id} puedeCasa={access.isDirector || casa(access, "casa.personas")} />
           </Card>
 
           <Card id="documentos" className="scroll-mt-24 flex flex-col gap-3">
