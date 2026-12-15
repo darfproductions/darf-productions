@@ -59,3 +59,13 @@ Si algo falla, anota qué pasó (pantalla, qué tocaste y qué salió).
 - [ ] En otro teléfono: aparece "La puerta siguió sin internet en el teléfono de …; ya se subió".
 - [ ] En el panel web: la venta sin internet aparece como orden y las entradas cuentan.
 - [ ] Doble registro a propósito (dos teléfonos sin internet escanean el mismo boleto): el resumen lo marca para revisar.
+
+## 7. Avisos push (cuando estén Firebase, la llave de APNs y la parte del servidor)
+- [ ] Notificaciones › "Activar avisos": sale el permiso del sistema; al aceptar, la tarjeta desaparece.
+- [ ] Ajustes › Avisos dice "Avisos activos".
+- [ ] Desde el panel web, mandar un aviso a mi cuenta: llega con la app cerrada (iPhone y Android).
+- [ ] Con la app abierta, el aviso también aparece arriba.
+- [ ] Tocar el aviso abre su pantalla en la app (boleto, Mi obra › Pagos, solicitudes, etc.).
+- [ ] Negar el permiso: la tarjeta explica cómo activarlos en Ajustes del teléfono.
+- [ ] Cerrar sesión: ya no llegan avisos de esa cuenta a este teléfono.
+- [ ] Entrar con otra cuenta en el mismo teléfono: llegan solo los de la nueva cuenta.

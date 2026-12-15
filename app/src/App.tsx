@@ -17,7 +17,8 @@ import { MiObra, MiObraInicio } from "~/pantallas/MiObra";
 import { DiaFuncion, PuertaLocal } from "~/pantallas/DiaFuncion";
 import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
-import { Notificaciones } from "~/pantallas/Notificaciones";
+import { Notificaciones, rutaEnApp } from "~/pantallas/Notificaciones";
+import { escucharPush, renovarPush } from "~/lib/push";
 import { Credencial } from "~/pantallas/Credencial";
 import { EquipoHoy } from "~/pantallas/EquipoHoy";
 import { Expediente, MisContratos, Requisitos } from "~/pantallas/Requisitos";
@@ -82,6 +83,10 @@ function Marco() {
     const h = AppNativa.addListener("appStateChange", ({ isActive }) => { if (!isActive) void actualizarWidgets(uid, acceso); });
     return () => { h.then((x) => x.remove()); };
   }, [uid, acceso]);
+
+  // Avisos push: tocar uno abre su pantalla; con sesión y permiso ya dado, el teléfono se vuelve a registrar.
+  useEffect(() => escucharPush((href) => navegar(rutaEnApp(href) ?? "/notificaciones")), [navegar]);
+  useEffect(() => { if (uid) void renovarPush(); }, [uid]);
 
   // Ícono automático: Casa DARF (holográfico) o Club de Fans (dorado); la persona puede fijar otro en Ajustes.
   useEffect(() => {

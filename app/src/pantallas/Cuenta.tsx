@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { salir } from "~/lib/push";
+import { ActivarAvisos } from "~/pantallas/Notificaciones";
 import { Link, useNavigate } from "react-router";
 import { Capacitor } from "@capacitor/core";
 import { numeroSocio } from "@/lib/fanzone-rules";
@@ -99,7 +101,7 @@ export function Cuenta() {
         </div>
 
         {sesion && (
-          <button className="boton contorno" style={{ marginTop: 16, width: "100%" }} onClick={() => supabase.auth.signOut()}>Cerrar sesión</button>
+          <button className="boton contorno" style={{ marginTop: 16, width: "100%" }} onClick={() => void salir()}>Cerrar sesión</button>
         )}
       </div>
     </main>
@@ -126,6 +128,7 @@ export function Ajustes() {
       {Capacitor.isNativePlatform() && <ElegirIcono estatus={{ socio: !!datos?.socio, casa: datos?.credencial?.franja === "casa" }} />}
       {sesion && (
         <>
+          {Capacitor.isNativePlatform() && <><Titulo>Avisos</Titulo><ActivarAvisos siempre /></>}
           <Titulo>Tu cuenta</Titulo>
           <div className="tarjeta lista">
             <Fila icono="cuenta" texto="Mis datos y foto" onClick={() => navegar("/cuenta/perfil")} />

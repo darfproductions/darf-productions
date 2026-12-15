@@ -56,6 +56,15 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx cap sync android
+      - name: Firebase (avisos push), si ya está el secreto
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          else
+            echo "Sin GOOGLE_SERVICES_JSON: el .apk se compila sin avisos push."
+          fi
       - name: Compilar el .apk
         working-directory: app/android
         run: ./gradlew assembleDebug --no-daemon

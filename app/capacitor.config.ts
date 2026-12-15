@@ -13,6 +13,8 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: { launchShowDuration: 900, launchAutoHide: true, backgroundColor: "#0b0b0b", showSpinner: false },
     StatusBar: { overlaysWebView: true, style: "DARK" },
+    // Con la app abierta, iOS también muestra el aviso arriba.
+    PushNotifications: { presentationOptions: ["badge", "sound", "alert"] },
   },
 };
 

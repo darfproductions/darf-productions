@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import { cuando } from "@/lib/panel-home-rules";
 import { Icono } from "~/componentes/Icono";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 import { abrirWeb, useCarga } from "~/lib/usar";
+import { activarPush, estadoPush, type EstadoPush } from "~/lib/push";
 
 // Mis notificaciones dentro de la app: las mismas que en la web (tabla notifications, 0066; cada quien ve solo las
 // suyas por RLS). Tocar una la marca leída y lleva a su pantalla en la app cuando existe; si no, a la web.
@@ -54,6 +55,32 @@ export function rutaEnApp(href: string | null): string | null {
   return null;
 }
 
+/** Tarjeta para activar los avisos push en este teléfono. `siempre` la muestra también cuando ya están activos. */
+export function ActivarAvisos({ siempre = false }: { siempre?: boolean }) {
+  const [estado, setEstado] = useState<EstadoPush | null>(null);
+  const [pidiendo, setPidiendo] = useState(false);
+  useEffect(() => { void estadoPush().then(setEstado); }, []);
+  if (!estado || estado === "no-disponible") return null;
+  if (estado === "activo" && !siempre) return null;
+  const activar = async () => { setPidiendo(true); setEstado(await activarPush()); setPidiendo(false); };
+  return (
+    <div className="tarjeta" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+      <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+        <Icono nombre="campana" tamano={22} color="var(--acento)" grosor={2} />
+        <span className="crece" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <span style={{ fontSize: 14, fontWeight: 800 }}>{estado === "activo" ? "Avisos activos" : "Avisos en este teléfono"}</span>
+          <span className="suave" style={{ fontSize: 13, lineHeight: 1.45 }}>
+            {estado === "activo" ? "Te avisamos al momento de tus boletos, ensayos, pagos y lo de tu equipo."
+              : estado === "bloqueado" ? "Están apagados. Actívalos en Ajustes del teléfono › DARF › Notificaciones."
+              : "Entérate al momento de tus boletos, ensayos, pagos y avisos de tu equipo."}
+          </span>
+        </span>
+      </div>
+      {estado === "pendiente" && <button className="boton principal" disabled={pidiendo} onClick={activar}>{pidiendo ? "Activando…" : "Activar avisos"}</button>}
+    </div>
+  );
+}
+
 export function Notificaciones() {
   const { sesion, cargando: cargandoSesion } = useSesion();
   const navegar = useNavigate();
@@ -90,6 +117,8 @@ export function Notificaciones() {
         <Link to="/cuenta" className="circulo" aria-label="Volver"><Icono nombre="atras" /></Link>
         <h1 className="titulo-grande">Notificaciones</h1>
         <p className="suave" style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>Lo nuevo que tiene que ver contigo: tus boletos, respuestas a tus solicitudes, avisos de tu equipo y más.</p>
+
+        <ActivarAvisos />
 
         <div role="tablist" aria-label="Filtro" className="segmentos">
           <button role="tab" aria-selected={!soloNuevas} onClick={() => setSoloNuevas(false)}>Todas</button>
