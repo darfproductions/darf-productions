@@ -8,7 +8,7 @@ import { datosPagoDe, getCierre } from "@/lib/honorarios";
 import { lineaParte, type CierreResultado, type PagoPersona } from "@/lib/honorarios-rules";
 import { requireCabeza } from "@/lib/permissions";
 import { agregarPartida, cerrarCierre, guardarCierre, quitarPartida } from "../../actions";
-import { DatoPagoPersona } from "../../DatoPagoPersona";
+import { DatoPagoPersona, EstadoPagoPersona } from "../../DatoPagoPersona";
 import { Comprobante } from "../../mes/Comprobante";
 
 export const metadata: Metadata = { title: "Cierre de temporada" };
@@ -28,8 +28,8 @@ export default async function Cierre({ params }: PageProps<"/panel/honorarios/ci
   const { cierre: c } = d;
   const cerrado = c.estado === "cerrado";
   const r = (cerrado ? c.resultado : d.calculo) as (CierreResultado & { entrada?: { boletos: number; patrocinios: number; costos: number; prestamos: number } }) | null;
-  const personas: (PagoPersona & { pagadoAt?: string | null; url?: string | null; recibidoAt?: string | null; folio?: string | null })[] = cerrado
-    ? d.personas.map((p) => ({ persona: p.person_id, nombre: p.nombre, pago: Number(p.pago), bruto: Number(p.bruto), partes: p.partes, pagadoAt: p.pagado_at, url: p.comprobanteUrl, recibidoAt: p.recibido_at, folio: p.folio }))
+  const personas: (PagoPersona & { pagadoAt?: string | null; url?: string | null; recibidoAt?: string | null; folio?: string | null; metodo?: "transferencia" | "efectivo" | null; noLlego?: string | null })[] = cerrado
+    ? d.personas.map((p) => ({ persona: p.person_id, nombre: p.nombre, pago: Number(p.pago), bruto: Number(p.bruto), partes: p.partes, pagadoAt: p.pagado_at, url: p.comprobanteUrl, recibidoAt: p.recibido_at, metodo: p.metodo ?? null, noLlego: p.no_llego_at ? (p.no_llego_nota ?? "") : null, folio: p.folio }))
     : r?.personas ?? [];
   // 0161: cómo quiere cobrar cada persona (CLABE o efectivo).
   const pagoDe = await datosPagoDe(personas.map((p) => p.persona));
@@ -116,7 +116,8 @@ export default async function Cierre({ params }: PageProps<"/panel/honorarios/ci
                             {p.pagadoAt && <span className="rounded-full bg-[#14532d] px-2 py-0.5 font-bold text-[#bbf7d0]">Pagado el {new Date(p.pagadoAt).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City", day: "numeric", month: "short" })}</span>}
                             {p.url && <a href={p.url} target="_blank" rel="noreferrer" className="font-bold text-violeta-claro underline">Ver comprobante</a>}
                             {p.recibidoAt && <span className="text-exito">Le llegó (confirmado)</span>}
-                            <Comprobante cierre={id} persona={p.persona} pagado={!!p.pagadoAt} conFoto={!!p.url} />
+                            <EstadoPagoPersona metodo={p.metodo ?? null} pagado={!!p.pagadoAt} recibido={!!p.recibidoAt} noLlego={p.noLlego ?? null} />
+                            <Comprobante cierre={id} persona={p.persona} pagado={!!p.pagadoAt} conFoto={!!p.url} metodo={p.metodo ?? pagoDe.get(p.persona)?.metodo ?? null} />
                           </span>
                         )}
                       </td>

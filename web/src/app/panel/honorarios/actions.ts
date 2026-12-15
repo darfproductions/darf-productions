@@ -240,12 +240,21 @@ export async function cerrarMes(_p: HonState, f: FormData): Promise<HonState> {
   return listoMes(`Mes cerrado: ${personas.length} pagos por $${d.resultado.totalPagado.toLocaleString("es-MX")}. A cada quien ya le aparece su desglose.`);
 }
 
+/** 0175: cómo se pagó (transferencia o efectivo). Si la base aún no tiene 0175 (no existe la función con p_metodo),
+ *  se marca igual sin el método. */
+async function conMetodo<T extends { error: { code?: string; message: string } | null }>(f: FormData, llamar: (m: { p_metodo?: string }) => PromiseLike<T>): Promise<T> {
+  const metodo = str(f, "metodo");
+  if (metodo !== "transferencia" && metodo !== "efectivo") return llamar({});
+  const r = await llamar({ p_metodo: metodo });
+  return r.error?.code === "PGRST202" ? llamar({}) : r;
+}
+
 /** Marcar pagado a una persona de un mes cerrado con la foto de la transferencia (ya subida y comprimida). */
 export async function marcarPagado(_p: HonState, f: FormData): Promise<HonState> {
   const mes = str(f, "mes");
   if (!mesOk(mes)) return { ok: false, message: "Mes no válido." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("hon_marcar_pagado", { p_periodo: `${mes}-01`, p_person: str(f, "persona"), p_path: str(f, "path") });
+  const { error } = await conMetodo(f, (m) => supabase.rpc("hon_marcar_pagado", { p_periodo: `${mes}-01`, p_person: str(f, "persona"), p_path: str(f, "path"), ...m }));
   if (error) return { ok: false, message: mensajeError(error) };
   return listoMes("Pagado.");
 }
@@ -331,7 +340,7 @@ export async function marcarPagadoCierre(_p: HonState, f: FormData): Promise<Hon
   const id = str(f, "cierre");
   if (!uuidOk(id)) return { ok: false, message: "Cierre no válido." };
   const supabase = await createClient();
-  const { error } = await supabase.rpc("hon_cierre_marcar_pagado", { p_cierre: id, p_person: str(f, "persona"), p_path: str(f, "path") });
+  const { error } = await conMetodo(f, (m) => supabase.rpc("hon_cierre_marcar_pagado", { p_cierre: id, p_person: str(f, "persona"), p_path: str(f, "path"), ...m }));
   if (error) return { ok: false, message: mensajeError(error) };
   return listoCierre(id, "Pagado.");
 }
