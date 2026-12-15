@@ -84,6 +84,7 @@ export async function ProductionView({
   vendedor = null,
   vistaPrevia = false,
   capa = {},
+  academy = false,
 }: {
   data: NonNullable<Awaited<ReturnType<typeof getProduction>>>;
   vendedor?: string | null;
@@ -91,6 +92,8 @@ export async function ProductionView({
   vistaPrevia?: boolean;
   /** 0119: cambios aún no públicos encima (los de fans para socios; el borrador en la vista previa). */
   capa?: Capa;
+  /** DARF Academy (0187): la obra se ve (y se vende) desde /academy/[id]. */
+  academy?: boolean;
 }) {
   const { performances, prices } = data;
   const p = obraConCapa(data.production, capa);
@@ -100,7 +103,8 @@ export async function ProductionView({
   // 0088: una función que ya empezó deja de venderse aunque siga "en venta".
   const vendibles = performances.filter((fn) => funcionVendible(fn, p.concluded));
   // DARF Academy (0187): la nota sale solo cuando Academy ya está abierta al público.
-  const deAcademy = mostrarPresentadoPor(p, await getAcademyPublica());
+  const deAcademy = academy || mostrarPresentadoPor(p, await getAcademyPublica());
+  const ruta = `/${academy ? "academy" : "producciones"}/${p.id}`;
   const [c, gallery, ensayos, audiciones, programa, franja, ocupacion, socio, eventos, cartelera, sesion, promos, logistica] = await Promise.all([
     getProductionContent(p.id, vistaPrevia, capa),
     getGallery(p.id),
@@ -182,7 +186,7 @@ export async function ProductionView({
       {performances.length === 0 && <p className="opacity-75">Aún no hay funciones registradas.</p>}
       {/* 0123: con preventa (o venta por abrir) se puede usar un código de preventa privada. */}
       {!mia?.acceso && !porWhatsApp && performances.some((fn) => funcionVendible(fn, p.concluded) && (ventaPorAbrir(fn) || enPreventa(fn))) && (
-        <div className="mb-4"><CodigoPreventa conSesion={!!sesion} aqui={`/producciones/${p.id}#funciones`} /></div>
+        <div className="mb-4"><CodigoPreventa conSesion={!!sesion} aqui={`${ruta}#funciones`} /></div>
       )}
       {performances.length > 0 && (
         <ul className="flex flex-col gap-3.5">
@@ -392,7 +396,7 @@ export async function ProductionView({
               )}
               {programa.page?.publicado && <a href={`/programa/${p.id}`} className="fb fb-obra">Programa de mano</a>}
               {ensayos > 0 && <Link href={`/fan-zone/${p.id}`} className="fb fb-fz">Fan Zone</Link>}
-              {!vistaPrevia && <Compartir titulo={p.nombre} texto={`${p.nombre} · DARF Productions`} ruta={`/producciones/${p.id}`} />}
+              {!vistaPrevia && <Compartir titulo={p.nombre} texto={`${p.nombre} · DARF ${academy ? "Academy" : "Productions"}`} ruta={ruta} />}
             </div>
           </div>
 
