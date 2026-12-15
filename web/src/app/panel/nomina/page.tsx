@@ -6,7 +6,7 @@ import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 import { ConfirmSubmit } from "@/components/panel/ConfirmSubmit";
 import { Card, Notice, PanelTitle, button, buttonGhost, input } from "@/components/panel/ui";
 import { Numero } from "@/components/panel/Tablero";
-import { isoMx } from "@/lib/dates";
+import { isoMx, mayus } from "@/lib/dates";
 import { CONTRATOS, EMPRESAS, MOVIMIENTOS, PERIODOS, empresaValida, mesDe, sueldoMensual, totalesNomina, type Movimiento } from "@/lib/empresa-rules";
 import { pesos } from "@/lib/member-rules";
 import { requireCasa } from "@/lib/permissions";
@@ -71,7 +71,7 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
         </nav>
         <nav aria-label="Mes" className="flex items-center gap-2 text-sm">
           <Link href={q({ mes: mesMover(-1) })} className={buttonGhost} aria-label="Mes anterior"><Icono nombre="flecha-izq" /></Link>
-          <span className="min-w-36 text-center font-bold capitalize">{nombreMes}</span>
+          <span className="min-w-36 text-center font-bold">{mayus(nombreMes)}</span>
           <Link href={q({ mes: mesMover(1) })} className={buttonGhost} aria-label="Mes siguiente"><Icono nombre="flecha-der" /></Link>
         </nav>
       </div>

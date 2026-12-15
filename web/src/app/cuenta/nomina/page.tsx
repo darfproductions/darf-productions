@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icono } from "@/components/Icono";
 import { PageHeading } from "@/components/PageHeading";
 import { requireSession } from "@/lib/auth";
+import { mayus } from "@/lib/dates";
 import { CONTRATOS, MOVIMIENTOS, PERIODOS, mesDe, nombreEmpresa, totalesNomina, type Movimiento } from "@/lib/empresa-rules";
 import { pesos } from "@/lib/member-rules";
 import { createClient } from "@/lib/supabase/server";
@@ -50,7 +51,7 @@ export default async function MiNomina() {
         return (
           <section key={mes} className="flex flex-col gap-3 rounded-2xl bg-telon p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="titular text-xl capitalize">{nombreMes(mes)}</h2>
+              <h2 className="titular text-xl">{mayus(nombreMes(mes))}</h2>
               <p className="text-sm"><span className="text-texto-3">Recibido</span> <b>{pesos(t.pagado)}</b>{t.porPagar > 0 && <> · <span className="text-aviso">Por recibir <b>{pesos(t.porPagar)}</b></span></>}</p>
             </div>
             <ul className="divide-y divide-white/10 text-sm">
