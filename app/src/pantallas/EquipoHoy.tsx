@@ -177,7 +177,7 @@ function TarjetaFuncion({ f, puerta, taquilla = false }: { f: FuncionHoy; puerta
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {puerta && <Link to={`/equipo/puerta/${f.production_id}`} className="boton principal" style={{ flex: 1 }}><Icono nombre="qr" tamano={18} /> Escanear puerta</Link>}
         {taquilla && <Link to={`/equipo/taquilla/${f.production_id}`} className="boton acento" style={{ flex: 1 }}>Taquilla</Link>}
-        <button className="boton contorno" style={{ flex: 1 }} onClick={() => abrirWeb(`/panel/producciones/${f.production_id}/boletos/hoy`)}>Día de función</button>
+        <Link to={`/equipo/funcion/${f.production_id}`} className="boton contorno" style={{ flex: 1 }}>Día de función</Link>
       </div>
       {(puerta || taquilla) && (
         <div style={{ display: "flex", gap: 16 }}>
