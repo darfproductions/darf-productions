@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un solo diseño para los dos widgets (WidgetDarf.java prende y apaga renglones). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView android:id="@+id/fondo_solido" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_fondo" android:scaleType="fitXY" android:contentDescription="@null" />
+    <ImageView android:id="@+id/fondo_degradado" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:src="@drawable/widget_degradado" android:scaleType="fitXY" android:visibility="gone" android:contentDescription="@null" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:padding="16dp" android:gravity="bottom">
+        <TextView android:id="@+id/etiqueta" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textStyle="bold" android:letterSpacing="0.12" android:maxLines="1" />
+        <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="true">
+            <TextView android:id="@+id/numero" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textSize="34sp" android:textStyle="bold" android:fontFamily="sans-serif-black" android:maxLines="1" android:includeFontPadding="false" />
+            <TextView android:id="@+id/unidad" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="4dp" android:textSize="13sp" android:textStyle="bold" android:alpha="0.85" android:maxLines="1" />
+        </LinearLayout>
+        <TextView android:id="@+id/titulo" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/linea1" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="12sp" android:alpha="0.85" android:maxLines="2" android:ellipsize="end" />
+        <TextView android:id="@+id/linea2" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="11sp" android:textStyle="bold" android:alpha="0.85" android:maxLines="1" android:ellipsize="end" />
+    </LinearLayout>
+</FrameLayout>

@@ -5,8 +5,10 @@ import { Capacitor } from "@capacitor/core";
 import { Barra } from "~/componentes/Barra";
 import { AparienciaProvider } from "~/lib/apariencia";
 import { completarRegreso, REGRESO } from "~/lib/entrar-social";
-import { SesionProvider } from "~/lib/sesion";
-import { EquipoProvider } from "~/lib/equipo-contexto";
+import { SesionProvider, useSesion } from "~/lib/sesion";
+import { EquipoProvider, useEquipo } from "~/lib/equipo-contexto";
+import { actualizarWidgets, aplicarIcono, preferenciaIcono } from "~/lib/widgets";
+import { supabase } from "~/lib/supabase";
 import { Acceso, destinoTrasEntrar } from "~/pantallas/Acceso";
 import { Boletos, PasarBoletos } from "~/pantallas/Boletos";
 import { Cuenta } from "~/pantallas/Cuenta";
@@ -52,6 +54,36 @@ function Marco() {
     });
     return () => { h.then((x) => x.remove()); };
   }, [navegar]);
+
+  // Ligas de los widgets (com.darfproductions.app://ir/boletos, …/ir/equipo, …/ir/obras/<id>).
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    const ir = (url?: string) => {
+      const m = url?.match(/^com\.darfproductions\.app:\/\/ir(\/[\w/-]*)?/);
+      if (m) navegar(m[1] || "/");
+    };
+    void AppNativa.getLaunchUrl().then((u) => ir(u?.url)).catch(() => {});
+    const h = AppNativa.addListener("appUrlOpen", ({ url }) => ir(url));
+    return () => { h.then((x) => x.remove()); };
+  }, [navegar]);
+
+  // Widgets: se actualizan al abrir la app y cada vez que pasa al fondo (lo último que vio la persona).
+  const { sesion } = useSesion();
+  const { acceso } = useEquipo();
+  const uid = sesion?.user.id ?? null;
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    void actualizarWidgets(uid, acceso);
+    const h = AppNativa.addListener("appStateChange", ({ isActive }) => { if (!isActive) void actualizarWidgets(uid, acceso); });
+    return () => { h.then((x) => x.remove()); };
+  }, [uid, acceso]);
+
+  // Ícono automático: Casa DARF (holográfico) o Club de Fans (dorado); la persona puede fijar otro en Ajustes.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !uid) return;
+    void Promise.all([supabase.rpc("is_fan_member"), supabase.rpc("credencial_mia")]).then(([s, c]) =>
+      aplicarIcono(preferenciaIcono(), { socio: s.data === true, casa: (c.data as { franja?: string } | null)?.franja === "casa" }));
+  }, [uid]);
 
   // Botón "atrás" de Android: regresa dentro de la app; en Inicio, sale.
   useEffect(() => {

@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import { Capacitor } from "@capacitor/core";
 import { numeroSocio } from "@/lib/fanzone-rules";
 import { NIVEL } from "@/lib/credencial-rules";
 import { pasosPendientes } from "@/lib/requisitos-rules";
@@ -11,6 +13,7 @@ import { supabase } from "~/lib/supabase";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import type { Preferencia } from "~/lib/tema";
 import { abrir, abrirWeb, useCarga } from "~/lib/usar";
+import { elegirIcono, iconoPorEstatus, preferenciaIcono, type PreferenciaIcono } from "~/lib/widgets";
 
 // Mi cuenta: el centro de todo lo personal, como /cuenta en la web. Perfil, credencial con QR, lealtad (DARF Loyalty
 // y Fan Zone), Club Fan con número de socio y acceso a cada sección: boletos, compras, eventos, ventas, honorarios,
@@ -143,6 +146,7 @@ export function Cuenta() {
             </button>
           ))}
         </div>
+        {Capacitor.isNativePlatform() && <ElegirIcono estatus={{ socio: !!datos?.socio, casa: datos?.credencial?.franja === "casa" }} />}
         {sesion && (
           <div className="tarjeta lista" style={{ marginTop: 10 }}>
             <Fila icono="cuenta" texto="Mis datos y foto" onClick={() => navegar("/cuenta/perfil")} />
@@ -184,5 +188,39 @@ function Fila({ icono, texto, ayuda, onClick }: { icono: NombreIcono; texto: str
       </span>
       <Icono nombre="derecha" tamano={18} color="var(--suave)" grosor={2} />
     </button>
+  );
+}
+
+const ICONOS: { id: PreferenciaIcono; texto: string; ayuda: string }[] = [
+  { id: "auto", texto: "Automático", ayuda: "Cambia solo según tu estatus" },
+  { id: "principal", texto: "Principal", ayuda: "Para todos" },
+  { id: "dorado", texto: "Dorado", ayuda: "Club de Fans" },
+  { id: "casa", texto: "Casa DARF", ayuda: "Holográfico" },
+];
+
+/** Ícono de la app (fase 6e): automático por estatus o el que la persona elija. */
+function ElegirIcono({ estatus }: { estatus: { socio: boolean; casa: boolean } }) {
+  const [pref, setPref] = useState<PreferenciaIcono>(preferenciaIcono());
+  const auto = iconoPorEstatus(estatus);
+  const elegir = (id: PreferenciaIcono) => { setPref(id); void elegirIcono(id, estatus); };
+  return (
+    <div className="tarjeta" style={{ marginTop: 10, padding: 14 }}>
+      <span className="etiqueta">Ícono de la app</span>
+      <div role="radiogroup" aria-label="Ícono de la app" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+        {ICONOS.map((i) => {
+          const img = i.id === "auto" ? auto : i.id;
+          const activo = pref === i.id;
+          return (
+            <button key={i.id} role="radio" aria-checked={activo} onClick={() => elegir(i.id)}
+              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "8px 2px", borderRadius: 14, cursor: "pointer", color: "var(--texto)",
+                background: activo ? "var(--linea-2, var(--linea))" : "transparent", border: `1px solid ${activo ? "var(--texto)" : "transparent"}` }}>
+              <img src={`/iconos/${img}.png`} alt="" style={{ width: 52, height: 52, borderRadius: 12, opacity: i.id === "auto" ? 0.9 : 1 }} />
+              <b style={{ fontSize: 11 }}>{i.texto}</b>
+              <span className="suave" style={{ fontSize: 10, lineHeight: 1.2, textAlign: "center" }}>{i.ayuda}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }

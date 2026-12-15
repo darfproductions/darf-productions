@@ -14,11 +14,6 @@
             android:theme="@style/AppTheme.NoActionBarLaunch"
             android:launchMode="singleTask"
             android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
             <!-- Regreso de "Continuar con Google": com.darfproductions.app://auth/callback -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -27,6 +22,58 @@
                 <data android:scheme="com.darfproductions.app" android:host="auth" />
             </intent-filter>
         </activity>
+
+        <!-- Ícono de la app (fase 6e): uno de estos alias es el que aparece en el launcher; DarfNativoPlugin los cambia. -->
+        <activity-alias
+            android:name=".IconoPrincipal"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconoDorado"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_dorado"
+            android:roundIcon="@mipmap/ic_launcher_dorado_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconoCasa"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_casa"
+            android:roundIcon="@mipmap/ic_launcher_casa_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Widgets: "Mi próxima función" y "Equipo DARF" (WidgetDarf.java). -->
+        <receiver android:name=".WidgetDarf$Funcion" android:label="@string/widget_funcion" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_funcion" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Equipo" android:label="@string/widget_equipo" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_equipo" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

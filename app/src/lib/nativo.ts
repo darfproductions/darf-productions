@@ -6,3 +6,11 @@ export const DarfApple = registerPlugin<{
   entrar(o: { nonce: string }): Promise<RespuestaApple>;
   agregarPase(o: { datos: string }): Promise<{ estado: "agregado" | "ya_estaba" | "cancelado" }>;
 }>("DarfApple");
+
+// Widgets e ícono de la app (fase 6e). iOS: plugins/darf-apple (DarfNativoPlugin.swift); Android: MainActivity.
+export type NombreIcono = "principal" | "dorado" | "casa";
+export const DarfNativo = registerPlugin<{
+  guardarWidget(o: { datos: string }): Promise<void>;
+  cambiarIcono(o: { nombre: NombreIcono }): Promise<{ nombre: NombreIcono }>;
+  iconoActual(): Promise<{ nombre: NombreIcono }>;
+}>("DarfNativo");

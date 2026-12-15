@@ -4,4 +4,8 @@
     <string name="title_activity_main">DARF</string>
     <string name="package_name">com.darfproductions.app</string>
     <string name="custom_url_scheme">com.darfproductions.app</string>
+    <string name="widget_funcion">Mi próxima función</string>
+    <string name="widget_funcion_desc">Cuánto falta para tu función, tu lugar y la fecha. Sin boletos, la cartelera.</string>
+    <string name="widget_equipo">Equipo DARF</string>
+    <string name="widget_equipo_desc">Tus pendientes y la siguiente función con lugares vendidos.</string>
 </resources>
