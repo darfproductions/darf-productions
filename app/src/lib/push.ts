@@ -12,6 +12,12 @@ export type EstadoPush = "activo" | "pendiente" | "bloqueado" | "no-disponible";
 
 const disponible = () => Capacitor.isNativePlatform();
 
+/** Android: canal "default" (el servidor lo usa) con prioridad alta para que el aviso aparezca arriba. */
+async function canal() {
+  if (Capacitor.getPlatform() !== "android") return;
+  try { await PushNotifications.createChannel({ id: "default", name: "Avisos de DARF", importance: 4, visibility: 1 }); } catch { /* ya existe */ }
+}
+
 export async function estadoPush(): Promise<EstadoPush> {
   if (!disponible()) return "no-disponible";
   try {
@@ -29,6 +35,7 @@ export async function activarPush(): Promise<EstadoPush> {
     let p = await PushNotifications.checkPermissions();
     if (p.receive === "prompt" || p.receive === "prompt-with-rationale") p = await PushNotifications.requestPermissions();
     if (p.receive !== "granted") return "bloqueado";
+    await canal();
     await PushNotifications.register();
     return "activo";
   } catch {
@@ -40,7 +47,7 @@ export async function activarPush(): Promise<EstadoPush> {
 /** Con permiso ya dado, vuelve a registrar (renueva el token y lo liga a la sesión actual). No pregunta nada. */
 export async function renovarPush(): Promise<void> {
   if ((await estadoPush()) !== "activo") return;
-  try { await PushNotifications.register(); } catch { /* sin Firebase */ }
+  try { await canal(); await PushNotifications.register(); } catch { /* sin Firebase */ }
 }
 
 async function guardarToken(token: string) {
