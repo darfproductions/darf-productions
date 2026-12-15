@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useNavigate, useParams } from "react-router";
 import { SocialIcon } from "@/components/SocialIcon";
 import { CONTACT_CHANNELS, whatsappDisplay, type ContactChannel } from "@/content/contacto";
 import { TIPO_CREDITO } from "@/lib/casting-rules";
 import { LISTAS, ordenarTrayectoria, reelYoutube, type ProProfile } from "@/lib/pro-rules";
 import { Icono } from "~/componentes/Icono";
+import { LEGALES, TextoLegal } from "~/componentes/Legal";
 import { VideoYoutube } from "~/componentes/VideoYoutube";
 import { env } from "~/lib/env";
 import { nombreDe, useSesion } from "~/lib/sesion";
@@ -16,7 +17,7 @@ import { abrir, useCarga } from "~/lib/usar";
 
 const perfilUrl = (path: string) => `${env.supabaseUrl}/storage/v1/object/public/perfiles/${path.split("/").map(encodeURIComponent).join("/")}`;
 
-function Pagina({ titulo, etiqueta, intro, children }: { titulo: string; etiqueta?: string; intro?: string; children: ReactNode }) {
+export function Pagina({ titulo, etiqueta, intro, children }: { titulo: string; etiqueta?: string; intro?: string; children: ReactNode }) {
   const navegar = useNavigate();
   return (
     <main className="pantalla sin-barra">
@@ -272,6 +273,23 @@ export function Artista() {
           </div>
         </section>
       )}
+    </Pagina>
+  );
+}
+
+// ── Legales ──────────────────────────────────────────────────────────────────────────────────────────────────────
+export function Legal() {
+  const { slug = "" } = useParams();
+  const doc = LEGALES[slug];
+  if (!doc) return <Navigate to="/" replace />;
+  return (
+    <Pagina etiqueta="Legal" titulo={doc.titulo} intro={doc.resumen}>
+      <TextoLegal doc={doc} />
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {Object.values(LEGALES).filter((d) => d.slug !== doc.slug).map((d) => (
+          <Link key={d.slug} to={`/legal/${d.slug}`} replace className="pildora">{d.titulo}</Link>
+        ))}
+      </div>
     </Pagina>
   );
 }

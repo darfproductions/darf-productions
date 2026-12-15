@@ -1,13 +1,14 @@
+import { Capacitor } from "@capacitor/core";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router";
 import { PASSWORD_AYUDA, passwordOk } from "@/lib/account-rules";
 import { Icono } from "~/componentes/Icono";
+import { useHojaLegal } from "~/componentes/Legal";
 import { Turnstile } from "~/componentes/Turnstile";
 import { useApariencia } from "~/lib/apariencia";
-import { appleNativo, cancelado, completarRegreso, entrarConAppleNativo, entrarConPagina } from "~/lib/entrar-social";
+import { REGRESO, appleNativo, cancelado, completarRegreso, entrarConAppleNativo, entrarConPagina } from "~/lib/entrar-social";
 import { env } from "~/lib/env";
 import { supabase } from "~/lib/supabase";
-import { abrirWeb } from "~/lib/usar";
 
 // Entrar o crear cuenta: con Apple, con Google o con correo y contraseña. Es la misma cuenta de la web y las
 // mismas reglas (contraseña: web/src/lib/account-rules.ts; registro: web/src/app/entrar/actions.ts).
@@ -27,7 +28,15 @@ function mensaje(error: string): string {
 }
 
 /** Pantalla a la que se regresa al entrar (p. ej. la compra que pidió cuenta); se guarda con irAEntrar(). */
+const RECUPERAR = "darf.recuperar";
+
+/** A dónde ir al abrir sesión: a poner contraseña si se pidió recuperarla hace menos de 2 h; si no, a donde iba. */
 export function destinoTrasEntrar(): string {
+  try {
+    const r = Number(localStorage.getItem(RECUPERAR) ?? 0);
+    localStorage.removeItem(RECUPERAR);
+    if (r && Date.now() - r < 2 * 3600_000) return "/cuenta/contrasena";
+  } catch { /* sin almacenamiento */ }
   try {
     const d = sessionStorage.getItem("darf.volver");
     sessionStorage.removeItem("darf.volver");
@@ -50,8 +59,9 @@ export function Acceso() {
   const [error, setError] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [sinConfirmar, setSinConfirmar] = useState(false);
-  const [enviando, setEnviando] = useState<"correo" | "apple" | "google" | "reenvio" | null>(null);
+  const [enviando, setEnviando] = useState<"correo" | "apple" | "google" | "reenvio" | "recuperar" | null>(null);
   const falta = !!env.turnstileSiteKey && !captcha;
+  const legal = useHojaLegal();
 
   // En el navegador (pruebas en computadora) Google regresa a /acceso?code=…
   useEffect(() => {
@@ -65,6 +75,22 @@ export function Acceso() {
     setEnviando(null);
     setIntento((n) => n + 1);
     if (e && !cancelado(e)) setError(mensaje(e instanceof Error ? e.message : String((e as { message?: string }).message ?? e)));
+  };
+
+  // "Olvidé mi contraseña": el enlace del correo regresa a la app, que abre la sesión y pide la contraseña nueva.
+  const recuperar = async () => {
+    const email = correo.trim();
+    setError(null);
+    setAviso(null);
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Escribe arriba el correo de tu cuenta y vuelve a tocar \u201cOlvidé mi contraseña\u201d.");
+    setEnviando("recuperar");
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: Capacitor.isNativePlatform() ? REGRESO : `${window.location.origin}/acceso`, captchaToken: captcha ?? undefined,
+    });
+    if (error && /captcha|rate limit|too many/i.test(error.message)) return terminar(error);
+    try { localStorage.setItem(RECUPERAR, String(Date.now())); } catch { /* sin almacenamiento */ }
+    terminar(null);
+    setAviso(`Si ${email} tiene cuenta, te llegará un enlace para poner una contraseña nueva. Ábrelo en este teléfono. Revisa también tu correo no deseado.`);
   };
 
   const conCorreo = async (ev: FormEvent) => {
@@ -191,13 +217,14 @@ export function Acceso() {
         </form>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          {pestana === "entrar" && <button className="boton texto" onClick={() => abrirWeb("/entrar/recuperar")}>Olvidé mi contraseña</button>}
+          {pestana === "entrar" && <button className="boton texto" onClick={recuperar} disabled={!!enviando || falta}>{enviando === "recuperar" ? "Enviando…" : "Olvidé mi contraseña"}</button>}
           <Link to="/" className="boton texto">Explorar sin cuenta</Link>
         </div>
         <p className="suave" style={{ margin: 0, textAlign: "center", fontSize: 12, lineHeight: 1.6 }}>
-          Al continuar aceptas los <button className="liga" onClick={() => abrirWeb("/terminos")}>términos</button> y el <button className="liga" onClick={() => abrirWeb("/privacidad")}>aviso de privacidad</button> de DARF Productions.
+          Al continuar aceptas los <button className="liga" onClick={() => legal.ver("terminos")}>términos</button> y el <button className="liga" onClick={() => legal.ver("privacidad")}>aviso de privacidad</button> de DARF Productions.
         </p>
       </div>
+      {legal.hoja}
     </main>
   );
 }

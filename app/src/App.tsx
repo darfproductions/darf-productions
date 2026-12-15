@@ -26,7 +26,8 @@ import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
 import { EditarPerfil, MisEventos, MisVentas, Transacciones } from "~/pantallas/CuentaSecciones";
 import { MisHonorarios, PerfilProfesional } from "~/pantallas/CuentaPro";
-import { Artista, Contacto, Nosotros } from "~/pantallas/Paginas";
+import { Artista, Contacto, Legal, Nosotros } from "~/pantallas/Paginas";
+import { Contrasena } from "~/pantallas/Contrasena";
 import { Audicion, Audiciones } from "~/pantallas/Audiciones";
 import { Comprar } from "~/pantallas/Comprar";
 import { Eventos, FanZone } from "~/pantallas/FanZone";
@@ -120,6 +121,8 @@ function Marco() {
         <Route path="/audiciones/:id" element={<Audicion />} />
         <Route path="/contacto" element={<Contacto />} />
         <Route path="/nosotros" element={<Nosotros />} />
+        <Route path="/legal/:slug" element={<Legal />} />
+        <Route path="/cuenta/contrasena" element={<Contrasena />} />
         <Route path="/artista/:slug" element={<Artista />} />
         <Route path="/equipo" element={<EquipoHoy />} />
         <Route path="/equipo/puerta/:pid" element={<Puerta />} />

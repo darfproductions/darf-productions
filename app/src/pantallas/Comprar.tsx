@@ -12,6 +12,7 @@ import { colorZona, textoSobre } from "@/lib/seatmap-rules";
 import { clampSeat, formatMoney, groupSeatsByRow, previewDiscount, seatSize, whatsappApartadoUrl, whatsappPayUrl, ZONE_COLORS, type DiscountPreview, type MapSeat } from "@/lib/tickets";
 import { funcionVendible, textosVenta } from "@/lib/ventas-rules";
 import { Icono } from "~/componentes/Icono";
+import { useHojaLegal } from "~/componentes/Legal";
 import { useApariencia } from "~/lib/apariencia";
 import { apartarAsientos, apartarGeneral, leerFuncionVenta, leerMapa, miPreventa, ocupados, revisarVendedor, soySocio, type Orden, type ZonaGeneral, type ZonaPrecio } from "~/lib/compra";
 import { leerPerfil } from "~/lib/cuenta";
@@ -20,7 +21,7 @@ import { fechaLarga } from "~/lib/formato";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 import { paletaObra, variables } from "~/lib/tema";
-import { abrir, abrirWeb, useCarga } from "~/lib/usar";
+import { abrir, useCarga } from "~/lib/usar";
 import { recordarRegreso } from "./Acceso";
 
 // Compra nativa: lo mismo que /comprar/[funcion] en la web (preventa privada, preventa del Club Fan, venta por abrir,
@@ -209,11 +210,15 @@ function Vendedor({ fid, valor, cambia, check, setCheck }: { fid: string; valor:
 }
 
 function Legal() {
+  const legal = useHojaLegal();
   return (
-    <p className="suave" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
-      Al apartar aceptas los <button className="liga" onClick={() => abrirWeb("/terminos")}>términos</button> y la{" "}
-      <button className="liga" onClick={() => abrirWeb("/reembolsos")}>política de cambios y reembolsos</button>.
-    </p>
+    <>
+      <p className="suave" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>
+        Al apartar aceptas los <button className="liga" onClick={() => legal.ver("terminos")}>términos</button> y la{" "}
+        <button className="liga" onClick={() => legal.ver("reembolsos")}>política de cambios y reembolsos</button>.
+      </p>
+      {legal.hoja}
+    </>
   );
 }
 

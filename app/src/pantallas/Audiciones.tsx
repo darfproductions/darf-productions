@@ -8,6 +8,7 @@ import { CATEGORIAS, GENEROS, HABILIDADES, NINGUNA_HABILIDAD, NIVELES, resumenPe
 import { partesFormato } from "@/lib/texto-formato";
 import { diasAudicion } from "@/lib/turno-rules";
 import { Icono } from "~/componentes/Icono";
+import { useHojaLegal } from "~/componentes/Legal";
 import { useApariencia } from "~/lib/apariencia";
 import { formatSlot, leerAudicion, leerAudiciones, numeroVisible, textoCallback, type DetalleAudicion, type MyApplication } from "~/lib/audiciones";
 import { imagen } from "~/lib/datos";
@@ -16,7 +17,7 @@ import { leerPerfil } from "~/lib/cuenta";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 import { paletaObra, variables } from "~/lib/tema";
-import { abrir, abrirWeb, useCarga } from "~/lib/usar";
+import { abrir, useCarga } from "~/lib/usar";
 
 // Audiciones nativas (igual que /audiciones y /audiciones/[id] en la web): convocatorias, Registro permanente, mis
 // inscripciones con su QR, invitaciones y el formulario de inscripción completo (foto, personajes, perfil artístico,
@@ -346,6 +347,7 @@ const fmtSlot = (iso: string) => formatSlot(iso);
 
 function Formulario({ d, alGuardar }: { d: DetalleAudicion; alGuardar: () => void }) {
   const { sesion } = useSesion();
+  const legal = useHojaLegal();
   const { a, mia: p, roles, fields, invitacion } = d;
   const uid = sesion!.user.id;
   const slots = a.elegir_horario && a.modalidad !== "en_linea" ? d.slots : [];
@@ -550,8 +552,9 @@ function Formulario({ d, alGuardar }: { d: DetalleAudicion; alGuardar: () => voi
 
       <Casilla on={f.datos} cambia={(v) => setF({ ...f, datos: v })}>
         Autorizo a DARF Productions a usar mis datos solo para esta convocatoria (en el Registro permanente, hasta que me dé de baja), según el{" "}
-        <button type="button" className="liga" style={{ fontWeight: 700 }} onClick={() => abrirWeb("/privacidad")}>aviso de privacidad</button>.
+        <button type="button" className="liga" style={{ fontWeight: 700 }} onClick={(ev) => { ev.preventDefault(); legal.ver("privacidad"); }}>aviso de privacidad</button>.
       </Casilla>
+      {legal.hoja}
       <Casilla on={f.imagen} cambia={(v) => setF({ ...f, imagen: v })}>Autorizo que se tomen fotos o video durante la audición para uso interno de la producción.</Casilla>
 
       {msg && <p className={`aviso ${msg.ok ? "" : "error"}`} role={msg.ok ? "status" : "alert"} style={{ margin: 0 }}>{msg.t}</p>}

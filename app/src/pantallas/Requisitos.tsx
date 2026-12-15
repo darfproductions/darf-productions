@@ -7,10 +7,11 @@ import {
   listaFalta, textoAmbito, textoVigencia, TIPOS_IDENTIFICACION, vigencia, type PasoClave, type Vigencia,
 } from "@/lib/requisitos-rules";
 import { Icono } from "~/componentes/Icono";
+import { useHojaLegal } from "~/componentes/Legal";
 import { leerIdentificacion, leerMisContratos, leerMisRequisitos, subirIdentificacion } from "~/lib/requisitos";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
-import { abrir, abrirWeb, useCarga } from "~/lib/usar";
+import { abrir, useCarga } from "~/lib/usar";
 import { Marco } from "~/pantallas/CuentaSecciones";
 
 // Requisitos al entrar a un taller u obra (0174), como /cuenta/requisitos, /cuenta/expediente y Mis contratos en la web.
@@ -117,6 +118,7 @@ const TEXTOS = ["fecha_nacimiento", "telefono", "emergencia_nombre", "emergencia
 
 export function Expediente() {
   const { sesion } = useSesion();
+  const legal = useHojaLegal();
   const uid = sesion?.user.id ?? "";
   const { datos } = useCarga(async () => {
     const [{ data }, r] = await Promise.all([supabase.rpc("mi_expediente"), leerMisRequisitos()]);
@@ -195,9 +197,10 @@ export function Expediente() {
             <span>
               Autorizo a DARF Productions a guardar mis datos de salud y medidas solo para cuidarme y preparar vestuario en mis producciones
               {menor ? " (soy menor de edad y mi madre, padre o tutor lo autoriza)" : ""}.{" "}
-              <button className="liga" onClick={() => abrirWeb("/privacidad")}>Aviso de privacidad</button>
+              <button className="liga" onClick={(ev) => { ev.preventDefault(); legal.ver("privacidad"); }}>Aviso de privacidad</button>
             </span>
           </label>
+          {legal.hoja}
           {msg && <p className={`aviso ${msg.ok ? "" : "error"}`} role="status" style={{ margin: 0 }}>{msg.t}</p>}
           <button className="boton principal" disabled={guardando} onClick={() => void guardar()}>{guardando ? "Guardando…" : "Guardar expediente"}</button>
         </>

@@ -12,7 +12,7 @@ import { env } from "~/lib/env";
 import { supabase } from "~/lib/supabase";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import type { Preferencia } from "~/lib/tema";
-import { abrir, abrirWeb, useCarga } from "~/lib/usar";
+import { abrir, useCarga } from "~/lib/usar";
 import { elegirIcono, iconoPorEstatus, preferenciaIcono, type PreferenciaIcono } from "~/lib/widgets";
 
 // Mi cuenta: el centro de todo lo personal, como /cuenta en la web. Perfil, credencial con QR, lealtad (DARF Loyalty
@@ -150,6 +150,7 @@ export function Cuenta() {
         {sesion && (
           <div className="tarjeta lista" style={{ marginTop: 10 }}>
             <Fila icono="cuenta" texto="Mis datos y foto" onClick={() => navegar("/cuenta/perfil")} />
+            <Fila icono="cuenta" texto="Contraseña" ayuda="Cámbiala o crea una si entras con Apple o Google" onClick={() => navegar("/cuenta/contrasena")} />
             <Fila icono="campana" texto="Notificaciones" onClick={() => navegar("/notificaciones")} />
           </div>
         )}
@@ -159,8 +160,9 @@ export function Cuenta() {
           <Fila icono="estrella" texto="Conoce al equipo" onClick={() => navegar("/nosotros")} />
           <Fila icono="correo" texto="Contacto" onClick={() => navegar("/contacto")} />
           {env.whatsapp && <Fila icono="whatsapp" texto="WhatsApp" ayuda="+52 446 522 0560" onClick={() => abrir(`https://wa.me/${env.whatsapp}`)} />}
-          <Fila icono="lista" texto="Aviso de privacidad" onClick={() => abrirWeb("/privacidad")} />
-          <Fila icono="lista" texto="Términos y condiciones" onClick={() => abrirWeb("/terminos")} />
+          <Fila icono="lista" texto="Aviso de privacidad" onClick={() => navegar("/legal/privacidad")} />
+          <Fila icono="lista" texto="Términos y condiciones" onClick={() => navegar("/legal/terminos")} />
+          <Fila icono="lista" texto="Cambios y reembolsos" onClick={() => navegar("/legal/reembolsos")} />
         </div>
 
         {sesion && (
