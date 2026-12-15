@@ -131,3 +131,20 @@ export function conteoPorPestana(xs: Pendiente[], pid: string): Record<string, n
   }
   return out;
 }
+
+// Panel nuevo (2026-12-15): cada pendiente lleva un botón con lo que hay que hacer.
+const VERBO: Record<PendienteTipo, string> = {
+  ordenes: "Revisar", pagos_evento: "Revisar", adeudos: "Cobrar", decision: "Decidir", solicitudes: "Revisar", solicitudes_elenco: "Responder",
+  ofertas: "Ver", documentos: "Revisar", advertencias: "Ver", evaluaciones: "Publicar", entregas: "Revisar", propuestas: "Revisar",
+  notas_equipo: "Leer", avisos_equipo: "Leer", elenco_sin_publicar: "Publicar", beneficios_vencidos: "Entregar", beneficios_hoy: "Entregar",
+};
+/** El botón de un pendiente ("Cobrar", "Responder"…). */
+export function verboPendiente(tipo: PendienteTipo): string {
+  return VERBO[tipo] ?? "Abrir";
+}
+/** Qué tan urgente es (para el color del número): alto, medio o normal. */
+export function urgenciaPendiente(tipo: PendienteTipo): "alta" | "media" | "normal" {
+  if (["ordenes", "beneficios_vencidos", "adeudos", "decision", "notas_equipo"].includes(tipo)) return "alta";
+  if (["solicitudes_elenco", "documentos", "pagos_evento", "beneficios_hoy", "ofertas"].includes(tipo)) return "media";
+  return "normal";
+}

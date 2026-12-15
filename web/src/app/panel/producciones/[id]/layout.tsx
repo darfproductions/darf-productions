@@ -24,12 +24,12 @@ export default async function ProductionWorkspace({ children, params }: LayoutPr
   return (
     <>
       <header className="flex flex-col gap-3">
-        <Link href="/panel/producciones" className="text-sm font-bold text-violeta-claro print:hidden"><Icono nombre="flecha-izq" /> Mis obras</Link>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="titular text-3xl md:text-4xl">{p.nombre}</h1>
+        {/* Panel nuevo (2026-12-15): las áreas de la obra están en el menú de la izquierda; aquí solo el nombre. */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link href={`/panel/producciones/${id}`} className="text-[11px] font-bold uppercase tracking-[0.2em] text-oro hover:text-oro-claro">{p.nombre}</Link>
           <EstadoChip estado={p.estado} />
           {/* 0139: el tipo de producción (y si vende boletos por DARF) se cambia en Ficha de la producción. */}
-          <Link href={`/panel/producciones/${id}/ficha#tipo`} className="rounded-full border border-white/15 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-texto-2 hover:border-white/40" title="Tipo de producción">{etiquetaTipo(p)}</Link>
+          <Link href={`/panel/producciones/${id}/ficha#tipo`} className="rounded-full border border-white/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-texto-3 hover:border-white/40" title="Tipo de producción">{etiquetaTipo(p)}</Link>
         </div>
         {concluida && (
           <p className="rounded-xl border border-white/15 bg-telon px-4 py-3 text-sm text-texto-2 print:hidden">

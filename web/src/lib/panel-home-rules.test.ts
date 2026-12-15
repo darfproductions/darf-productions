@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { conteoPorPestana, cuando, cumplesProximos, esHoy, ordenarPendientes, pendienteHref, pendienteTexto, porObra, totalPendientes } from "./panel-home-rules";
+import { conteoPorPestana, cuando, cumplesProximos, esHoy, ordenarPendientes, pendienteHref, pendienteTexto, porObra, totalPendientes, urgenciaPendiente, verboPendiente } from "./panel-home-rules";
 
 describe("pendientes del inicio", () => {
   it("texto en singular y plural", () => {
@@ -70,5 +70,18 @@ describe("fechas", () => {
       { user_id: "d", nombre: "Dani", dia: 11, mes: 10 },
     ];
     expect(cumplesProximos(xs, 7, hoy).map((x) => `${x.nombre}:${x.faltan}`)).toEqual(["Beto:0", "Ana:2"]);
+  });
+});
+
+describe("botón y urgencia de cada pendiente", () => {
+  it("dice qué hacer", () => {
+    expect(verboPendiente("adeudos")).toBe("Cobrar");
+    expect(verboPendiente("solicitudes_elenco")).toBe("Responder");
+    expect(verboPendiente("beneficios_hoy")).toBe("Entregar");
+  });
+  it("marca lo urgente", () => {
+    expect(urgenciaPendiente("ordenes")).toBe("alta");
+    expect(urgenciaPendiente("documentos")).toBe("media");
+    expect(urgenciaPendiente("evaluaciones")).toBe("normal");
   });
 });
