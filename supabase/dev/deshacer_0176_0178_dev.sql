@@ -25,7 +25,7 @@ begin
     'nombre', (select coalesce(nullif(btrim(nombre), ''), 'DARF') from profiles where id = uid),
     'eventos', coalesce((select json_agg(x order by x.inicia) from (
       -- Ensayos y llamados a los que está citada.
-      select 'ensayo-' || r.id as uid, r.titulo || ' · ' || p.nombre as titulo, r.inicia, r.termina, r.lugar,
+      select 'ensayo-' || r.id as uid, 'Ensayo: ' || r.titulo || ' · ' || p.nombre as titulo, r.inicia, r.termina, r.lugar,
              r.notas as detalle, '/cuenta/produccion/' || r.production_id as ruta
         from rehearsals r join productions p on p.id = r.production_id
        where r.inicia between desde and hasta and coalesce(r.estado, '') <> 'cancelado' and rehearsal_cites(r.id, uid)
