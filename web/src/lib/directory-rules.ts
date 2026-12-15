@@ -93,27 +93,49 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
     .sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
 }
 
-export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "cuentas";
+export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "inactivos" | "cuentas";
 export const LISTAS: { id: ListaDirectorio; titulo: string; ayuda: string }[] = [
   { id: "casa", titulo: "Casa DARF", ayuda: "Quienes tienen un puesto en Casa DARF. Los ve toda la empresa." },
   { id: "empresa", titulo: "Empleados de DARF", ayuda: "Personal de DARF Productions y DARF Academy (no de una obra). Se dan de alta en Empleados y nómina." },
-  { id: "equipo", titulo: "Producción, staff y maestros", ayuda: "Equipos de alguna obra, taller o producción: creativos, producción, crew, técnicos y quien tiene acceso con un puesto." },
-  { id: "elenco", titulo: "Elenco", ayuda: "Quienes han estado en el reparto o ensamble de alguna obra o taller." },
+  { id: "equipo", titulo: "Producción, staff y maestros", ayuda: "Quienes hoy están en el equipo de una obra o taller vigente: creativos, producción, crew, técnicos y quien tiene un puesto." },
+  { id: "elenco", titulo: "Elenco", ayuda: "Quienes hoy están en el reparto o ensamble de una obra o taller vigente." },
+  { id: "inactivos", titulo: "Inactivos", ayuda: "Estuvieron en alguna obra pero ahora no están en nada. Sus créditos se conservan; si entran a una obra nueva, salen solos en su lista." },
   { id: "cuentas", titulo: "Demás cuentas", ayuda: "Todas las demás cuentas: público, compradores de boletos y registros." },
 ];
 
-/** Reparte el directorio en listas. Una persona puede estar en varias (elenco y staff, por ejemplo);
- *  "Demás cuentas" son quienes no caen en ninguna otra. `empleados`: cuentas dadas de alta como empleado de la empresa. */
-export function listasDirectorio(filas: FilaDirectorio[], empleados: Set<string> = new Set()): Record<ListaDirectorio, FilaDirectorio[]> {
-  const r: Record<ListaDirectorio, FilaDirectorio[]> = { casa: [], empresa: [], equipo: [], elenco: [], cuentas: [] };
+/** Lo que cada quien hace hoy en obras vigentes (0185), por ficha y por cuenta. */
+export type Activos = { equipo: { personas: Set<string>; cuentas: Set<string> }; elenco: { personas: Set<string>; cuentas: Set<string> } };
+
+/** Arma `Activos` con lo que regresa directorio_activos. */
+export function armarActivos(xs: { person_id: string | null; user_id: string | null; tipo: string }[]): Activos {
+  const r: Activos = { equipo: { personas: new Set(), cuentas: new Set() }, elenco: { personas: new Set(), cuentas: new Set() } };
+  for (const x of xs) {
+    const g = x.tipo === "elenco" ? r.elenco : r.equipo;
+    if (x.person_id) g.personas.add(x.person_id);
+    if (x.user_id) g.cuentas.add(x.user_id);
+  }
+  return r;
+}
+
+/** Reparte el directorio en listas. 0185: cada quien sale en la lista de lo que hace HOY en obras vigentes (si hace
+ *  dos cosas, en las dos). Quien estuvo en obras pero hoy no está en nada (ni Casa DARF ni empleado) va a "Inactivos".
+ *  "Demás cuentas": quienes nunca han estado en una obra. Sin `activos` (si falla la consulta) se usa el historial. */
+export function listasDirectorio(filas: FilaDirectorio[], empleados: Set<string> = new Set(), activos?: Activos): Record<ListaDirectorio, FilaDirectorio[]> {
+  const r: Record<ListaDirectorio, FilaDirectorio[]> = { casa: [], empresa: [], equipo: [], elenco: [], inactivos: [], cuentas: [] };
+  const en = (g: Activos["equipo"], f: FilaDirectorio) => (!!f.personId && g.personas.has(f.personId)) || (!!f.userId && g.cuentas.has(f.userId));
   for (const f of filas) {
     const enCasa = f.casa.length > 0;
     const enEmpresa = !!f.userId && empleados.has(f.userId);
+    const equipoHoy = activos ? en(activos.equipo, f) : f.equipo;
+    const elencoHoy = activos ? en(activos.elenco, f) : f.elenco;
+    const historial = f.equipo || f.elenco;
     if (enCasa) r.casa.push(f);
     if (enEmpresa) r.empresa.push(f);
-    if (f.equipo) r.equipo.push(f);
-    if (f.elenco) r.elenco.push(f);
-    if (!enCasa && !enEmpresa && !f.equipo && !f.elenco) r.cuentas.push(f);
+    if (equipoHoy) r.equipo.push(f);
+    if (elencoHoy) r.elenco.push(f);
+    const algoHoy = enCasa || enEmpresa || equipoHoy || elencoHoy;
+    if (!algoHoy && historial) r.inactivos.push(f);
+    if (!algoHoy && !historial) r.cuentas.push(f);
   }
   return r;
 }
