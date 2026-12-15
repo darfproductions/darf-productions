@@ -50,7 +50,7 @@ export function LlamarCallback({ aid, children }: { aid: string; children: React
         <div className="flex flex-wrap gap-2">
           {([["hoy", "Hoy mismo"], ["otra_fecha", "Otra fecha"]] as const).map(([v, l]) => (
             <button key={v} type="button" onClick={() => setCuando(v)} aria-pressed={cuando === v}
-              className={`rounded-full border px-4 py-2 text-sm font-bold ${cuando === v ? "border-texto bg-texto text-sala" : "border-white/25"}`}>{l}</button>
+              className={`rounded-full border px-4 py-2 text-sm font-bold ${cuando === v ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>{l}</button>
           ))}
         </div>
         {cuando === "otra_fecha" && (
@@ -64,7 +64,7 @@ export function LlamarCallback({ aid, children }: { aid: string; children: React
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button disabled={pending} className="rounded-full bg-texto px-5 py-3 text-sm font-bold text-sala disabled:opacity-60">{pending ? "Un momento…" : "Llamar a callback"}</button>
-        <button type="button" disabled={pending} onClick={guardar} className="rounded-full border border-white/25 px-4 py-3 text-sm font-bold disabled:opacity-60">Solo guardar la selección</button>
+        <button type="button" disabled={pending} onClick={guardar} className="rounded-full border border-linea-2 px-4 py-3 text-sm font-bold disabled:opacity-60">Solo guardar la selección</button>
       </div>
       {msg && <p role="status" className={`text-sm font-semibold ${msg.ok ? "text-exito" : "text-aviso"}`}>{msg.texto}</p>}
     </form>

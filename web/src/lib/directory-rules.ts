@@ -1,7 +1,7 @@
 // Directorio de Personas (Bloque 2): une Talento (fichas de persona, 0042) y Usuarios (cuentas, 0031)
 // en una sola lista. Funciones puras: directory-rules.test.ts.
 
-export type FichaPersona = { id: string; profile_id: string | null; nombre: string; email: string | null; obras: string[]; creditos: number };
+export type FichaPersona = { id: string; profile_id: string | null; nombre: string; email: string | null; obras: string[]; creditos: number; equipo?: boolean; elenco?: boolean };
 export type CuentaUsuario = { id: string; email: string; nombre: string | null; rol: "fan" | "staff" | "admin" };
 
 export type FiltroDirectorio = "todos" | "elenco" | "equipo" | "sin-cuenta" | "vacias";
@@ -28,6 +28,10 @@ export type FilaDirectorio = {
   fichaHref: string;
   /** Cuenta vacía que se puede borrar (0111). */
   vacia: boolean;
+  /** 0176: créditos de equipo (creativo, producción, crew, técnico) o acceso a una obra con puesto de equipo. */
+  equipo: boolean;
+  /** 0176: créditos de reparto o ensamble. */
+  elenco: boolean;
 };
 
 const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -38,7 +42,7 @@ export function filtroValido(v: unknown): FiltroDirectorio {
 
 /** Una fila por persona: la ficha y su cuenta juntas; las cuentas sin ficha también aparecen.
  *  `casa`: puestos de Casa DARF por cuenta (solo los ve el admin). `vacias`: cuentas que se pueden borrar. */
-export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[], filtro: FiltroDirectorio = "todos", casa: Record<string, string[]> = {}, vacias: Set<string> = new Set()): FilaDirectorio[] {
+export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[], filtro: FiltroDirectorio = "todos", casa: Record<string, string[]> = {}, vacias: Set<string> = new Set(), equipos: Set<string> = new Set()): FilaDirectorio[] {
   const porCuenta = new Map(cuentas.map((c) => [c.id, c]));
   const usadas = new Set<string>();
   const filas: FilaDirectorio[] = fichas.map((f) => {
@@ -56,6 +60,8 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
       creditos: f.creditos,
       fichaHref: f.profile_id ? `/panel/talento/${f.profile_id}` : `/panel/talento/p/${f.id}`,
       vacia: false,
+      equipo: !!f.equipo || (!!f.profile_id && equipos.has(f.profile_id)),
+      elenco: !!f.elenco,
     };
   });
   for (const c of cuentas) {
@@ -72,6 +78,8 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
       creditos: 0,
       fichaHref: `/panel/talento/${c.id}`,
       vacia: vacias.has(c.id),
+      equipo: equipos.has(c.id),
+      elenco: false,
     });
   }
   return filas
@@ -83,4 +91,29 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
       return true;
     })
     .sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
+}
+
+export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "cuentas";
+export const LISTAS: { id: ListaDirectorio; titulo: string; ayuda: string }[] = [
+  { id: "casa", titulo: "Casa DARF", ayuda: "Quienes tienen un puesto en Casa DARF. Los ve toda la empresa." },
+  { id: "empresa", titulo: "Empleados de DARF", ayuda: "Personal de DARF Productions y DARF Academy (no de una obra). Se dan de alta en Empleados y nómina." },
+  { id: "equipo", titulo: "Producción, staff y maestros", ayuda: "Equipos de alguna obra, taller o producción: creativos, producción, crew, técnicos y quien tiene acceso con un puesto." },
+  { id: "elenco", titulo: "Elenco", ayuda: "Quienes han estado en el reparto o ensamble de alguna obra o taller." },
+  { id: "cuentas", titulo: "Demás cuentas", ayuda: "Todas las demás cuentas: público, compradores de boletos y registros." },
+];
+
+/** Reparte el directorio en listas. Una persona puede estar en varias (elenco y staff, por ejemplo);
+ *  "Demás cuentas" son quienes no caen en ninguna otra. `empleados`: cuentas dadas de alta como empleado de la empresa. */
+export function listasDirectorio(filas: FilaDirectorio[], empleados: Set<string> = new Set()): Record<ListaDirectorio, FilaDirectorio[]> {
+  const r: Record<ListaDirectorio, FilaDirectorio[]> = { casa: [], empresa: [], equipo: [], elenco: [], cuentas: [] };
+  for (const f of filas) {
+    const enCasa = f.casa.length > 0;
+    const enEmpresa = !!f.userId && empleados.has(f.userId);
+    if (enCasa) r.casa.push(f);
+    if (enEmpresa) r.empresa.push(f);
+    if (f.equipo) r.equipo.push(f);
+    if (f.elenco) r.elenco.push(f);
+    if (!enCasa && !enEmpresa && !f.equipo && !f.elenco) r.cuentas.push(f);
+  }
+  return r;
 }

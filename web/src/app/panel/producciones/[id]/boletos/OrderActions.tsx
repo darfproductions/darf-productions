@@ -6,10 +6,10 @@ import { ligaWhatsApp } from "@/lib/pago-rules";
 import { METODOS_PAGO, mensajeOrden, puedeExtender } from "@/lib/ventas-rules";
 import { aprobarCortesia, approveOrder, cancelOrder, cancelTicket, cortesiaOrden, extendOrder, rejectOrder } from "./actions";
 
-const small = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const small = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 const campo = `${input} py-2 text-sm`;
 const panel = "mt-2 flex w-full max-w-md flex-col gap-2 rounded-xl bg-sala/60 p-3";
-const resumen = "cursor-pointer list-none rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 [&::-webkit-details-marker]:hidden";
+const resumen = "cursor-pointer list-none rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 [&::-webkit-details-marker]:hidden";
 
 function Motivo({ id, placeholder }: { id: string; placeholder: string }) {
   return (

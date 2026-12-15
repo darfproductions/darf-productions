@@ -9,7 +9,7 @@ import { guardarTramos } from "./actions";
 
 type Fila = { desde: string; hasta: string; porcentaje: string };
 const fila = (t?: Tramo): Fila => ({ desde: t ? String(t.desde) : "", hasta: t?.hasta != null ? String(t.hasta) : "", porcentaje: t ? String(t.porcentaje) : "" });
-const chico = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chico = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Editor de la tabla de comisiones (0129): de la obra o la propia de un vendedor.
 export function TramosComision({ pid, sid, tramos, precio, submit }: { pid: string; sid?: string; tramos: Tramo[]; precio: number; submit: string }) {

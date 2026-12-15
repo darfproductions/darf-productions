@@ -44,8 +44,8 @@ export function MarcarLote({ pid, lote, boletos }: { pid: string; lote: string; 
       {apartados.length > 0 && (
         <div className="flex flex-col gap-3 rounded-xl bg-sala p-3">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setSel(new Set(apartados.map((b) => b.id)))} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">Palomear todos</button>
-            <button type="button" onClick={() => setSel(new Set())} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">Quitar palomitas</button>
+            <button type="button" onClick={() => setSel(new Set(apartados.map((b) => b.id)))} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">Palomear todos</button>
+            <button type="button" onClick={() => setSel(new Set())} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">Quitar palomitas</button>
             <span className="text-sm text-texto-2">{elegidos.length} de {apartados.length} palomeados · {precioBoleto(total)}</span>
           </div>
           <div className="flex flex-wrap items-end gap-2">
@@ -55,7 +55,7 @@ export function MarcarLote({ pid, lote, boletos }: { pid: string; lote: string; 
               </select>
             </label>
             <button type="button" disabled={pending} onClick={vender} className="rounded-full bg-texto px-4 py-2.5 text-sm font-bold text-sala disabled:opacity-60">Marcar vendidos</button>
-            <button type="button" disabled={pending} onClick={() => liberar(false)} className="rounded-full border border-white/25 px-4 py-2.5 text-sm font-bold disabled:opacity-60">Liberar palomeados</button>
+            <button type="button" disabled={pending} onClick={() => liberar(false)} className="rounded-full border border-linea-2 px-4 py-2.5 text-sm font-bold disabled:opacity-60">Liberar palomeados</button>
             <button type="button" disabled={pending} onClick={() => liberar(true)} className="rounded-full border border-aviso/50 px-4 py-2.5 text-sm font-bold text-aviso disabled:opacity-60">Liberar todos los que sobraron</button>
           </div>
         </div>
@@ -64,7 +64,7 @@ export function MarcarLote({ pid, lote, boletos }: { pid: string; lote: string; 
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {boletos.map((b) => (
           <li key={b.id}>
-            <label className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${b.estado === "apartado" ? "cursor-pointer" : ""} ${sel.has(b.id) ? "border-texto bg-white/5" : "border-white/10"}`}>
+            <label className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 ${b.estado === "apartado" ? "cursor-pointer" : ""} ${sel.has(b.id) ? "border-texto bg-white/5" : "border-linea"}`}>
               {b.estado === "apartado" && <input type="checkbox" checked={sel.has(b.id)} onChange={() => cambiar(b.id)} className="h-5 w-5 shrink-0" />}
               <span className="min-w-0 flex-1">
                 <b>{b.zona ?? b.seccion ?? ""} · Fila {b.fila || "—"} · {b.numero ?? b.asiento}</b>

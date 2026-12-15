@@ -86,7 +86,7 @@ export function BarrasVenta({ proximas, pasadas = [], max, verTodas, error }: { 
   return (
     <div className="flex flex-col">
       {visibles.length === 0 && <p className="text-sm text-texto-3">No hay funciones próximas.</p>}
-      <ul className="flex flex-col divide-y divide-white/10">
+      <ul className="flex flex-col divide-y divide-linea">
         {visibles.map((f) => <Funcion key={f.id} f={f} />)}
       </ul>
       {verTodas && max && proximas.length > max && (
@@ -95,7 +95,7 @@ export function BarrasVenta({ proximas, pasadas = [], max, verTodas, error }: { 
       {pasadas.length > 0 && (
         <details className="mt-2">
           <summary className="cursor-pointer text-sm font-bold text-texto-2">Funciones pasadas ({pasadas.length})</summary>
-          <ul className="flex flex-col divide-y divide-white/10">
+          <ul className="flex flex-col divide-y divide-linea">
             {pasadas.map((f) => <Funcion key={f.id} f={f} />)}
           </ul>
         </details>

@@ -2,7 +2,7 @@ import { ActionForm } from "@/components/panel/ActionForm";
 import { Card, input } from "@/components/panel/ui";
 import { deleteTeatro, saveTeatro, usarTeatro } from "../actions";
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 export type Teatro = { id: string; nombre: string; total: number };
 

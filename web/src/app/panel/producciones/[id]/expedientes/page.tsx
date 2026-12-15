@@ -20,7 +20,7 @@ export const metadata: Metadata = { title: "Expedientes" };
 
 type Roster = { user_id: string; nombre: string; email: string; papeles: string[]; tipos: string[] };
 type Disc = { user_id: string; advertencias: number; limite: number; requiere_decision: boolean };
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 const NONE = ["00000000-0000-0000-0000-000000000000"];
 
 function aQuien(t: DocType, gente: Roster[]): string {
@@ -121,7 +121,7 @@ export default async function Expedientes({ params, searchParams }: PageProps<"/
               {verCuotas && cobra && <th className="px-4 py-3">Pagos</th>}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody className="divide-y divide-linea">
             {gente.map((g) => {
               const p = personDe(g.user_id);
               const e = edad(p?.fecha_nacimiento ?? null);
@@ -187,7 +187,7 @@ export default async function Expedientes({ params, searchParams }: PageProps<"/
                   <label className="flex items-center gap-2"><input type="radio" name="aplica" value="personas" /> Solo estas personas:</label>
                   <div className="ml-6 flex flex-wrap gap-2">
                     {gente.map((g) => (
-                      <label key={g.user_id} className="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs has-[:checked]:border-white">
+                      <label key={g.user_id} className="flex items-center gap-2 rounded-full border border-linea-2 px-3 py-1 text-xs has-[:checked]:border-white">
                         <input type="checkbox" name="personas" value={g.user_id} /> {g.nombre}
                       </label>
                     ))}

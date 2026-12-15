@@ -55,7 +55,7 @@ export default async function Ficha({ params }: PageProps<"/panel/producciones/[
         <div className="flex items-center gap-4">
           {o.logo_path && <img src={assetUrl(o.logo_path)} alt="" className="h-16 w-24 object-contain" />}
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-lila">Ficha de la producción</p>
+            <p className="eyebrow">Ficha de la producción</p>
             <h2 className="titular text-2xl">{o.nombre}{o.temporada ? ` · ${o.temporada}` : ""}</h2>
             {o.frase && <p className="text-sm text-texto-2">{o.frase}</p>}
           </div>

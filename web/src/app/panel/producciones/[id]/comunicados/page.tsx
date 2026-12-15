@@ -59,7 +59,7 @@ export default async function Comunicados({ params, searchParams }: PageProps<"/
                 <p className="text-lg font-bold">{a.importante && <span className="mr-2 text-aviso"><Icono nombre="punto" /></span>}{a.titulo}</p>
                 <p className="text-xs text-texto-3">{fmt(a.created_at)} · Para: {audienceLabel(a, nombres)}</p>
               </div>
-              <ActionForm inline action={removeAnnouncement} hidden={{ pid: id, id: a.id }} confirm="¿Quitar este comunicado? Deja de verse en los portales." submit="Quitar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold" />
+              <ActionForm inline action={removeAnnouncement} hidden={{ pid: id, id: a.id }} confirm="¿Quitar este comunicado? Deja de verse en los portales." submit="Quitar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />
             </div>
             <p className="whitespace-pre-line text-sm">{a.cuerpo}</p>
             <p className="text-sm"><b>{leidos.length} de {st.length}</b> lo leyeron</p>
@@ -74,7 +74,7 @@ export default async function Comunicados({ params, searchParams }: PageProps<"/
       })}
       {lista.length === 0 && <Card>Aún no hay comunicados.</Card>}
       {!todos && (count ?? 0) > lista.length && (
-        <Link href="?todos=1" className="self-center rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50">Ver todos ({count})</Link>
+        <Link href="?todos=1" className="self-center rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50">Ver todos ({count})</Link>
       )}
     </div>
   );

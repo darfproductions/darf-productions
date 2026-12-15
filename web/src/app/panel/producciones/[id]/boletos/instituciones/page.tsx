@@ -97,7 +97,7 @@ export default async function Instituciones({ params, searchParams }: PageProps<
 
       <nav aria-label="Filtrar por estado" className="flex flex-wrap gap-2 text-xs">
         {[["", "Todas"], ...ESTADOS_INSTITUCION].map(([v, l]) => (
-          <Link key={v} href={v ? `${base}?estado=${v}` : base} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === v ? "border-texto" : "border-white/20"}`}>
+          <Link key={v} href={v ? `${base}?estado=${v}` : base} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === v ? "border-texto" : "border-linea-2"}`}>
             {l} <span className="text-texto-3">{v ? lista.filter((i) => i.estado === v).length : lista.length}</span>
           </Link>
         ))}

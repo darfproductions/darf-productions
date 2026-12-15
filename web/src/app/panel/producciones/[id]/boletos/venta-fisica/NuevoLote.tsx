@@ -78,7 +78,7 @@ export function NuevoLote({ pid, funciones }: { pid: string; funciones: { id: st
                 const todas = z.libres.every((s) => sel.has(s.id));
                 return (
                   <button key={z.categoryId} type="button" aria-pressed={todas} onClick={() => poner(z.libres.map((s) => s.id), !todas)}
-                    className={`rounded-full border px-3 py-1.5 text-sm font-bold ${todas ? "border-texto bg-texto text-sala" : "border-white/20"}`}>
+                    className={`rounded-full border px-3 py-1.5 text-sm font-bold ${todas ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>
                     {z.nombre} <span className={`text-xs font-normal ${todas ? "" : "text-texto-3"}`}>· {z.libres.length} libres</span>
                   </button>
                 );
@@ -106,7 +106,7 @@ export function NuevoLote({ pid, funciones }: { pid: string; funciones: { id: st
               <button type="button" disabled={pending || !elegidos.length} onClick={apartar} className="rounded-full bg-texto px-5 py-2.5 text-sm font-bold text-sala disabled:opacity-60">
                 {pending ? "Apartando…" : `Apartar ${elegidos.length} ${elegidos.length === 1 ? "asiento" : "asientos"}`}
               </button>
-              {elegidos.length > 0 && <button type="button" onClick={() => { setSel(new Set()); setUltimo(null); }} className="rounded-full border border-white/25 px-4 py-2.5 text-sm font-bold">Quitar selección</button>}
+              {elegidos.length > 0 && <button type="button" onClick={() => { setSel(new Set()); setUltimo(null); }} className="rounded-full border border-linea-2 px-4 py-2.5 text-sm font-bold">Quitar selección</button>}
             </div>
             <p className="text-xs text-texto-3">Quedan bloqueados en la página y en taquilla hasta que los marques vendidos o los liberes.</p>
           </div>

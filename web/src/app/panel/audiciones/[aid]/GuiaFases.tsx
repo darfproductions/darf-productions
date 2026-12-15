@@ -33,13 +33,13 @@ export function GuiaFases({ aid, estado, fase, votacion, conCallback, gestiona, 
   const sig = votacion && !enInscripcion && fase !== "seleccion_callback" ? botonSiguiente(fase, conCallback) : null;
   const ant = votacion && !enInscripcion ? anteriorFase(fase, conCallback) : null;
   const btn = "rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala disabled:opacity-60";
-  const ghost = "rounded-full border border-white/25 px-3 py-2 text-xs font-bold disabled:opacity-60";
+  const ghost = "rounded-full border border-linea-2 px-3 py-2 text-xs font-bold disabled:opacity-60";
   return (
-    <section aria-label="Etapas de la audición" className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-telon p-4">
+    <section aria-label="Etapas de la audición" className="flex flex-col gap-3 rounded-[18px] border border-linea bg-telon p-4">
       <ol className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
         {pasos.map((p, k) => (
           <li key={p.id} aria-current={p.id === actual ? "step" : undefined}
-            className={`rounded-full px-3 py-1.5 ${p.id === actual ? "bg-texto text-sala" : k < i ? "bg-white/10 text-texto-2" : "border border-white/15 text-texto-3"}`}>
+            className={`rounded-full px-3 py-1.5 ${p.id === actual ? "bg-texto text-sala" : k < i ? "bg-white/10 text-texto-2" : "border border-linea-2 text-texto-3"}`}>
             {k < i && <><Icono nombre="check" /> </>}{p.label}
           </li>
         ))}

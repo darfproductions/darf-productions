@@ -29,7 +29,7 @@ export default async function ListaImprimir({ params, searchParams }: PageProps<
   const conGrupo = hayGrupo && orden !== "grupo";
   const liga = (o: Orden, solo: boolean) => `/panel/audiciones/${aid}/lista?orden=${o}${solo ? "&solo=aprobadas" : ""}`;
   const fecha = new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: "America/Mexico_City" }).format(new Date());
-  const celda = "border-b border-white/10 px-2 py-2 align-top print:border-black/25";
+  const celda = "border-b border-linea px-2 py-2 align-top print:border-black/25";
 
   return (
     <div className="flex flex-col gap-5 print:gap-3 print:text-black">

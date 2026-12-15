@@ -51,7 +51,7 @@ export default async function BoxOfficePage({ params, searchParams }: PageProps<
     <>
       <div className="flex flex-wrap gap-2 text-sm">
         {funciones.map((f) => (
-          <Link key={f.id} href={`?funcion=${f.id}`} className={`rounded-full border px-3 py-1.5 font-semibold ${f.id === funcion ? "border-texto" : "border-white/20"}`}>
+          <Link key={f.id} href={`?funcion=${f.id}`} className={`rounded-full border px-3 py-1.5 font-semibold ${f.id === funcion ? "border-texto" : "border-linea-2"}`}>
             {formatPerformanceDate(f.starts_at)}{f.on_sale ? "" : " · sin venta en línea"}
           </Link>
         ))}

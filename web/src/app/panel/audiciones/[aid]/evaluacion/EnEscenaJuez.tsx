@@ -46,7 +46,7 @@ export function EnEscenaJuez({ aid, ronda, criterios, roles, conVotacion, abiert
 
   if (!d?.app) {
     return (
-      <Card className="flex items-center gap-3 border border-dashed border-white/15">
+      <Card className="flex items-center gap-3 border border-dashed border-linea-2">
         <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lila opacity-60" /><span className="relative inline-flex h-3 w-3 rounded-full bg-lila" /></span>
         <p className="flex-1 text-texto-2">Esperando al siguiente audicionante. Cuando den “Siguiente”, aparece aquí solo.</p>
         <TodosPersonajes fichas={todas} perfil={null} edad={null} />
@@ -69,7 +69,7 @@ export function EnEscenaJuez({ aid, ronda, criterios, roles, conVotacion, abiert
           <div role="tablist" aria-label="Integrantes del grupo" className="flex flex-wrap gap-2">
             {grupo.map((g) => (
               <button key={g.app} type="button" role="tab" aria-selected={g.app === p.app} onClick={() => setSel(g.app)}
-                className={`rounded-full border px-4 py-2 text-sm font-bold ${g.app === p.app ? "border-texto bg-texto text-sala" : "border-white/25"}`}>
+                className={`rounded-full border px-4 py-2 text-sm font-bold ${g.app === p.app ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>
                 {g.numero ? `Nº ${g.numero} · ` : ""}{g.nombre.split(" ")[0]}
               </button>
             ))}
@@ -118,7 +118,7 @@ export function EnEscenaJuez({ aid, ronda, criterios, roles, conVotacion, abiert
         </section>
       </div>
 
-      <section aria-label="Tu evaluación" className="flex flex-col gap-3 border-t border-white/10 pt-4" key={appId}>
+      <section aria-label="Tu evaluación" className="flex flex-col gap-3 border-t border-linea pt-4" key={appId}>
         <h3 className="text-sm font-bold uppercase tracking-widest text-texto-3">Tu evaluación</h3>
         {conVotacion && <PickForm aid={aid} app={appId} ronda={ronda} roles={roles} inicial={inicialPicks} abierto={abiertas} />}
         <ScoreForm aid={aid} app={appId} ronda={ronda} criterios={criterios} puntos={p.puntos ?? {}} notas={p.notas} />

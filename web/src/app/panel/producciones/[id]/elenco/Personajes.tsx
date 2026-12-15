@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { agregarPersonajeObra, borrarPersonajeObra, editarPersonajeObra, moverPersonajeObra } from "../../../audiciones/votacion-actions";
 import { Icono } from "@/components/Icono";
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 // Personajes de la obra (0089), en orden de importancia: los usan las audiciones de esta obra
 // (los traen solos) para las opciones de los jueces, la votación y el cast.

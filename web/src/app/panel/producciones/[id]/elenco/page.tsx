@@ -39,7 +39,7 @@ const saleEl = (iso: string) =>
 
 type Row = { id: string; tipo: string; papel: string | null; foto_path: string | null; orden: number; activo: boolean; publicado: boolean; solo_credito: boolean; publicar_at: string | null; people: { id: string; nombre: string; profile_id: string | null } | null; credit_characters?: { character_id: string }[] };
 
-const mini = "grid h-8 w-8 place-items-center rounded-full border border-white/20 text-sm hover:border-white/50 disabled:opacity-40";
+const mini = "grid h-8 w-8 place-items-center rounded-full border border-linea-2 text-sm hover:border-white/50 disabled:opacity-40";
 
 // Elenco y equipos de la obra: tipos fijos de la plantilla y foto POR OBRA.
 export default async function CastEditor({ params }: PageProps<"/panel/producciones/[id]/elenco">) {
@@ -82,7 +82,7 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
                   <span><b>{o.nombre}</b> <span className="text-texto-3">· {o.email}</span><br />{offerLabel(o)}</span>
                   <span className="flex items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ESTADO_OFERTA[o.estado]?.cls}`}>{ESTADO_OFERTA[o.estado]?.label}</span>
-                    {o.estado === "enviada" && <ActionForm inline action={withdrawOffer} hidden={{ id: o.id, production_id: id }} confirm={`¿Retirar la oferta a ${o.nombre}?`} submit="Retirar" submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold" />}
+                    {o.estado === "enviada" && <ActionForm inline action={withdrawOffer} hidden={{ id: o.id, production_id: id }} confirm={`¿Retirar la oferta a ${o.nombre}?`} submit="Retirar" submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold" />}
                   </span>
                 </li>
               ))}
@@ -111,7 +111,7 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
           <Card key={g.tipo}>
             <section className="flex flex-col gap-3">
               <h2 className="titular text-xl">{g.titulo} <span className="text-base font-normal text-texto-3">· {items.length}</span></h2>
-              <ul className="flex flex-col divide-y divide-white/10">
+              <ul className="flex flex-col divide-y divide-linea">
                 {items.map((r, i) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-3 py-2.5">
                     <div className="h-14 w-11 shrink-0 overflow-hidden rounded-md bg-telon-2">
@@ -147,20 +147,20 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
                       <ActionForm inline action={setSoloCredito} hidden={{ pid: id, id: r.id, solo: r.solo_credito ? "0" : "1" }}
                         confirm={r.solo_credito ? `¿${r.people?.nombre} vuelve a ser integrante (ensayos, expediente, gafete)?` : `¿Marcar a ${r.people?.nombre} como solo crédito? Sale en la página, pero no la citan a ensayos ni le cuentan faltas.`}
                         submit={r.solo_credito ? "Hacer integrante" : "Solo crédito"}
-                        submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold" />
+                        submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold" />
                     )}
                     {ELENCO.has(r.tipo) && (r.publicado ? (
                       <ActionForm inline action={setCreditPublicado} hidden={{ pid: id, id: r.id, publicado: "0" }}
                         confirm={`¿Quitar a ${r.people?.nombre} de la página? Sigue en el elenco y con su acceso.`}
-                        submit="Despublicar" submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold" />
+                        submit="Despublicar" submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold" />
                     ) : (
                       <details className="relative">
                         <summary className="cursor-pointer rounded-full bg-texto px-3 py-1 text-xs font-bold text-sala">Publicar</summary>
-                        <div className="mt-2 flex flex-col gap-3 rounded-xl border border-white/15 bg-telon p-3 text-xs sm:absolute sm:right-0 sm:z-20 sm:w-80">
+                        <div className="mt-2 flex flex-col gap-3 rounded-xl border border-linea-2 bg-telon p-3 text-xs sm:absolute sm:right-0 sm:z-20 sm:w-80">
                           <ActionForm action={setCreditPublicado} hidden={{ pid: id, id: r.id, publicado: "1" }} submit="Publicar ahora" submitClass="self-start rounded-full bg-texto px-3 py-1 text-xs font-bold text-sala">
                             <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="avisar" /> Avisar al Club Fan</label>
                           </ActionForm>
-                          <ActionForm action={programarCredito} hidden={{ pid: id, id: r.id }} submit={r.publicar_at ? "Cambiar hora" : "Programar"} submitClass="self-start rounded-full border border-white/25 px-3 py-1 text-xs font-bold">
+                          <ActionForm action={programarCredito} hidden={{ pid: id, id: r.id }} submit={r.publicar_at ? "Cambiar hora" : "Programar"} submitClass="self-start rounded-full border border-linea-2 px-3 py-1 text-xs font-bold">
                             <label className="flex flex-col gap-1 font-semibold">O que salga solo (hora de México)
                               <input type="datetime-local" name="fecha" required defaultValue={r.publicar_at ? isoToLocalMx(r.publicar_at) : ""} className={`${input} py-1.5 text-xs`} />
                             </label>

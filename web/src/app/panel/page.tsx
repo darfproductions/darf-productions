@@ -48,11 +48,9 @@ export default async function PanelHome() {
   const home: Home = { funciones: [], ensayos: [], juntas: [], eventos: [], cambios: [], ...((homeData ?? {}) as Partial<Home>) };
   const nombreObra = new Map(obras.map((p) => [p.id, p.nombre]));
 
-  // Cumpleaños de la semana: Casa DARF (personas) ve todos; los demás, los de sus obras.
-  const activas = obras.filter((p) => p.estado !== "archivada");
-  const listas = casa(access, "casa.personas")
-    ? [await supabase.rpc("birthdays")]
-    : await Promise.all(activas.filter((p) => can(access, p.id, "obra.ver")).map((p) => supabase.rpc("birthdays", { pid: p.id })));
+  // Cumpleaños de la semana (0177): solo de quien comparte algún crédito contigo (Casa DARF, tu empresa, tus obras).
+  const misCumples = await supabase.rpc("mis_cumples");
+  const listas = [misCumples];
   const cumples = cumplesProximos(listas.flatMap((r) => (r.data ?? []) as Cumple[]), 7);
 
   const grupos = porObra(pendientes);
@@ -84,7 +82,7 @@ export default async function PanelHome() {
   // 0138: "Hoy" junta todo lo de hoy (también ensayos y juntas); "Esta semana" sigue con lo que viene después.
   const hoyOtros = agenda.filter((x) => !x.key.startsWith("f") && !x.key.startsWith("v") && esHoy(x.at));
   const semana = agenda.filter((x) => !esHoy(x.at));
-  const boton = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/60";
+  const boton = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/60";
   const nombre = access.session.profile?.nombre?.split(" ")[0] || "";
   const obraDe = (pid: string | null, general = "Convocatoria general") => (pid ? nombreObra.get(pid) ?? pid : general);
 
@@ -122,7 +120,7 @@ export default async function PanelHome() {
       {(hoyFunciones.length > 0 || hoyEventos.length > 0 || hoyOtros.length > 0) && (
         <Card className="flex flex-col gap-3">
           <h2 className="titular text-xl">Hoy</h2>
-          <ul className="flex flex-col divide-y divide-white/10">
+          <ul className="flex flex-col divide-y divide-linea">
             {hoyFunciones.map((f) => {
               const base = `/panel/producciones/${f.production_id}`;
               return (
@@ -172,8 +170,8 @@ export default async function PanelHome() {
         <div className="grid gap-6 lg:grid-cols-2">
           {semana.length > 0 && (
             <Card className="flex flex-col gap-3">
-              <h2 className="titular text-xl">Esta semana</h2>
-              <ul className="flex flex-col divide-y divide-white/10">
+              <div className="flex items-baseline justify-between gap-2"><h2 className="titular text-xl">Esta semana</h2><Link href="/panel/calendario" className="text-sm font-bold text-violeta-claro">Calendario <Icono nombre="flecha-der" /></Link></div>
+              <ul className="flex flex-col divide-y divide-linea">
                 {semana.map((x) => (
                   <li key={x.key}>
                     <Link href={x.href} className="flex flex-col py-2.5 hover:text-violeta-claro">
@@ -196,7 +194,7 @@ export default async function PanelHome() {
                   </li>
                 ))}
               </ul>
-              {casa(access, "casa.personas") && <Link href="/panel/cumpleanos" className="text-sm font-bold text-violeta-claro">Ver todos <Icono nombre="flecha-der" /></Link>}
+              <Link href="/panel/cumpleanos" className="text-sm font-bold text-violeta-claro">Ver todos <Icono nombre="flecha-der" /></Link>
             </Card>
           )}
         </div>
@@ -205,7 +203,7 @@ export default async function PanelHome() {
       {home.cambios.length > 0 && (
         <Card className="flex flex-col gap-3">
           <h2 className="titular text-xl">Cambios recientes</h2>
-          <ul className="flex flex-col divide-y divide-white/10 text-sm">
+          <ul className="flex flex-col divide-y divide-linea text-sm">
             {home.cambios.map((r) => (
               <li key={r.id} className="flex flex-col gap-0.5 py-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
                 <span><b>{r.actor_nombre}</b> · {describeAudit(r, names)}</span>

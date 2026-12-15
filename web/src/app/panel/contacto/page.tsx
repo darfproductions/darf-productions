@@ -26,7 +26,7 @@ const VISTAS = [
   { id: "todos", label: "Todos" },
 ] as const;
 type Vista = (typeof VISTAS)[number]["id"];
-const chico = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chico = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 /** Teléfono para WhatsApp: 10 dígitos de México → 52 + número. */
 function whatsapp(tel: string | null, nombre: string): string | null {
@@ -64,11 +64,11 @@ export default async function Contacto({ searchParams }: PageProps<"/panel/conta
 
   return (
     <>
-      <PanelTitle eyebrow="Sitio" title="Mensajes de contacto">Lo que llega desde la página de Contacto. Asígnalo a alguien y marca cuando ya se respondió.</PanelTitle>
+      <PanelTitle eyebrow="Sitio y marca" title="Mensajes de contacto">Lo que llega desde la página de Contacto. Asígnalo a alguien y marca cuando ya se respondió.</PanelTitle>
       <nav aria-label="Ver mensajes" className="flex flex-wrap gap-2 text-sm">
         {VISTAS.map((v) => (
           <Link key={v.id} href={v.id === "pendientes" ? "/panel/contacto" : `/panel/contacto?ver=${v.id}`} aria-current={vista === v.id ? "page" : undefined}
-            className={`rounded-full border px-3 py-1.5 font-semibold ${vista === v.id ? "border-texto" : "border-white/20"}`}>
+            className={`rounded-full border px-3 py-1.5 font-semibold ${vista === v.id ? "border-texto" : "border-linea-2"}`}>
             {v.label} <span className="text-texto-3">{todos.filter(filtro[v.id]).length}</span>
           </Link>
         ))}

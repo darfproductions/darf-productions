@@ -74,7 +74,7 @@ export default async function Reserva() {
         {historial.length === 0 ? <p className="text-sm text-texto-3">Todavía no hay movimientos (la reserva crece al cerrar cada mes).</p> : (
           <ul className="flex flex-col text-sm">
             {historial.map((x, i) => (
-              <li key={i} className="flex flex-wrap justify-between gap-2 border-b border-white/5 py-1.5">
+              <li key={i} className="flex flex-wrap justify-between gap-2 border-b border-linea py-1.5">
                 <span><span className="text-texto-3">{fecha(x.fecha)}</span> · {x.texto}</span>
                 <b className={x.monto < 0 ? "text-[#ff8fa3]" : "text-exito"}>{x.monto < 0 ? "−" : "+"} {pesos(Math.abs(x.monto))}</b>
               </li>

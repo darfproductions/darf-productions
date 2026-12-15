@@ -26,7 +26,7 @@ import { LlamadosObra, LogisticaObra } from "./Logistica";
 
 export const metadata: Metadata = { title: "Funciones y horarios" };
 
-const ghost = "rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60";
 
 // Funciones de la obra: fecha (o "por definir"), sede, precios por zona y venta.
 export default async function PerformancesPage({ params }: PageProps<"/panel/producciones/[id]/boletos/funciones">) {
@@ -119,7 +119,7 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
               <thead className="text-left text-xs uppercase tracking-widest text-texto-3">
                 <tr><th className="py-2 pr-3 font-semibold">Función</th><th className="py-2 pr-3 text-right font-semibold">Lugares</th><th className="py-2 pr-3 text-right font-semibold">Llena</th><th className="py-2 text-right font-semibold">Vendido</th></tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-linea">
                 {activas.map((f) => {
                   const x = potencial.get(f.id)!;
                   return (
@@ -133,7 +133,7 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
                 })}
               </tbody>
               <tfoot>
-                <tr className="border-t-2 border-white/20 font-black">
+                <tr className="border-t-2 border-linea-2 font-black">
                   <td className="py-2 pr-3">Todas las funciones ({activas.length})</td>
                   <td className="num py-2 pr-3 text-right">{activas.reduce((n, f) => n + potencial.get(f.id)!.lugares, 0)}</td>
                   <td className="num py-2 pr-3 text-right text-exito">{formatMoney(totalPotencial)}</td>
@@ -165,7 +165,7 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
                   </summary>
                   <div className="border-t border-linea p-5 text-sm">
                     {pagadas.length === 0 ? <p className="text-texto-2">Nadie tenía boletos pagados.</p> : (
-                      <ul className="flex flex-col divide-y divide-white/10">
+                      <ul className="flex flex-col divide-y divide-linea">
                         {pagadas.map((o) => {
                           const wa = ligaWhatsApp(o.buyer_telefono, `¡Hola ${o.buyer_nombre.split(" ")[0]}! Te escribimos de DARF Productions: se canceló la función de ${p.nombre} (${formatPerformanceDate(f.starts_at)}). ${f.cancelada_motivo ?? ""} Queremos devolverte ${formatMoney(o.total)} de tu orden ${o.order_code}. ¿A qué cuenta te lo depositamos?`);
                           return (
@@ -187,9 +187,9 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
                 <span className="flex flex-wrap items-center gap-2">
                   <b>{formatPerformanceDate(f.starts_at)}</b>
                   {f.on_sale ? <span className="rounded-full bg-[#14532d] px-2 py-0.5 text-[11px] uppercase text-[#bbf7d0]">en venta</span> : <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] uppercase text-texto-3">sin venta</span>}
-                  {privadaDe.has(f.id) && f.preventa_desde && f.preventa_desde > new Date().toISOString() && <span className="rounded-full border border-white/25 px-2 py-0.5 text-[11px] uppercase text-texto-2">privada desde {formatPerformanceDate(privadaDe.get(f.id)!).replace(/^\S+ /, "")}</span>}
+                  {privadaDe.has(f.id) && f.preventa_desde && f.preventa_desde > new Date().toISOString() && <span className="rounded-full border border-linea-2 px-2 py-0.5 text-[11px] uppercase text-texto-2">privada desde {formatPerformanceDate(privadaDe.get(f.id)!).replace(/^\S+ /, "")}</span>}
                   {f.preventa_hasta && <span className="rounded-full border border-oro/40 px-2 py-0.5 text-[11px] uppercase text-oro-claro">preventa</span>}
-                  {f.preventa_desde && f.preventa_desde > new Date().toISOString() && <span className="rounded-full border border-white/25 px-2 py-0.5 text-[11px] uppercase text-texto-2">abre {formatPerformanceDate(f.preventa_desde).replace(/^\S+ /, "")}</span>}
+                  {f.preventa_desde && f.preventa_desde > new Date().toISOString() && <span className="rounded-full border border-linea-2 px-2 py-0.5 text-[11px] uppercase text-texto-2">abre {formatPerformanceDate(f.preventa_desde).replace(/^\S+ /, "")}</span>}
                   {f.prices.some((x) => x.propio) && <span className="rounded-full border border-violeta-claro/50 px-2 py-0.5 text-[11px] uppercase text-violeta-claro">precio propio</span>}
                   {f.starts_at && <span className="w-full text-xs text-texto-2">{lineaHorario(horario({ ...f, starts_at: f.starts_at }, logistica))}{f.puertas_at || f.termina_at ? " (propio)" : ""}</span>}
                   <span className="text-sm text-texto-3">{f.venue ? `${f.venue} · ` : ""}{precios.length ? `$${Math.min(...precios)}–$${Math.max(...precios)} · llena ${formatMoney(potencial.get(f.id)?.total ?? 0)}` : "sin precios"}</span>
@@ -242,7 +242,7 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
                 const h = horario({ ...f, starts_at: f.starts_at }, logistica);
                 const ls = horasLlamados({ starts_at: f.starts_at }, llamados);
                 return (
-                  <div className="mt-3 flex flex-col gap-2 border-t border-white/10 pt-3">
+                  <div className="mt-3 flex flex-col gap-2 border-t border-linea pt-3">
                     <p className="text-sm font-semibold">Horario de esta función</p>
                     {ls.length > 0 && <p className="text-xs text-texto-2">Llamados: {ls.map((x) => `${x.nombre} ${hora(x.hora)}`).join(" · ")}</p>}
                     <ActionForm action={saveHorarioFuncion} hidden={{ pid: id, perf: f.id }} submit="Guardar horario" submitClass={ghost}>
@@ -260,7 +260,7 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
                   </div>
                 );
               })()}
-              <div className="mt-3 border-t border-white/10 pt-3">
+              <div className="mt-3 border-t border-linea pt-3">
                 <ActionForm inline action={deletePerformance} hidden={{ pid: id, perf: f.id }} confirm="¿Eliminar esta función? Solo se puede si no tiene boletos activos." submit="Eliminar función" submitClass={ghost} />
                 <details className="mt-3">
                   <summary className="cursor-pointer text-sm font-bold text-[#ff8fa3]">Cancelar función (lluvia, fuerza mayor…)</summary>
@@ -299,7 +299,7 @@ export default async function PerformancesPage({ params }: PageProps<"/panel/pro
               <p className="text-sm text-texto-2">Zonas sin asiento numerado (ej. Pista: 80 lugares). El cupo vale para todas las funciones; en cada función puedes poner otro. El precio se guarda con <b>Guardar precio</b> y va a todas las funciones que aún no pasan.</p>
             </div>
             {zonas.filter((z) => z.cupo != null).map((z, i, gz) => (
-              <div key={z.id} className="flex flex-col gap-2 border-b border-white/10 pb-3 last:border-0">
+              <div key={z.id} className="flex flex-col gap-2 border-b border-linea pb-3 last:border-0">
               <ActionForm action={saveGeneralZone} hidden={{ pid: id, zid: z.id }} submit="Guardar zona" submitClass={ghost}>
                 <div className="grid gap-3 sm:grid-cols-4">
                   <label className="flex flex-col gap-1.5 text-sm font-semibold">Nombre<input className={input} name="nombre" defaultValue={z.nombre} required maxLength={60} /></label>

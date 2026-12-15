@@ -119,7 +119,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/panel/bita
         </form>
       </Card>
       <Card className="p-0 md:p-0">
-        <ul className="divide-y divide-white/10">
+        <ul className="divide-y divide-linea">
           {log.map((r) => (
             <li key={r.id} className="flex flex-col gap-0.5 px-5 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
               <p className="font-semibold">{describeAudit(r, names)}</p>
@@ -129,7 +129,7 @@ export default async function AuditPage({ searchParams }: PageProps<"/panel/bita
           {log.length === 0 && <li className="px-5 py-4 text-texto-2">{filtros ? "No hay cambios con esos filtros." : "Sin cambios registrados todavía."}</li>}
         </ul>
       </Card>
-      {total > log.length && cuantos < TOPE && <Link href={masLiga()} className="self-start rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50">Ver más</Link>}
+      {total > log.length && cuantos < TOPE && <Link href={masLiga()} className="self-start rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50">Ver más</Link>}
       {total > log.length && cuantos >= TOPE && <p className="text-sm text-texto-3">Se muestran los {TOPE} más recientes. Usa los filtros para encontrar algo más viejo.</p>}
     </>
   );

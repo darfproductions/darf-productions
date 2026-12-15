@@ -39,7 +39,7 @@ export default async function SolicitudesShowcase({ searchParams }: PageProps<"/
       <nav aria-label="Filtrar solicitudes" className="flex flex-wrap gap-2 text-sm">
         {([...Object.keys(ESTADOS), "todas"] as (Estado | "todas")[]).map((e) => (
           <Link key={e} href={`/panel/showcases/solicitudes?ver=${e}`} aria-current={ver === e ? "page" : undefined}
-            className={`rounded-full px-3 py-1.5 font-semibold ${ver === e ? "bg-texto text-sala" : "border border-white/20 hover:border-white/50"}`}>
+            className={`rounded-full px-3 py-1.5 font-semibold ${ver === e ? "bg-texto text-sala" : "border border-linea-2 hover:border-white/50"}`}>
             {e === "todas" ? `Todas (${todas.length})` : `${ESTADOS[e]} (${cuenta(e)})`}
           </Link>
         ))}

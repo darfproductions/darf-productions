@@ -104,7 +104,7 @@ export function QrScanner({ onCode, onRepetido, busy, placeholder = "Código del
         {camara !== "on" ? (
           <button type="button" className="rounded-full bg-texto px-5 py-3 text-sm font-bold text-sala" onClick={() => setCamara("mediaDevices" in navigator ? "on" : "sin-soporte")}>Abrir cámara</button>
         ) : (
-          <button type="button" className="rounded-full border border-white/25 px-5 py-3 text-sm font-bold" onClick={() => setCamara("off")}>Cerrar cámara</button>
+          <button type="button" className="rounded-full border border-linea-2 px-5 py-3 text-sm font-bold" onClick={() => setCamara("off")}>Cerrar cámara</button>
         )}
       </div>
       {camara === "sin-soporte" && (
@@ -119,7 +119,7 @@ export function QrScanner({ onCode, onRepetido, busy, placeholder = "Código del
         }}
       >
         <input className={`${input} flex-1`} value={manual} onChange={(e) => setManual(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
-        <button disabled={busy} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">{busy ? "…" : "Validar"}</button>
+        <button disabled={busy} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">{busy ? "…" : "Validar"}</button>
       </form>
     </div>
   );

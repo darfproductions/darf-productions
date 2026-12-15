@@ -35,7 +35,7 @@ const fecha = (iso: string) =>
   mayus(new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)));
 
 const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
-const chico = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const chico = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 // Puerta: valida boletos de la función elegida con el lector de QR del panel. Bloque 4A: contador en
 // vivo, sonido y vibración, buscar por nombre/código si el QR no abre, deshacer y lista descargable.
@@ -162,7 +162,7 @@ export function DoorScanner({ pid, funciones, inicial, beneficios = [] }: { pid:
     <div className="flex flex-col gap-4">
       <label className="flex flex-col gap-1 text-sm font-semibold">
         Función que está entrando
-        <select value={funcion} onChange={(e) => { setFuncion(e.target.value); setRes(null); setHallados(null); }} className="rounded-lg border border-white/10 bg-sala px-3 py-3 text-base font-bold text-texto">
+        <select value={funcion} onChange={(e) => { setFuncion(e.target.value); setRes(null); setHallados(null); }} className="rounded-lg border border-linea bg-sala px-3 py-3 text-base font-bold text-texto">
           {funciones.map((f) => <option key={f.id} value={f.id}>{fecha(f.starts_at)}</option>)}
         </select>
       </label>
@@ -187,7 +187,7 @@ export function DoorScanner({ pid, funciones, inicial, beneficios = [] }: { pid:
         </span>
       </div>
       {sc.resumen && (
-        <div role="status" className="flex flex-col gap-1 rounded-2xl border border-white/15 bg-telon px-4 py-3 text-sm">
+        <div role="status" className="flex flex-col gap-1 rounded-2xl border border-linea-2 bg-telon px-4 py-3 text-sm">
           <p className="font-bold">Entradas sin internet subidas: {sc.resumen.subidas}</p>
           {sc.resumen.dobles.length > 0 && <p className="font-bold text-[#ff8fa3]">Doble entrada (otro celular ya lo había dejado pasar): {sc.resumen.dobles.map((d) => `${d.nombre} ${d.lugar}`.trim()).join(", ")}</p>}
           {sc.resumen.rechazadas.length > 0 && <p className="font-bold text-[#ff8fa3]">La base no las aceptó (cancelado o sin aprobar): {sc.resumen.rechazadas.map((d) => `${d.nombre} ${d.lugar}`.trim()).join(", ")}</p>}
@@ -234,7 +234,7 @@ export function DoorScanner({ pid, funciones, inicial, beneficios = [] }: { pid:
         <section aria-label="Beneficios del boleto" className="flex flex-col gap-2 rounded-2xl border border-[#d7bb5f]/50 bg-telon p-4">
           <p className="text-sm font-black uppercase tracking-[0.14em] text-[#d7bb5f]">Incluye · {benef.lista[0]?.zona}</p>
           {minutosAcceso(benef.lista) && <p className="text-sm font-bold">Acceso anticipado: puede entrar desde las {horaAcceso(inicio, minutosAcceso(benef.lista))}</p>}
-          <ul className="flex flex-col divide-y divide-white/10">
+          <ul className="flex flex-col divide-y divide-linea">
             {benef.lista.map((b) => (
               <li key={b.beneficio_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="flex min-w-0 items-center gap-2">
@@ -276,7 +276,7 @@ export function DoorScanner({ pid, funciones, inicial, beneficios = [] }: { pid:
         </form>
         {aviso && <p role="status" className="text-sm font-semibold">{aviso}</p>}
         {hallados && (
-          <ul className="flex flex-col divide-y divide-white/10">
+          <ul className="flex flex-col divide-y divide-linea">
             {hallados.map((b) => (
               <li key={b.ticket_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span className="min-w-0">

@@ -3,6 +3,7 @@ import { Montserrat } from "next/font/google";
 import { DarfyChat } from "@/components/darfy/DarfyChat";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { EnvBanner } from "@/components/EnvBanner";
+import { FueraDelPanel } from "@/components/FueraDelPanel";
 import { JpjBar } from "@/components/JpjBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -48,9 +49,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es" className={`${montserrat.variable} antialiased`}>
       <body className="min-h-dvh">
         <JpjBar />
-        <SiteHeader />
+        <FueraDelPanel><SiteHeader /></FueraDelPanel>
         {children}
-        <SiteFooter />
+        <FueraDelPanel><SiteFooter /></FueraDelPanel>
         <DarfyChat whatsapp={env.whatsapp} />
         <EnvBanner />
         <ServiceWorkerRegister />

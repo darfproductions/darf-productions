@@ -11,7 +11,7 @@ export default async function PortalGeneral({ searchParams }: PageProps<"/panel/
   const sp = await searchParams;
   return (
     <>
-      <PanelTitle eyebrow="Casa DARF" title="Portal del equipo">
+      <PanelTitle eyebrow="Personas" title="Portal del equipo">
         Para todo el equipo de DARF (Casa DARF y quien tiene un rol en cualquier producción activa): avisos de la empresa, material institucional, juntas generales y notas.
       </PanelTitle>
       <TeamManager pid={null} seccion={seccionValida(sp.seccion)} base="/panel/personas/equipo/portal" />

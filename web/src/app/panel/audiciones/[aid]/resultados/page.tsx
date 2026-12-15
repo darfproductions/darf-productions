@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Resultados" };
 
 type Row = { id: string; numero: number | null; nombre: string; edad: number; estado: string; ronda: number; roles: string[] | null;
   promedios: Record<string, number>; promedio: string | null; jueces: number; notas: { juez: string; notas: string }[] };
-const btn = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const btn = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 // Tablero consolidado (solo dirección): promedios por criterio, notas y decisión.
 export default async function Results({ params, searchParams }: PageProps<"/panel/audiciones/[aid]/resultados">) {
@@ -71,7 +71,7 @@ export default async function Results({ params, searchParams }: PageProps<"/pane
         </div>
         <p className="text-sm text-texto-2">Ordenados por cuántas veces los marcaron los jueces. Palomea a quienes pasan, elige si el callback es hoy mismo o en otra fecha y dale «Llamar a callback»: ahí se les avisa.</p>
         <LlamarCallback aid={aid}>
-          <ul className="flex flex-col divide-y divide-white/10">
+          <ul className="flex flex-col divide-y divide-linea">
             {orden.map((r) => {
               const m = marcas.get(r.id);
               return (
@@ -109,12 +109,12 @@ export default async function Results({ params, searchParams }: PageProps<"/pane
       <a href={`/panel/audiciones/${aid}/exportar/evaluaciones`} className="self-start text-sm font-bold text-violeta-claro">Descargar evaluaciones de todos los jueces (Excel)</a>
       <div className="flex flex-wrap gap-2 text-xs">
         {[1, 2, 3].map((r) => (
-          <Link key={r} href={`?ronda=${r}${rol ? `&rol=${encodeURIComponent(rol)}` : ""}`} className={`rounded-full border px-3 py-1.5 font-semibold ${r === ronda ? "border-texto" : "border-white/20"}`}>{r === 1 ? "Audición" : `Callback ${r - 1}`}</Link>
+          <Link key={r} href={`?ronda=${r}${rol ? `&rol=${encodeURIComponent(rol)}` : ""}`} className={`rounded-full border px-3 py-1.5 font-semibold ${r === ronda ? "border-texto" : "border-linea-2"}`}>{r === 1 ? "Audición" : `Callback ${r - 1}`}</Link>
         ))}
         <span className="mx-1 text-texto-3">·</span>
-        <Link href={`?ronda=${ronda}`} className={`rounded-full border px-3 py-1.5 font-semibold ${!rol ? "border-texto" : "border-white/20"}`}>Todos los personajes</Link>
+        <Link href={`?ronda=${ronda}`} className={`rounded-full border px-3 py-1.5 font-semibold ${!rol ? "border-texto" : "border-linea-2"}`}>Todos los personajes</Link>
         {(roles.data ?? []).map((r) => (
-          <Link key={r.nombre} href={`?ronda=${ronda}&rol=${encodeURIComponent(r.nombre as string)}`} className={`rounded-full border px-3 py-1.5 font-semibold ${rol === r.nombre ? "border-texto" : "border-white/20"}`}>{r.nombre}</Link>
+          <Link key={r.nombre} href={`?ronda=${ronda}&rol=${encodeURIComponent(r.nombre as string)}`} className={`rounded-full border px-3 py-1.5 font-semibold ${rol === r.nombre ? "border-texto" : "border-linea-2"}`}>{r.nombre}</Link>
         ))}
       </div>
       {error && <Card>{error.message}</Card>}
@@ -123,7 +123,7 @@ export default async function Results({ params, searchParams }: PageProps<"/pane
           <thead className="text-left text-xs uppercase tracking-[0.12em] text-texto-3">
             <tr>{["Nº", "Nombre", ...criterios.map((c) => c.l), "Promedio", "Jueces", "Decisión"].map((t) => <th key={t} className="px-3 py-3 font-bold">{t}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody className="divide-y divide-linea">
             {rows.map((r) => (
               <tr key={r.id} className="align-top">
                 <td className="px-3 py-3 font-black">{r.numero ?? "—"}</td>

@@ -48,7 +48,7 @@ export default async function ListaVip({ params, searchParams }: PageProps<"/pan
             <thead><tr className="text-left text-xs text-texto-3"><th className="py-1 pr-2">Nombre</th><th className="py-1 pr-2">Lugares</th><th className="py-1 pr-2">Código</th><th className="py-1">Entró</th></tr></thead>
             <tbody>
               {personas.map((p) => (
-                <tr key={p.codigo} className="border-t border-white/10 align-top">
+                <tr key={p.codigo} className="border-t border-linea align-top">
                   <td className="py-1.5 pr-2"><b>{p.comprador}</b><span className="block text-xs text-texto-3">{p.telefono}</span></td>
                   <td className="py-1.5 pr-2">{p.lugares.join(", ")}</td>
                   <td className="py-1.5 pr-2 font-mono text-xs">{p.codigo}</td>

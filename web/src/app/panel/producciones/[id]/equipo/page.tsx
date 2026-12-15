@@ -16,7 +16,7 @@ export default async function EquipoObra({ params, searchParams }: PageProps<"/p
   const sp = await searchParams;
   return (
     <>
-      <PanelTitle eyebrow="Equipo" title="Portal del equipo">
+      <PanelTitle eyebrow="Personas" title="Portal del equipo">
         Notas de dirección, juntas con su resumen, avisos y materiales para quienes tienen un rol en esta producción. Cada quien lo ve en Mi cuenta <Icono nombre="flecha-der" /> Mi equipo.
       </PanelTitle>
       <TeamManager pid={id} seccion={seccionValida(sp.seccion)} base={`/panel/producciones/${id}/equipo`} />

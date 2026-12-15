@@ -46,3 +46,19 @@ export async function guardarDatosPago(_p: DatosPagoState, f: FormData): Promise
   revalidatePath("/panel/honorarios", "layout");
   return { ok: true, message: "Guardado. Pato ya lo ve para tus pagos." };
 }
+
+/** 0175: "No me llegó" de un pago marcado como pagado (de un mes o de un cierre), con una nota para las cabezas. */
+export async function noMeLlego(_p: LlegoState, f: FormData): Promise<LlegoState> {
+  const tipo = String(f.get("tipo") ?? "");
+  const id = String(f.get("id") ?? "");
+  const nota = String(f.get("nota") ?? "").trim().slice(0, 300) || null;
+  const supabase = await createClient();
+  let error;
+  if (tipo === "mes" && /^\d{4}-\d{2}-01$/.test(id)) ({ error } = await supabase.rpc("hon_no_me_llego", { p_periodo: id, p_nota: nota }));
+  else if (tipo === "cierre" && /^[0-9a-f-]{36}$/.test(id)) ({ error } = await supabase.rpc("hon_cierre_no_me_llego", { p_cierre: id, p_nota: nota }));
+  else return { ok: false, message: "Pago no válido." };
+  if (error) return { ok: false, message: mensajeError(error) };
+  revalidatePath("/cuenta/honorarios");
+  revalidatePath("/panel/honorarios", "layout");
+  return { ok: true, message: "Avisamos a DARF que no te llegó. Te van a contactar." };
+}

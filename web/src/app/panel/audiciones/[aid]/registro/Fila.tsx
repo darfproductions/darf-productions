@@ -53,7 +53,7 @@ export function FilaEnVivo({ aid, actual, sigue, esperan, callback, conGrupo = f
         <div className="mt-3 flex flex-col gap-2">
           {ORDEN_FILA.filter((o) => !o.necesita || (o.necesita === "grupo" && conGrupo)).map((o) => (
             <button key={o.valor} type="button" disabled={pending} onClick={() => ordenar(o.valor)}
-              className="flex flex-col items-start rounded-xl border border-white/15 px-4 py-2.5 text-left hover:border-white/40 disabled:opacity-60">
+              className="flex flex-col items-start rounded-xl border border-linea-2 px-4 py-2.5 text-left hover:border-white/40 disabled:opacity-60">
               <b>{o.label}</b><span className="text-xs text-texto-3">{o.ayuda}</span>
             </button>
           ))}
@@ -71,7 +71,7 @@ export function AlFinal({ aid, app, nombre }: { aid: string; app: string; nombre
   const [err, setErr] = useState<string | null>(null);
   return (
     <span className="flex flex-col items-end gap-1">
-      <button type="button" disabled={pending} className="rounded-full border border-white/25 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-60"
+      <button type="button" disabled={pending} className="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-60"
         onClick={() => start(async () => {
           if (!confirm(`¿Mandar a ${nombre} al final de la fila?`)) return;
           const r = await mandarAlFinal(aid, app);

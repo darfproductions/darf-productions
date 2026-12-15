@@ -6,13 +6,13 @@ export const fechaMx = (iso: string | null) =>
   iso ? new Date(iso).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City", day: "numeric", month: "long", year: "numeric" }) : "";
 const hoyMx = () => new Date().toLocaleString("es-MX", { timeZone: "America/Mexico_City", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
 
-export const celda = "border-b border-white/10 px-2 py-1.5 text-left align-top print:border-black/20";
+export const celda = "border-b border-linea px-2 py-1.5 text-left align-top print:border-black/20";
 export const th = `${celda} text-xs font-bold uppercase tracking-[0.1em] text-texto-3 print:text-black/60`;
 
 export function Seccion({ titulo, children, salto = false }: { titulo: string; children: React.ReactNode; salto?: boolean }) {
   return (
     <section className={`flex flex-col gap-3 ${salto ? "print:break-before-page" : ""}`}>
-      <h2 className="titular border-b border-white/15 pb-1 text-xl print:border-black/30 print:text-lg">{titulo}</h2>
+      <h2 className="titular border-b border-linea-2 pb-1 text-xl print:border-black/30 print:text-lg">{titulo}</h2>
       {children}
     </section>
   );

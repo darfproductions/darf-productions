@@ -7,7 +7,7 @@ import { input } from "@/components/panel/ui";
 import { preciosDistintos } from "@/lib/zona-precio-rules";
 import { borrarZona, moverZona, precioZona } from "./actions";
 
-const chico = "rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-40";
+const chico = "rounded-full border border-linea-2 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-40";
 
 // 0117: en cada zona — subir/bajar, precio para todas las funciones y borrar (pasando sus asientos a otra zona).
 // 2026-10-26: el precio se guarda con su propio botón "Guardar precio" (el "Guardar" de la zona es solo nombre y color),

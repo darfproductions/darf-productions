@@ -62,7 +62,7 @@ export default async function ProductionPermissions({ params }: PageProps<"/pane
       {invitaciones.length > 0 && (
         <Card className="p-0 md:p-0">
           <h2 className="titular px-5 pt-5 text-xl">Invitaciones pendientes ({invitaciones.length})</h2>
-          <ul className="mt-3 divide-y divide-white/10">
+          <ul className="mt-3 divide-y divide-linea">
             {invitaciones.map((i) => {
               const vencida = vencio(i.expira_at);
               const nombres = i.roles.map((r) => nombreRol.get(r) ?? r);
@@ -79,7 +79,7 @@ export default async function ProductionPermissions({ params }: PageProps<"/pane
                     </div>
                     <span className="flex flex-wrap gap-2">
                       <MiniAction action={invitacionAccion} hidden={{ pid: id, id: i.id, accion: "reenviar" }} label="Reenviar"
-                        buttonClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50" />
+                        buttonClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50" />
                       <MiniAction action={invitacionAccion} hidden={{ pid: id, id: i.id, accion: "cancelar" }} confirm={`¿Cancelar la invitación de ${i.email}? Su liga deja de servir.`} label="Cancelar"
                         buttonClass="rounded-full px-3 py-1.5 text-xs font-bold text-texto-3 underline" />
                     </span>
@@ -94,7 +94,7 @@ export default async function ProductionPermissions({ params }: PageProps<"/pane
 
       <Card className="p-0 md:p-0">
         <h2 className="titular px-5 pt-5 text-xl">Equipo con acceso ({personas.length})</h2>
-        <ul className="mt-3 divide-y divide-white/10">
+        <ul className="mt-3 divide-y divide-linea">
           {personas.map((m) => (
             <li key={m.user_id} className="px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-3">

@@ -12,7 +12,7 @@ const mini = "text-xs font-bold text-texto-3 hover:text-texto";
 export function NotificationList({ items }: { items: Notificacion[] }) {
   if (!items.length) return <p className="px-1 text-sm text-texto-2">No tienes notificaciones.</p>;
   return (
-    <ul className="flex flex-col divide-y divide-white/10">
+    <ul className="flex flex-col divide-y divide-linea">
       {items.map((n) => {
         const nueva = !n.read_at;
         return (

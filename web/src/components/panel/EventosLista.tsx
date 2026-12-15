@@ -13,7 +13,7 @@ import { input } from "@/components/panel/ui";
 import { Icono } from "@/components/Icono";
 import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 
-const small = "rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const small = "rounded-full border border-linea-2 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 const horaMx = (iso: string) => new Date(iso).toLocaleTimeString("es-MX", { timeZone: "America/Mexico_City", hour: "2-digit", minute: "2-digit" });
 
 type Fila = {

@@ -139,7 +139,7 @@ export function ImageUpload({
 
   return (
     <div className={compact ? "flex flex-col gap-1" : "flex flex-col gap-2"}>
-      <label className={`inline-flex cursor-pointer items-center justify-center rounded-full border border-white/25 font-bold hover:border-white/50 ${compact ? "px-3 py-1 text-xs" : "self-start px-4 py-2 text-sm"} ${busy ? "opacity-60" : ""}`}>
+      <label className={`inline-flex cursor-pointer items-center justify-center rounded-full border border-linea-2 font-bold hover:border-white/50 ${compact ? "px-3 py-1 text-xs" : "self-start px-4 py-2 text-sm"} ${busy ? "opacity-60" : ""}`}>
         {busy ? `Subiendo${progreso ? ` ${progreso}` : ""}…` : (label ?? `Subir ${rule.label.toLowerCase()}`)}
         <input
           ref={input}

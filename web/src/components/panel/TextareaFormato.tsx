@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { envolver } from "@/lib/texto-formato";
 
-const boton = "min-w-9 rounded-md border border-white/20 px-2.5 py-1 text-sm hover:border-white/60";
+const boton = "min-w-9 rounded-md border border-linea-2 px-2.5 py-1 text-sm hover:border-white/60";
 
 // Caja de texto con botones de negritas, subrayado y cursivas: seleccionas una palabra y tocas el botón. Se guarda con
 // marcas sencillas (**así**, __así__, *así*) y la página pública las muestra con formato.

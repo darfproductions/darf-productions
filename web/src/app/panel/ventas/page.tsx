@@ -30,7 +30,7 @@ export default async function VentasPage() {
     Promise.all(obras.map((p) => progresoVentas(p.id))),
   ]);
   const progresoDe = new Map(obras.map((p, k) => [p.id, progresos[k]]));
-  const boton = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/60";
+  const boton = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/60";
   const totalPendientes = obras.reduce((s, p) => s + (pendientes.get(p.id) ?? 0), 0);
   // Primero lo que vende o tiene algo que atender; las obras sin funciones van abajo, en una línea.
   const conMovimiento = obras.map((p, k) => ({ p, f: funciones[k], n: pendientes.get(p.id) ?? 0 }))

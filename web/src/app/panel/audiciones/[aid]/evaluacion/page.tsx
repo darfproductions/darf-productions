@@ -55,7 +55,7 @@ export default async function Judging({ params, searchParams }: PageProps<"/pane
     <>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {!conVotacion && [1, 2, 3].map((r) => (
-          <Link key={r} href={`?ronda=${r}`} className={`rounded-full border px-3 py-1.5 font-semibold ${r === ronda ? "border-texto" : "border-white/20"}`}>{r === 1 ? "Audición" : `Callback ${r - 1}`}</Link>
+          <Link key={r} href={`?ronda=${r}`} className={`rounded-full border px-3 py-1.5 font-semibold ${r === ronda ? "border-texto" : "border-linea-2"}`}>{r === 1 ? "Audición" : `Callback ${r - 1}`}</Link>
         ))}
         {conVotacion && <span className="font-semibold">{ronda === 2 ? "Callback" : "Audición"}</span>}
         <span className="text-texto-3">· {conVotacion ? "marcaste opciones de" : "calificaste"} {hechas} de {rows.length}</span>

@@ -75,7 +75,7 @@ export default async function Corte({ params, searchParams }: PageProps<"/panel/
                   <thead><tr className="text-left text-texto-3"><th className="py-1">Método</th><th>Órdenes</th><th>Boletos</th><th className="text-right">Total</th></tr></thead>
                   <tbody>
                     {filas.map((v) => (
-                      <tr key={v.metodo} className="border-t border-white/10"><td className="py-1.5">{metodoLabel(v.metodo) ?? "Sin registrar"}</td><td>{v.ordenes}</td><td>{v.boletos}</td><td className="text-right font-semibold">{formatMoney(v.total)}</td></tr>
+                      <tr key={v.metodo} className="border-t border-linea"><td className="py-1.5">{metodoLabel(v.metodo) ?? "Sin registrar"}</td><td>{v.ordenes}</td><td>{v.boletos}</td><td className="text-right font-semibold">{formatMoney(v.total)}</td></tr>
                     ))}
                   </tbody>
                 </table>
