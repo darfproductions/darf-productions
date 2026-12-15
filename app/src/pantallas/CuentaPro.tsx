@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { bancoDeClabe, clabeValida, formatearClabe, limpiarClabe } from "@/lib/clabe-rules";
-import { diaDePago, lineaParte, type Parte } from "@/lib/honorarios-rules";
+import { diaDePago, lineaParte } from "@/lib/honorarios-rules";
+import { estadoPago, METODO_HON, porObra, textoEstado, totalesHon, type EstadoPago, type MiPago } from "@/lib/mis-honorarios-rules";
 import { httpsOrNull, LISTAS, parseList, TESITURAS, trayectoriaDe, usuarioRed, type Habilidades, type ProProfile, type Trayecto } from "@/lib/pro-rules";
 import { edad } from "@/lib/member-rules";
 import { compressImage } from "@/lib/image-compress";
@@ -10,7 +11,7 @@ import { leerPerfil } from "~/lib/cuenta";
 import { env } from "~/lib/env";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
-import { abrir, useCarga } from "~/lib/usar";
+import { abrir, abrirWeb, useCarga } from "~/lib/usar";
 import { useNavigate } from "react-router";
 import { Marco } from "./CuentaSecciones";
 
@@ -37,100 +38,188 @@ function Bloque({ titulo, children }: { titulo?: string; children: ReactNode }) 
 }
 
 // ── Mis honorarios ───────────────────────────────────────────────────────────────────────────────────────────────
-type Pago = { pago: number; bruto: number; partes: Parte[]; pagado_at: string | null; comprobante_path: string | null; recibido_at: string | null; folio: string | null };
-type Mes = Pago & { periodo: string; fondo_aplicado: boolean };
-type Cierre = Pago & { cierre_id: string; titulo: string | null };
+// 0175: cada pago dice cómo se pagó (transferencia o efectivo); el efectivo cuenta hasta que confirmas que lo recibiste;
+// si algo no llegó, lo avisas con una nota. Arriba, lo cobrado, lo que falta confirmar y lo pendiente; luego por obra.
+type Fila = Omit<MiPago, "tipo" | "id" | "titulo"> & { periodo?: string; cierre_id?: string; titulo?: string | null; fondo_aplicado?: boolean };
 type DatosPagoFila = { metodo: "transferencia" | "efectivo"; titular: string | null; banco: string | null; clabe: string | null } | null;
+type Pago = MiPago & { fondo_aplicado?: boolean };
 
 async function leerHonorarios() {
-  const [m, c, a, dp] = await Promise.all([
-    supabase.from("hon_mes_personas").select("periodo, pago, bruto, partes, fondo_aplicado, pagado_at, comprobante_path, recibido_at, folio").order("periodo", { ascending: false }),
-    supabase.from("hon_cierre_personas").select("cierre_id, titulo, pago, bruto, partes, pagado_at, comprobante_path, recibido_at, folio"),
+  // "*": así funciona aunque la base todavía no tenga las columnas de 0175.
+  const [m, c, ob, a, dp] = await Promise.all([
+    supabase.from("hon_mes_personas").select("*").order("periodo", { ascending: false }),
+    supabase.from("hon_cierre_personas").select("*"),
+    supabase.rpc("mis_honorarios_obras"),
     supabase.rpc("mis_honorarios_aplica"),
     supabase.from("hon_datos_pago").select("metodo, titular, banco, clabe").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
-  const meses = (m.data ?? []) as Mes[];
-  const cierres = (c.data ?? []) as Cierre[];
-  const paths = [...meses, ...cierres].map((x) => x.comprobante_path).filter((x): x is string => !!x);
+  const extra = (x: Fila) => ({ metodo: x.metodo ?? null, no_llego_at: x.no_llego_at ?? null, no_llego_nota: x.no_llego_nota ?? null });
+  const meses: Pago[] = ((m.data ?? []) as Fila[]).map((x) => ({ ...x, ...extra(x), tipo: "mes", id: x.periodo!, titulo: nombreMes(x.periodo!) }));
+  const cierres: Pago[] = ((c.data ?? []) as Fila[])
+    .map((x) => ({ ...x, ...extra(x), tipo: "cierre" as const, id: x.cierre_id!, titulo: x.titulo ?? "Cierre de temporada" }))
+    .sort((x, y) => (y.pagado_at ?? "9").localeCompare(x.pagado_at ?? "9"));
+  const pagos = [...meses, ...cierres];
+  const paths = pagos.map((x) => x.comprobante_path).filter((x): x is string => !!x);
   const firmadas = paths.length ? (await supabase.storage.from("honorarios").createSignedUrls(paths, 600)).data ?? [] : [];
   const urls = new Map(firmadas.filter((x) => x.signedUrl).map((x) => [x.path as string, x.signedUrl as string]));
-  return { meses, cierres, aplica: a.data === true, datosPago: (dp.data as DatosPagoFila) ?? null, urls };
+  const obras = new Map(((ob.data ?? []) as { clave: string; production_id: string; nombre: string }[]).map((o) => [o.clave, o]));
+  return { meses, cierres, pagos, obras, aplica: a.data === true, datosPago: (dp.data as DatosPagoFila) ?? null, urls };
 }
+
+const TONO_ESTADO: Record<EstadoPago, { fondo: string; texto: string }> = {
+  pendiente: { fondo: "var(--linea-2, var(--linea))", texto: "var(--suave)" },
+  por_confirmar: { fondo: "rgba(245,158,11,0.16)", texto: "#d97706" },
+  no_llego: { fondo: "rgba(220,38,38,0.14)", texto: "#dc2626" },
+  recibido: { fondo: "rgba(34,197,94,0.16)", texto: "#16a34a" },
+};
 
 export function MisHonorarios() {
   const [version, setVersion] = useState(0);
   const { datos, cargando, error } = useCarga(leerHonorarios, [version]);
   const [msg, setMsg] = useState<Msg>(null);
+  const [abierto, setAbierto] = useState<string | null>(null);
+  const [nota, setNota] = useState("");
+  const [ocupado, setOcupado] = useState(false);
   const anio = String(new Date().getFullYear());
-  const delAnio = datos
-    ? datos.meses.filter((m) => m.periodo.startsWith(anio)).reduce((s, m) => s + Number(m.pago), 0)
-      + datos.cierres.filter((c) => c.pagado_at?.startsWith(anio)).reduce((s, c) => s + Number(c.pago), 0)
-    : 0;
+  const t = datos ? totalesHon(datos.pagos, anio) : null;
+  const obras = datos ? porObra(datos.pagos, datos.obras) : [];
+  const porConfirmar = datos?.pagos.filter((p) => ["por_confirmar", "no_llego"].includes(estadoPago(p))) ?? [];
 
-  const meLlego = async (rpc: "hon_ya_me_llego" | "hon_cierre_me_llego", args: Record<string, string>) => {
-    const { error } = await supabase.rpc(rpc, args);
-    setMsg(error ? { ok: false, t: mensajeError(error) } : { ok: true, t: "Gracias: quedó registrado que te llegó." });
-    if (!error) setVersion((v) => v + 1);
+  const correr = async (accion: () => PromiseLike<{ error: { message: string } | null }>, ok: string) => {
+    setOcupado(true);
+    const { error } = await accion();
+    setOcupado(false);
+    setMsg(error ? { ok: false, t: mensajeError(error) } : { ok: true, t: ok });
+    if (!error) { setAbierto(null); setNota(""); setVersion((v) => v + 1); }
   };
+  const meLlego = (p: Pago) => correr(() => (p.tipo === "mes" ? supabase.rpc("hon_ya_me_llego", { p_periodo: p.id }) : supabase.rpc("hon_cierre_me_llego", { p_cierre: p.id })),
+    "Gracias: quedó registrado que te llegó.");
+  const noLlego = (p: Pago) => correr(() => (p.tipo === "mes"
+    ? supabase.rpc("hon_no_me_llego", { p_periodo: p.id, p_nota: nota.trim() || null })
+    : supabase.rpc("hon_cierre_no_me_llego", { p_cierre: p.id, p_nota: nota.trim() || null })), "Avisamos a DARF que no te llegó. Te van a contactar.");
 
-  const tarjeta = (key: string, titulo: string, p: Pago, nota: ReactNode, llego: () => void) => (
-    <Bloque key={key}>
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
-        <h2 className="titulo-seccion">{titulo}</h2>
-        <span style={{ fontSize: 22, fontWeight: 900 }}>{pesos(p.pago)}</span>
-      </div>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, fontSize: 13 }}>
-        {p.pagado_at
-          ? <span className="pildora" style={{ background: "rgba(34,197,94,0.16)", color: "#16a34a" }}>Pagado el {diaMx(p.pagado_at)}</span>
-          : <span className="pildora" style={{ background: "rgba(245,158,11,0.16)", color: "#d97706" }}>Pendiente de pago</span>}
-        {p.folio && <span className="suave" style={{ fontWeight: 700 }}>Recibo {p.folio}</span>}
-      </div>
-      <ul className="suave" style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.6 }}>
-        {p.partes.map((x, i) => <li key={i}>{lineaParte(x, [])}</li>)}
-      </ul>
-      <p className="suave" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>{nota}</p>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-        {p.comprobante_path && datos?.urls.get(p.comprobante_path) && (
-          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => abrir(datos.urls.get(p.comprobante_path!)!)}>Ver comprobante</button>
-        )}
-        {p.pagado_at && (p.recibido_at
-          ? <span style={{ fontSize: 13, fontWeight: 700, color: "#16a34a", alignSelf: "center" }}>Confirmaste que te llegó</span>
-          : <button className="boton principal" style={{ minHeight: 40, fontSize: 11 }} onClick={llego}>Ya me llegó</button>)}
-      </div>
-    </Bloque>
-  );
+  const pildora = (p: Pago) => {
+    const e = estadoPago(p);
+    return <span className="pildora" style={{ background: TONO_ESTADO[e].fondo, color: TONO_ESTADO[e].texto, textTransform: "none", letterSpacing: 0, fontSize: 11 }}>{textoEstado(p)}</span>;
+  };
+  const detalle = (p: Pago) => [p.pagado_at && `${p.metodo ? METODO_HON[p.metodo] : "Pagado"} el ${diaMx(p.pagado_at)}`, p.folio && `Recibo ${p.folio}`].filter(Boolean).join(" · ");
 
-  const sinPagos = datos && datos.meses.length === 0 && datos.cierres.length === 0;
+  const sinPagos = datos && datos.pagos.length === 0;
   return (
-    <Marco titulo="Mis honorarios" intro="Cómo quieres cobrar y lo que DARF te ha pagado: cuánto, cuándo y de qué.">
-      {cargando && <div className="esqueleto" style={{ height: 180 }} />}
+    <Marco titulo="Mis honorarios" intro="Lo que DARF te ha pagado: cuánto, cuándo, cómo y de qué obra.">
+      {cargando && !datos && <div className="esqueleto" style={{ height: 180 }} />}
       {error && <p className="aviso error">No pudimos cargar tus honorarios. Revisa tu conexión.</p>}
       <Aviso m={msg} />
-      {datos?.aplica && (
-        <Bloque titulo="Cómo quiero cobrar"><DatosPago inicial={datos.datosPago} /></Bloque>
+      {datos?.aplica && !datos.datosPago && (
+        <Bloque titulo="Cómo quiero cobrar"><DatosPago inicial={null} /></Bloque>
       )}
       {datos && !datos.aplica && sinPagos && (
         <p className="aviso">Mis honorarios es para el equipo creativo de las obras y el elenco de las obras profesionales.</p>
       )}
       {datos?.aplica && sinPagos && <p className="aviso">Todavía no hay pagos para ti. Aquí vas a ver cada pago: cuánto, cuándo y de qué.</p>}
-      {datos && !sinPagos && (
+
+      {datos && t && !sinPagos && (
         <>
           <Bloque>
             <span className="suave" style={{ fontSize: 13 }}>Cobrado en {anio}</span>
-            <span style={{ fontSize: 30, fontWeight: 900, marginTop: -8 }}>{pesos(delAnio)}</span>
+            <span style={{ fontSize: 34, fontWeight: 900, marginTop: -8, letterSpacing: "-0.02em" }}>{pesos(t.delAnio)}</span>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, borderTop: "1px solid var(--linea)", paddingTop: 12 }}>
+              {[["En total", t.cobrado], ["Por confirmar", t.porConfirmar], ["Pendiente", t.pendiente]].map(([l, n]) => (
+                <span key={l as string} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <span className="suave" style={{ fontSize: 11, fontWeight: 700 }}>{l}</span>
+                  <span style={{ fontSize: 16, fontWeight: 800 }}>{pesos(n as number)}</span>
+                </span>
+              ))}
+            </div>
           </Bloque>
-          {datos.meses.map((m) => {
-            const [a, mm] = m.periodo.split("-").map(Number);
-            return tarjeta(m.periodo, nombreMes(m.periodo), m,
-              <>Suma {pesos2(m.bruto)}, redondeado hacia abajo a 10 pesos (lo que sobra va a la reserva de DARF).
-                {m.fondo_aplicado ? " Este mes se aplicó el fondo creativo común." : ""} Día de pago: lunes {new Date(`${diaDePago(a, mm)}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" })}.</>,
-              () => meLlego("hon_ya_me_llego", { p_periodo: m.periodo }));
+
+          {porConfirmar.map((p) => {
+            const efectivo = p.metodo === "efectivo";
+            const url = p.comprobante_path ? datos.urls.get(p.comprobante_path) : undefined;
+            return (
+              <section key={`c-${p.tipo}-${p.id}`} className="tarjeta" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 10, borderColor: estadoPago(p) === "no_llego" ? "#dc2626" : "#d97706" }}>
+                <span className="etiqueta">{efectivo ? "¿Recibiste este efectivo?" : "¿Te llegó esta transferencia?"}</span>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                  <span style={{ fontWeight: 800 }}>{p.titulo}</span>
+                  <span style={{ fontSize: 24, fontWeight: 900 }}>{pesos(p.pago)}</span>
+                </div>
+                <span className="suave" style={{ fontSize: 13 }}>{detalle(p)}</span>
+                {estadoPago(p) === "no_llego" && <span style={{ fontSize: 13 }}>Avisaste que no te llegó{p.no_llego_nota ? `: “${p.no_llego_nota}”` : ""}. DARF lo va a revisar contigo.</span>}
+                {url && <button className="liga" style={{ fontSize: 13, fontWeight: 700, textAlign: "left" }} onClick={() => void abrir(url)}>Ver comprobante</button>}
+                {abierto === `${p.tipo}-${p.id}` ? (
+                  <>
+                    <label className="campo">¿Qué pasó? (opcional)<input value={nota} maxLength={300} onChange={(e) => setNota(e.target.value)} /></label>
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <button className="boton contorno" style={{ flex: 1, minHeight: 44 }} onClick={() => setAbierto(null)}>Cancelar</button>
+                      <button className="boton principal" style={{ flex: 2, minHeight: 44 }} disabled={ocupado} onClick={() => void noLlego(p)}>Avisar a DARF</button>
+                    </div>
+                  </>
+                ) : (
+                  <div style={{ display: "flex", gap: 8 }}>
+                    {estadoPago(p) === "por_confirmar" && <button className="boton contorno" style={{ flex: 1, minHeight: 44 }} onClick={() => { setAbierto(`${p.tipo}-${p.id}`); setNota(""); }}>No me llegó</button>}
+                    <button className="boton" style={{ flex: 2, minHeight: 44, background: "#22c55e", color: "#052e16" }} disabled={ocupado} onClick={() => void meLlego(p)}>{efectivo ? "Sí lo recibí" : "Ya me llegó"}</button>
+                  </div>
+                )}
+              </section>
+            );
           })}
-          {datos.cierres.length > 0 && <h2 className="titulo-seccion" style={{ marginTop: 6 }}>Cierres de temporada</h2>}
-          {datos.cierres.map((c) => tarjeta(c.cierre_id, c.titulo ?? "Cierre de temporada", c,
-            <>Suma {pesos2(c.bruto)}, redondeado hacia abajo a 10 pesos.</>,
-            () => meLlego("hon_cierre_me_llego", { p_cierre: c.cierre_id })))}
+
+          {obras.length > 0 && (
+            <>
+              <h2 className="titulo-seccion" style={{ marginTop: 6 }}>Por obra</h2>
+              <div className="tarjeta lista">
+                {obras.map((o) => (
+                  <div key={o.clave} className="fila" style={{ cursor: "default" }}>
+                    <span className="crece">{o.nombre}</span>
+                    <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end" }}>
+                      <span style={{ fontWeight: 800 }}>{pesos(Math.round(o.total))}</span>
+                      {o.cobrado < o.total && <span className="suave" style={{ fontSize: 11, fontWeight: 600 }}>{pesos(Math.round(o.cobrado))} cobrado</span>}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          <h2 className="titulo-seccion" style={{ marginTop: 6 }}>Pagos</h2>
+          {datos.pagos.map((p) => {
+            const url = p.comprobante_path ? datos.urls.get(p.comprobante_path) : undefined;
+            const [a, mm] = p.tipo === "mes" ? p.id.split("-").map(Number) : [0, 0];
+            return (
+              <Bloque key={`${p.tipo}-${p.id}`}>
+                <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
+                  <h3 className="titulo-seccion" style={{ margin: 0, fontSize: 17 }}>{p.titulo}</h3>
+                  <span style={{ fontSize: 20, fontWeight: 900 }}>{pesos(p.pago)}</span>
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+                  {pildora(p)}
+                  {detalle(p) && <span className="suave" style={{ fontSize: 12 }}>{detalle(p)}</span>}
+                </div>
+                <details>
+                  <summary className="suave" style={{ fontSize: 13, fontWeight: 700, cursor: "pointer" }}>De dónde sale</summary>
+                  <ul className="suave" style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 13, lineHeight: 1.6 }}>
+                    {p.partes.map((x, i) => <li key={i}>{lineaParte(x, [])}</li>)}
+                  </ul>
+                  <p className="suave" style={{ margin: "6px 0 0", fontSize: 12, lineHeight: 1.5 }}>
+                    Suma {pesos2(p.bruto)}, redondeado hacia abajo a 10 pesos.
+                    {p.fondo_aplicado ? " Este mes se aplicó el fondo creativo común." : ""}
+                    {p.tipo === "mes" ? ` Día de pago: lunes ${new Date(`${diaDePago(a, mm)}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "UTC" })}.` : ""}
+                  </p>
+                </details>
+                {(url || p.folio) && (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {url && <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => void abrir(url)}>Ver comprobante</button>}
+                    {p.folio && <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => void abrirWeb(`/cuenta/honorarios/recibo/${p.tipo === "mes" ? `m-${p.id.slice(0, 7)}` : `c-${p.id}`}`)}>Recibo {p.folio}</button>}
+                  </div>
+                )}
+              </Bloque>
+            );
+          })}
         </>
+      )}
+
+      {datos?.aplica && datos.datosPago && (
+        <Bloque titulo="Cómo quiero cobrar"><DatosPago inicial={datos.datosPago} /></Bloque>
       )}
     </Marco>
   );
