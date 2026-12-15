@@ -5,7 +5,7 @@ import { ActionForm } from "@/components/panel/ActionForm";
 import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 import { ConfirmSubmit } from "@/components/panel/ConfirmSubmit";
 import { Card, Notice, PanelTitle, button, input, recuadro } from "@/components/panel/ui";
-import { FILTROS, LISTAS, filtroValido, listasDirectorio, unirDirectorio, type CuentaUsuario, type FichaPersona, type FilaDirectorio } from "@/lib/directory-rules";
+import { FILTROS, LISTAS, armarActivos, filtroValido, listasDirectorio, unirDirectorio, type CuentaUsuario, type FichaPersona, type FilaDirectorio } from "@/lib/directory-rules";
 import { requireCasa } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { linkAccount, mergePeople } from "../talento/actions";
@@ -35,8 +35,8 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
     supabase.rpc("cuentas_en_equipos"),
     // 0177: empleados de la empresa (Productions o Academy).
     supabase.rpc("cuentas_empleados"),
-    // 0185: equipo en obras vigentes (el resto del equipo pasa a ex trabajadores).
-    supabase.rpc("directorio_equipo_activo"),
+    // 0185: lo que cada quien hace hoy en obras vigentes (elenco o equipo).
+    supabase.rpc("directorio_activos"),
   ]);
   const vaciasLista = (vaciasRes.data ?? []) as { id: string; email: string; nombre: string | null }[];
   const vacias = new Set(vaciasLista.map((v) => v.id));
@@ -49,12 +49,8 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
     .map((m) => [m.user_id, m.cargo ? [m.cargo] : m.roles.map((r) => nombrePuesto.get(r) ?? r)]));
   const equipos = new Set((equiposRes.data ?? []) as string[]);
   const filas = unirDirectorio((fichas ?? []) as FichaPersona[], cuentasLista, filtro, casa, vacias, equipos);
-  const activosLista = activosRes.error ? null : ((activosRes.data ?? []) as { person_id: string | null; user_id: string | null }[]);
-  const activos = activosLista && {
-    personas: new Set(activosLista.flatMap((x) => (x.person_id ? [x.person_id] : []))),
-    cuentas: new Set(activosLista.flatMap((x) => (x.user_id ? [x.user_id] : []))),
-  };
-  const listas = listasDirectorio(filas, new Set(((empleadosRes.data ?? []) as { user_id: string }[]).map((e) => e.user_id)), activos ?? undefined);
+  const activos = activosRes.error ? undefined : armarActivos((activosRes.data ?? []) as { person_id: string | null; user_id: string | null; tipo: string }[]);
+  const listas = listasDirectorio(filas, new Set(((empleadosRes.data ?? []) as { user_id: string }[]).map((e) => e.user_id)), activos);
   const filtros = FILTROS.filter((f) => f.id !== "vacias" || access.isDirector);
   const fichasLista = (fichas ?? []) as FichaPersona[];
   const sugerencias = (sug ?? []) as { person_id: string; persona: string; user_id: string; email: string; cuenta: string; motivo: string }[];
