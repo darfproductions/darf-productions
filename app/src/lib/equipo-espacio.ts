@@ -1,0 +1,101 @@
+import type { MemberRequest } from "@/lib/request-rules";
+import type { Acuerdo, TeamAudience } from "@/lib/team-rules";
+import { supabase } from "~/lib/supabase";
+
+// "Mi equipo" (0065) y la revisión de solicitudes del elenco (0070) en la app. Lo mismo que /cuenta/equipo/[id]
+// y /panel/producciones/[id]/solicitudes de la web; RLS y las funciones de la base deciden quién ve y hace qué.
+
+export type Material = TeamAudience & { id: string; titulo: string; descripcion: string | null; carpeta: string | null; archivo_path: string | null; url: string | null; created_at: string; created_by: string | null };
+export type Comentario = { id: string; material_id: string; autor: string; cuerpo: string; created_at: string };
+export type AvisoEquipo = { id: string; titulo: string; cuerpo: string; importante: boolean; created_at: string; leido: boolean };
+export type Nota = { id: string; contexto: string | null; cuerpo: string; prioridad: "normal" | "urgente"; atendida_at: string | null; respuesta: string | null; created_at: string };
+export type Junta = {
+  id: string; tipo: string; titulo: string; inicia: string; termina: string | null; lugar: string | null; enlace: string | null; agenda: string | null;
+  estado: "programada" | "realizada"; resumen: string | null; acuerdos: Acuerdo[] | null; transcript_path: string | null; transcript_texto: string | null; grabacion_url: string | null;
+};
+export type MiEquipo = { production_id: string | null; nombre: string; roles: string[] };
+
+export async function misEquipos(): Promise<MiEquipo[]> {
+  const { data } = await supabase.rpc("my_team_productions");
+  return (data ?? []) as MiEquipo[];
+}
+
+export async function leerEspacio(pid: string | null, uid: string) {
+  const m0 = supabase.from("team_materials").select("id, titulo, descripcion, carpeta, archivo_path, url, audiencia, roles, personas, created_at, created_by");
+  const a0 = supabase.from("team_announcements").select("id, titulo, cuerpo, importante, created_at");
+  const n0 = supabase.from("team_notes").select("id, contexto, cuerpo, prioridad, atendida_at, respuesta, created_at");
+  const j0 = supabase.from("team_meetings").select("*");
+  const [mios, gestiona, m, a, n, j, leidos, gente] = await Promise.all([
+    misEquipos(),
+    supabase.rpc("team_can_manage", { pid }),
+    (pid ? m0.eq("production_id", pid) : m0.is("production_id", null)).order("created_at", { ascending: false }),
+    (pid ? a0.eq("production_id", pid) : a0.is("production_id", null)).order("created_at", { ascending: false }).limit(60),
+    (pid ? n0.eq("production_id", pid) : n0.is("production_id", null)).order("created_at", { ascending: false }).limit(200),
+    (pid ? j0.eq("production_id", pid) : j0.is("production_id", null)).order("inicia", { ascending: false }).limit(100),
+    supabase.from("team_announcement_reads").select("announcement_id").eq("user_id", uid),
+    supabase.rpc("team_roster_public", { pid }),
+  ]);
+  const yo = mios.find((x) => x.production_id === pid) ?? null;
+  let nombre = yo?.nombre ?? null;
+  if (!nombre && pid) nombre = ((await supabase.from("productions").select("nombre").eq("id", pid).maybeSingle()).data as { nombre: string } | null)?.nombre ?? pid;
+  const materiales = (m.data ?? []) as Material[];
+  const com = materiales.length ? (await supabase.from("team_comments").select("id, material_id, autor, cuerpo, created_at").in("material_id", materiales.map((x) => x.id)).order("created_at")).data : [];
+  const ya = new Set(((leidos.data ?? []) as { announcement_id: string }[]).map((r) => r.announcement_id));
+  return {
+    yo, gestiona: gestiona.data === true, nombre: nombre ?? "DARF (general)",
+    materiales, comentarios: (com ?? []) as Comentario[],
+    avisos: ((a.data ?? []) as Omit<AvisoEquipo, "leido">[]).map((x) => ({ ...x, leido: ya.has(x.id) })),
+    notas: (n.data ?? []) as Nota[],
+    juntas: (j.data ?? []) as Junta[],
+    nombres: new Map(((gente.data ?? []) as { user_id: string; nombre: string }[]).map((g) => [g.user_id, g.nombre])),
+  };
+}
+
+export async function firmarEquipo(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from("equipo").createSignedUrl(path, 3600);
+  if (error || !data?.signedUrl) throw new Error("No se pudo abrir el archivo.");
+  return data.signedUrl;
+}
+
+const falla = (error: { message: string } | null, count?: number | null) => {
+  if (error) throw new Error(error.message);
+  if (count === 0) throw new Error("No tienes permiso para hacer esto.");
+};
+export async function atenderNota(id: string, respuesta: string | null, deshacer = false) {
+  const { error, count } = await supabase.from("team_notes")
+    .update({ atendida_at: deshacer ? null : new Date().toISOString(), respuesta: deshacer ? null : respuesta || null }, { count: "exact" }).eq("id", id);
+  falla(error, count);
+}
+export async function enteradoEquipo(id: string, uid: string) {
+  const { error } = await supabase.from("team_announcement_reads").insert({ announcement_id: id, user_id: uid });
+  if (error && error.code !== "23505") throw new Error(error.message);
+}
+export async function comentar(material: string, cuerpo: string) {
+  const { error } = await supabase.from("team_comments").insert({ material_id: material, cuerpo: cuerpo.slice(0, 2000) });
+  falla(error);
+}
+
+// ── Solicitudes del elenco (revisión) ───────────────────────────────────────────────────────
+const SOL = "id, production_id, user_id, tipo, estado, motivo, archivo_path, doc_type_id, doc_nombre, concepto, periodo, monto, metodo, monto_aprobado, respuesta, revisado_at, created_at, llegada_hora, para, member_request_rehearsals(rehearsals(id, titulo, inicia))";
+type SolFila = Omit<MemberRequest, "ensayos"> & { member_request_rehearsals: { rehearsals: { id: string; titulo: string; inicia: string } | null }[] };
+
+export async function leerSolicitudesElenco(pid: string) {
+  const [p, s, g] = await Promise.all([
+    supabase.from("productions").select("nombre").eq("id", pid).maybeSingle(),
+    supabase.from("member_requests").select(SOL).eq("production_id", pid).order("created_at", { ascending: false }).limit(500),
+    supabase.rpc("request_people", { pid }),
+  ]);
+  return {
+    obra: (p.data as { nombre: string } | null)?.nombre ?? "Obra",
+    solicitudes: ((s.data ?? []) as unknown as SolFila[]).map(({ member_request_rehearsals: mrr, ...r }) => ({
+      ...r, monto: r.monto === null ? null : Number(r.monto), monto_aprobado: r.monto_aprobado === null ? null : Number(r.monto_aprobado),
+      ensayos: (mrr ?? []).flatMap((x) => (x.rehearsals ? [x.rehearsals] : [])).sort((a, b) => a.inicia.localeCompare(b.inicia)),
+    })) as MemberRequest[],
+    nombres: new Map(((g.data ?? []) as { user_id: string; nombre: string }[]).map((x) => [x.user_id, x.nombre])),
+  };
+}
+
+export async function revisarSolicitud(id: string, aprobar: boolean, respuesta: string | null, monto: number | null) {
+  const { error } = await supabase.rpc("request_review", { p_id: id, p_aprobar: aprobar, p_respuesta: respuesta, p_monto: monto });
+  if (error) throw new Error(error.code === "P0001" ? error.message : "No se pudo guardar. Intenta de nuevo.");
+}

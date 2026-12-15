@@ -30,11 +30,16 @@ export function rutaEnApp(href: string | null): string | null {
   if (ventas) return `/equipo/ventas/${ventas[1]}`;
   const aud = /^\/panel\/audiciones\/([0-9a-f-]{36})/.exec(href);
   if (aud) return `/equipo/audicion/${aud[1]}`;
+  const solElenco = /^\/panel\/producciones\/([^/?#]+)\/solicitudes(?:[?#]|$)/.exec(href);
+  if (solElenco) return `/equipo/solicitudes/${solElenco[1]}`;
+  const equipo = /^\/cuenta\/equipo\/([^/?#]+)/.exec(href);
+  if (equipo) return `/equipo/espacio/${equipo[1]}`;
   if (href === "/panel" || href.startsWith("/panel?")) return "/equipo";
+  if (/^\/panel\/producciones\/[^/?#]+(\/guia)?(?:[?#]|$)/.test(href)) return "/equipo";
   const portal = href.match(/^\/cuenta\/produccion\/([^/?#]+)(?:[?#](.*))?$/);
   if (portal) {
     const ancla = portal[2] ?? "";
-    const ver = /avisos/.test(ancla) ? "avisos" : /pedir|solicitud/.test(ancla) ? "pedir" : /docs|documentos/.test(ancla) ? "documentos" : /pagos|cuotas|recibo/.test(ancla) ? "pagos" : /materiales/.test(ancla) ? "materiales" : /ensayos/.test(ancla) ? "ensayos" : null;
+    const ver = /avisos/.test(ancla) ? "avisos" : /pedir|solicitud/.test(ancla) ? "pedir" : /docs|documentos/.test(ancla) ? "documentos" : /pagos|cuotas|recibo/.test(ancla) ? "pagos" : /materiales/.test(ancla) ? "materiales" : /ensayos/.test(ancla) ? "ensayos" : /evaluacion|boleta/.test(ancla) ? "evaluaciones" : null;
     return `/mi-obra/${portal[1]}${ver ? `?ver=${ver}` : ""}`;
   }
   if (href.startsWith("/cuenta/notificaciones")) return "/notificaciones";

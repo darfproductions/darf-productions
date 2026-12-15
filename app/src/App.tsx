@@ -15,6 +15,7 @@ import { Ajustes, Ayuda, Cuenta } from "~/pantallas/Cuenta";
 import { LoMio } from "~/pantallas/LoMio";
 import { MiObra, MiObraInicio } from "~/pantallas/MiObra";
 import { DiaFuncion, PuertaLocal } from "~/pantallas/DiaFuncion";
+import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Notificaciones } from "~/pantallas/Notificaciones";
 import { Credencial } from "~/pantallas/Credencial";
@@ -138,6 +139,8 @@ function Marco() {
         <Route path="/equipo" element={<EquipoHoy />} />
         <Route path="/equipo/puerta/:pid" element={<Puerta />} />
         <Route path="/equipo/funcion/:pid" element={<DiaFuncion />} />
+        <Route path="/equipo/espacio/:id" element={<EspacioEquipo />} />
+        <Route path="/equipo/solicitudes/:pid" element={<SolicitudesElenco />} />
         <Route path="/equipo/funcion/:pid/sin-internet/:fid" element={<PuertaLocal />} />
         <Route path="/equipo/ensayo/:rid" element={<PasarLista />} />
         <Route path="/equipo/ventas/:pid" element={<Ventas />} />

@@ -6,6 +6,12 @@ import type { Hito } from "@/lib/portal-rules";
 import type { Rehearsal } from "@/lib/rehearsal-rules";
 import type { MemberRequest } from "@/lib/request-rules";
 import { compressImage } from "@/lib/image-compress";
+import { adeudo, estadoCuotas, estadoInscripcion, venceCorto } from "@/lib/member-rules";
+import type { Recibo } from "@/lib/pago-rules";
+import { boletaPdf } from "@/lib/pdf-boleta";
+import { estadoCuentaPdf, reciboPdf } from "@/lib/pdf-recibo";
+import { filasBoleta, promedio, type Criterio, type Extras, type FilaBoleta, type Nivel, type Periodo, type Score, type SharedScore } from "@/lib/rubric-rules";
+import { guardarPdf } from "~/lib/archivos";
 import { supabase } from "~/lib/supabase";
 
 // "Mi obra" en la app: lo mismo que el portal del integrante de la web (/cuenta/produccion/:id), leído con la sesión
@@ -154,4 +160,57 @@ export function enviarSolicitud(pid: string, s: { tipo: "documento" | "pago" | "
 }
 export async function marcarLeido(aid: string, uid: string): Promise<void> {
   await supabase.from("announcement_reads").upsert({ announcement_id: aid, user_id: uid }, { onConflict: "announcement_id,user_id", ignoreDuplicates: true });
+}
+
+// ── Evaluaciones (boleta) y PDF de pagos: los mismos generadores que usa la web, armados en el teléfono ─────
+export type EvaluacionVista = { periodo: Periodo; filas: FilaBoleta[]; promedio: number | null; comentario: string | null; fecha: string; extras: Extras | null };
+
+/** Mis evaluaciones de periodos publicados (RLS: solo las mías). */
+export async function leerEvaluaciones(pid: string, uid: string): Promise<EvaluacionVista[]> {
+  const [c, l, p, e] = await Promise.all([
+    supabase.from("rubric_criteria").select("id, nombre, descripcion, orden, compartido").eq("production_id", pid).order("orden"),
+    supabase.from("rubric_levels").select("id, nombre, orden").eq("production_id", pid).order("orden"),
+    supabase.from("rubric_periods").select("id, nombre, orden, publicado_at, desde, hasta").eq("production_id", pid).order("orden"),
+    supabase.from("rubric_evaluations").select("id, period_id, comentario, updated_at, rubric_scores(criterion_id, level_id, numero), rubric_shared_scores(criterion_id, teacher_id, level_id, numero)").eq("production_id", pid).eq("user_id", uid),
+  ]);
+  const criterios = (c.data ?? []) as Criterio[];
+  const niveles = (l.data ?? []) as Nivel[];
+  const num = <T extends { numero: number | null }>(xs: T[] | null) => (xs ?? []).map((s) => ({ ...s, numero: s.numero == null ? null : Number(s.numero) }));
+  type Ev = { period_id: string; comentario: string | null; updated_at: string; rubric_scores: Score[]; rubric_shared_scores: SharedScore[] };
+  const evs = (e.data ?? []) as Ev[];
+  const periodos = ((p.data ?? []) as Periodo[]).filter((x) => x.publicado_at && evs.some((v) => v.period_id === x.id));
+  return Promise.all(periodos.map(async (per) => {
+    const ev = evs.find((v) => v.period_id === per.id)!;
+    const filas = filasBoleta(criterios, niveles, num(ev.rubric_scores), num(ev.rubric_shared_scores));
+    const { data: extras } = await supabase.rpc("rubric_period_extras", { per: per.id, uid });
+    return { periodo: per, filas, promedio: promedio(filas), comentario: ev.comentario, fecha: ev.updated_at, extras: (extras as Extras) ?? null };
+  }));
+}
+
+const fechaLargaMx = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "long", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const archivo = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export async function bajarBoleta(obra: string, alumno: string, ev: EvaluacionVista): Promise<void> {
+  const bytes = boletaPdf({ obra, periodo: ev.periodo.nombre, alumno, fecha: fechaLargaMx(ev.fecha), filas: ev.filas, promedio: ev.promedio, comentario: ev.comentario, extras: ev.extras });
+  await guardarPdf(bytes, `boleta-${archivo(ev.periodo.nombre)}.pdf`);
+}
+
+export async function bajarRecibo(pago: string): Promise<void> {
+  const { data, error } = await supabase.rpc("payment_receipt", { p_id: pago });
+  if (error || !data) throw new Error("Ese recibo no existe o no es tuyo.");
+  const r = data as Recibo;
+  await guardarPdf(reciboPdf(r), `recibo-${r.folio}.pdf`);
+}
+
+export async function bajarEstadoCuenta(d: MiObraDatos, nombre: string): Promise<void> {
+  if (!d.fee) throw new Error("Esta obra no tiene pagos.");
+  const meses = estadoCuotas(d.fee, d.terms, d.pagos, new Date(), d.alta);
+  const inscripcion = estadoInscripcion(d.fee, d.terms, d.pagos);
+  const bytes = estadoCuentaPdf({
+    obra: d.prod.nombre, nombre,
+    mensualidad: Number(d.terms.cuota_especial ?? d.fee.monto), beca: d.terms.beca, vence: venceCorto(d.fee),
+    meses, inscripcion, adeudo: adeudo(meses) + Math.max(0, inscripcion.debe - inscripcion.pagado),
+    pagos: [...d.pagos].sort((a, b) => a.registrado_at.localeCompare(b.registrado_at)),
+  });
+  await guardarPdf(bytes, `estado-de-cuenta-${archivo(d.prod.nombre)}.pdf`);
 }

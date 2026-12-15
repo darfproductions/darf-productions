@@ -66,6 +66,10 @@ export function EquipoHoy() {
               {datos.pendientes.slice(0, 12).map((p, i) => (
                 <button key={`${p.tipo}-${p.production_id}-${p.ref_id ?? i}`} className="fila" onClick={() => (p.tipo === "ordenes" && p.production_id ? navegar(`/equipo/ventas/${p.production_id}`)
                   : (p.tipo === "beneficios_vencidos" || p.tipo === "beneficios_hoy") && p.production_id ? navegar(`/equipo/entregas/${p.production_id}`)
+                  : p.tipo === "solicitudes_elenco" && p.production_id ? navegar(`/equipo/solicitudes/${p.production_id}`)
+                  : (p.tipo === "notas_equipo" || p.tipo === "avisos_equipo") ? navegar(`/equipo/espacio/${p.production_id ?? "general"}`)
+                  : p.tipo === "solicitudes" && p.ref_id ? navegar(`/equipo/audicion/${p.ref_id}`)
+                  : p.tipo === "pagos_evento" && p.ref_id ? navegar(`/equipo/evento/${p.ref_id}`)
                   : abrirWeb(pendienteHref(p)))}>
                   <span style={{ minWidth: 30, height: 30, borderRadius: 15, padding: "0 8px", background: "var(--acento)", color: "#ffffff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{p.n}</span>
                   <span className="crece" style={{ display: "flex", flexDirection: "column" }}>

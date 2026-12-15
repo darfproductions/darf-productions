@@ -8,6 +8,7 @@ import {
 import { METODOS, conceptoPago } from "@/lib/pago-rules";
 import { TIPO_LUGAR, etiquetaProximo, hitosPendientes, proximoEvento, textoHito } from "@/lib/portal-rules";
 import { ASISTENCIA, fechaEnsayo, type Rehearsal } from "@/lib/rehearsal-rules";
+import { asistenciaPct } from "@/lib/rubric-rules";
 import {
   ESTADO_SOLICITUD, horaMx, llegadaIso, montoValido, periodoDeMes, puedeAvisarFalta, puedeAvisarLlegada, resumenSolicitud, textoLimite, textoLlegada,
   type MemberRequest,
@@ -15,10 +16,10 @@ import {
 import { Icono, type NombreIcono } from "~/componentes/Icono";
 import { useEquipo } from "~/lib/equipo-contexto";
 import {
-  ACEPTA_EXPEDIENTE, cancelarSolicitud, confirmarVoy, enviarSolicitud, escribir, firmar, guardarDocumento, leerMiObra, marcarLeido,
+  ACEPTA_EXPEDIENTE, bajarBoleta, bajarEstadoCuenta, bajarRecibo, cancelarSolicitud, leerEvaluaciones, confirmarVoy, enviarSolicitud, escribir, firmar, guardarDocumento, leerMiObra, marcarLeido,
   pedirFalta, pedirLlegada, subirExpediente, type MiObraDatos,
 } from "~/lib/mi-obra";
-import { useSesion } from "~/lib/sesion";
+import { nombreDe, useSesion } from "~/lib/sesion";
 import { abrir, useCarga } from "~/lib/usar";
 import { Fila, Titulo } from "~/pantallas/Cuenta";
 import { Aviso, Hoja, Vacio } from "~/pantallas/ListasFuncion";
@@ -27,10 +28,10 @@ import { Aviso, Hoja, Vacio } from "~/pantallas/ListasFuncion";
 // /mi-obra/:pid muestra Hoy (lo que sigue, con Voy / Voy tarde / No puedo ir), los avisos y los atajos;
 // cada atajo abre su sección con ?ver= (documentos, pagos, ensayos, materiales, pedir, obra, avisos).
 
-type Ver = "documentos" | "pagos" | "ensayos" | "materiales" | "pedir" | "obra" | "avisos";
+type Ver = "documentos" | "pagos" | "ensayos" | "materiales" | "pedir" | "obra" | "avisos" | "evaluaciones";
 const TITULOS: Record<Ver, string> = {
   documentos: "Mis documentos", pagos: "Mis pagos", ensayos: "Ensayos y llamados", materiales: "Materiales",
-  pedir: "Pedir o avisar", obra: "La obra", avisos: "Avisos",
+  pedir: "Pedir o avisar", obra: "La obra", avisos: "Avisos", evaluaciones: "Mis evaluaciones",
 };
 type Forma = { tipo: "falta" | "llegada"; rid: string } | { tipo: "documento" | "pago" | "otro" } | { tipo: "mensaje"; para: string; nombre: string };
 
@@ -67,6 +68,7 @@ export function MiObra() {
   const uid = sesion?.user.id ?? null;
   const [vuelta, setVuelta] = useState(0);
   const { datos: d, cargando, error } = useCarga(() => (uid ? leerMiObra(pid, uid) : Promise.resolve(null)), [uid, pid, vuelta]);
+  const { datos: evals } = useCarga(() => (uid ? leerEvaluaciones(pid, uid).catch(() => []) : Promise.resolve([])), [uid, pid]);
   const [forma, setForma] = useState<Forma | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
@@ -126,6 +128,11 @@ export function MiObra() {
     );
   };
 
+  const nombre = nombreDe(sesion) ?? "Integrante";
+  const pdf = (clave: string, fn: () => Promise<void>) => {
+    setOcupado(clave);
+    fn().catch((e: unknown) => avisar(e instanceof Error ? e.message : "No se pudo preparar el PDF.")).finally(() => setOcupado(null));
+  };
   const abrirArchivo = (bucket: "expedientes" | "materiales", path: string) =>
     firmar(bucket, path).then(abrir).catch((e: unknown) => avisar(e instanceof Error ? e.message : "No se pudo abrir."));
 
@@ -178,10 +185,40 @@ export function MiObra() {
           <Atajo icono="calendario" t="Ensayos" s={`${c.proximos.length} próximos`} onClick={() => irA("ensayos")} />
           {d.materiales.length > 0 && <Atajo icono="play" t="Materiales" s={`${d.materiales.length} ${d.materiales.length === 1 ? "archivo" : "archivos"}`} onClick={() => irA("materiales")} />}
           {c.activa && <Atajo icono="correo" t="Pedir o avisar" s={c.pendSol ? `${c.pendSol} por revisar` : "Faltas, documentos, pagos"} onClick={() => irA("pedir")} />}
+          {(evals?.length ?? 0) > 0 && <Atajo icono="estrella" t="Mis evaluaciones" s={evals!.length === 1 ? "1 boleta" : `${evals!.length} boletas`} onClick={() => irA("evaluaciones")} />}
           <Atajo icono="mascara" t="La obra" s="Funciones, lugares, equipo" onClick={() => irA("obra")} />
         </div>
       </>
     );
+  } else if (ver === "evaluaciones") {
+    cuerpo = !evals?.length ? <Vacio texto="Todavía no hay evaluaciones publicadas." /> : evals.map((ev) => (
+      <div key={ev.periodo.id} className="tarjeta" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <span style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+            <span style={{ fontWeight: 900, fontSize: 16 }}>{ev.periodo.nombre}</span>
+            {ev.promedio != null && <span className="suave" style={{ fontSize: 13 }}>Promedio {ev.promedio}</span>}
+          </span>
+          <button className="boton contorno" style={{ minHeight: 38, fontSize: 12, padding: "0 14px" }} disabled={ocupado === ev.periodo.id} onClick={() => pdf(ev.periodo.id, () => bajarBoleta(d.prod.nombre, nombre, ev))}>{ocupado === ev.periodo.id ? "Preparando…" : "Boleta PDF"}</button>
+        </div>
+        <div>
+          {ev.filas.map((f) => (
+            <div key={f.criterio} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "8px 0", borderTop: "1px solid var(--linea)", fontSize: 14 }}>
+              <span>{f.criterio}{f.maestros ? <span className="suave" style={{ fontSize: 12 }}> · promedio de {f.maestros} maestros</span> : null}</span>
+              <span className="suave" style={{ textAlign: "right" }}>{[f.nivel, f.numero != null ? String(f.numero) : null].filter(Boolean).join(" · ") || "—"}</span>
+            </div>
+          ))}
+        </div>
+        {ev.extras && (
+          <p className="suave" style={{ margin: 0, fontSize: 13 }}>
+            Asistencia: {ev.extras.presentes} de {ev.extras.citados} ensayos · {ev.extras.retardos} retardos · {ev.extras.faltas} faltas
+            {asistenciaPct(ev.extras) != null && ` · ${asistenciaPct(ev.extras)} %`}
+            {ev.extras.incidencias.length > 0 && <span style={{ display: "block", color: TONOS.ambar.texto }}>{ev.extras.incidencias.length === 1 ? "1 llamada de atención" : `${ev.extras.incidencias.length} llamadas de atención`} en el periodo</span>}
+          </p>
+        )}
+        {ev.comentario && <p style={{ margin: 0, fontSize: 14, whiteSpace: "pre-line" }}>“{ev.comentario}”</p>}
+        {ev.extras?.notas.map((n, i) => <p key={i} className="suave" style={{ margin: 0, fontSize: 13, whiteSpace: "pre-line" }}><b>{n.maestro}{n.materias.length ? ` (${n.materias.join(", ")})` : ""}:</b> {n.comentario}</p>)}
+      </div>
+    ));
   } else if (ver === "avisos") {
     cuerpo = d.comunicados.length === 0 ? <Vacio texto="No hay avisos de la producción." /> : (
       <div className="tarjeta" style={{ padding: "4px 16px" }}>
@@ -228,6 +265,7 @@ export function MiObra() {
           {c.cuota !== null && <span className="suave" style={{ fontSize: 13 }}>Mensualidad de {pesos(c.cuota)} · {textoVencimiento(d.fee!)}</span>}
           {d.terms.beca && <span className="suave" style={{ fontSize: 13 }}>Tienes beca.</span>}
           {c.activa && <button className="boton contorno" style={{ marginTop: 10 }} onClick={() => setForma({ tipo: "pago" })}>Subir comprobante de pago</button>}
+          <button className="boton texto" disabled={ocupado === "estado"} onClick={() => pdf("estado", () => bajarEstadoCuenta(d, nombre))}>{ocupado === "estado" ? "Preparando…" : "Estado de cuenta (PDF)"}</button>
         </div>
         {c.insc && c.insc.estado !== "no_aplica" && (
           <div className="tarjeta" style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
@@ -255,7 +293,10 @@ export function MiObra() {
                   <span style={{ fontWeight: 700, fontSize: 14 }}>{conceptoPago(p)}</span>
                   <span className="suave" style={{ fontSize: 12 }}>{p.folio} · {METODOS[p.metodo] ?? p.metodo} · {fechaDia(p.fecha_pago ?? p.registrado_at)}</span>
                 </span>
-                <span style={{ fontWeight: 900 }}>{pesos(p.monto)}</span>
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                  <span style={{ fontWeight: 900 }}>{pesos(p.monto)}</span>
+                  <button className="liga" style={{ fontSize: 12, padding: 0 }} disabled={ocupado === p.id} onClick={() => pdf(p.id, () => bajarRecibo(p.id))}>{ocupado === p.id ? "Preparando…" : "Recibo PDF"}</button>
+                </span>
               </div>
             ))}
           </div>

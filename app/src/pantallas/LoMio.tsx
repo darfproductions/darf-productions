@@ -2,6 +2,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { pasosPendientes } from "@/lib/requisitos-rules";
 import { Icono } from "~/componentes/Icono";
 import { leerResumen } from "~/lib/cuenta";
+import { misEquipos } from "~/lib/equipo-espacio";
 import { useEquipo } from "~/lib/equipo-contexto";
 import { useSesion } from "~/lib/sesion";
 import { useCarga } from "~/lib/usar";
@@ -30,6 +31,7 @@ export function LoMio({ donde }: { donde: "equipo" | "obra" | "cuenta" }) {
   const navegar = useNavigate();
   const uid = sesion?.user.id ?? null;
   const { datos, cargando } = useCarga(() => (uid ? leerResumen(uid) : Promise.resolve(null)), [uid]);
+  const { datos: equipos } = useCarga(() => (uid ? misEquipos().catch(() => []) : Promise.resolve([])), [uid]);
   if (!cargandoSesion && !sesion) return <Navigate to="/acceso" replace />;
 
   const req = datos?.requisitos ?? null;
@@ -74,6 +76,15 @@ export function LoMio({ donde }: { donde: "equipo" | "obra" | "cuenta" }) {
             <Fila icono="cuenta" texto="Perfil profesional" ayuda="Lo que ven directores y público" onClick={() => navegar("/cuenta/perfil-profesional")} />
             {ventas.length > 0 && <Fila icono="flecha" texto="Mis ventas" ayuda={`${boletos} ${boletos === 1 ? "boleto" : "boletos"} con tu código`} onClick={() => navegar("/cuenta/ventas")} />}
           </div>
+        )}
+
+        {(equipos?.length ?? 0) > 0 && (
+          <>
+            <Titulo>Mi equipo de producción</Titulo>
+            <div className="tarjeta lista">
+              {equipos!.map((e) => <Fila key={e.production_id ?? "general"} icono="equipo" texto={e.nombre} ayuda={`${e.roles.join(", ") || "Equipo"} · notas, juntas, avisos y archivos`} onClick={() => navegar(`/equipo/espacio/${e.production_id ?? "general"}`)} />)}
+            </div>
+          </>
         )}
 
         {donde === "equipo" && obras.length > 0 && (

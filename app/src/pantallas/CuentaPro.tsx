@@ -10,8 +10,9 @@ import { Icono } from "~/componentes/Icono";
 import { leerPerfil } from "~/lib/cuenta";
 import { env } from "~/lib/env";
 import { useSesion } from "~/lib/sesion";
+import { guardarReciboHonorarios } from "~/lib/recibo-honorarios";
 import { supabase } from "~/lib/supabase";
-import { abrir, abrirWeb, useCarga } from "~/lib/usar";
+import { abrir, useCarga } from "~/lib/usar";
 import { useNavigate } from "react-router";
 import { Marco } from "./CuentaSecciones";
 
@@ -209,7 +210,11 @@ export function MisHonorarios() {
                 {(url || p.folio) && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                     {url && <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => void abrir(url)}>Ver comprobante</button>}
-                    {p.folio && <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => void abrirWeb(`/cuenta/honorarios/recibo/${p.tipo === "mes" ? `m-${p.id.slice(0, 7)}` : `c-${p.id}`}`)}>Recibo {p.folio}</button>}
+                    {p.folio && <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => void guardarReciboHonorarios({
+                      folio: p.folio!, nombre: (p as Pago & { nombre?: string }).nombre ?? "", pagado_at: p.pagado_at ?? new Date().toISOString(),
+                      pago: p.pago, bruto: p.bruto, partes: p.partes,
+                      concepto: p.tipo === "mes" ? `Honorarios de ${p.titulo.toLowerCase()} (mensualidades de los talleres)` : `Honorarios del cierre de temporada${p.titulo ? `: ${p.titulo}` : ""}`,
+                    }).catch(() => setMsg({ ok: false, t: "No se pudo preparar el recibo." }))}>Recibo {p.folio}</button>}
                   </div>
                 )}
               </Bloque>
