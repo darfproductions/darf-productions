@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { can } from "@/lib/panel-nav";
 import { pendienteHref, pendienteTexto } from "@/lib/panel-home-rules";
 import { Icono } from "~/componentes/Icono";
+import { leerMisAudiciones } from "~/lib/audiciones-equipo";
 import { esHoyMx, leerHoy, type EnsayoHoy, type FuncionHoy } from "~/lib/equipo";
 import { useEquipo } from "~/lib/equipo-contexto";
 import { useSesion } from "~/lib/sesion";
@@ -18,6 +19,7 @@ export function EquipoHoy() {
   const { sesion } = useSesion();
   const navegar = useNavigate();
   const { datos, error, cargando } = useCarga(() => (acceso ? leerHoy(acceso) : Promise.resolve(null)), [acceso]);
+  const { datos: audiciones } = useCarga(() => (acceso ? leerMisAudiciones(acceso).catch(() => []) : Promise.resolve([])), [acceso]);
 
   if (!equipo) {
     return (
@@ -95,6 +97,20 @@ export function EquipoHoy() {
               {datos.obras.filter((o) => can(acceso, o.id, "ventas.ver")).map((o) => (
                 <Link key={o.id} to={`/equipo/ventas/${o.id}`} className="fila">
                   <span className="crece">{o.nombre}</span>
+                  <Icono nombre="derecha" tamano={16} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {audiciones && audiciones.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Audiciones</h2>
+            <div className="tarjeta lista">
+              {audiciones.map((a) => (
+                <Link key={a.id} to={`/equipo/audicion/${a.id}`} className="fila">
+                  <span className="crece">{a.titulo}{a.obra && <span className="suave" style={{ display: "block", fontSize: 12 }}>{a.obra}</span>}</span>
                   <Icono nombre="derecha" tamano={16} />
                 </Link>
               ))}

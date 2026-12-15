@@ -48,3 +48,7 @@ marca como hecho.
 - [ ] Mi cuenta ordenada por secciones con una línea de ayuda en cada opción (Boletos y compras · Club Fan · En escena
   con DARF · Tu camino · Ajustes · DARF Productions).
 - [ ] Videos: en la app se ven con miniatura propia; revisar que en la página tampoco haya emojis ni textos cortados.
+
+## Audiciones (fase 6d de la app)
+- `web/src/lib/audicion-vivo-rules.ts` línea ~161: variable `r` sin usar (`([r, ids])` → `([, ids])`). Mientras no se corrija, la app copia `enLaFila`, `quienSigue`, `esperando` y `companeros` en `app/src/lib/audiciones-equipo.ts`; al corregirlo, importarlas de la web.
+- La recepción y la revisión de solicitudes ya están en la app; en la web conviene que la vista de celular de Solicitudes use los mismos botones (No cumple / Regresar / Aprobar).
