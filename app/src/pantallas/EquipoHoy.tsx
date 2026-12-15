@@ -3,6 +3,7 @@ import { can } from "@/lib/panel-nav";
 import { pendienteHref, pendienteTexto } from "@/lib/panel-home-rules";
 import { Icono } from "~/componentes/Icono";
 import { leerMisAudiciones } from "~/lib/audiciones-equipo";
+import { leerMisEventos } from "~/lib/eventos-equipo";
 import { esHoyMx, leerHoy, type EnsayoHoy, type FuncionHoy } from "~/lib/equipo";
 import { useEquipo } from "~/lib/equipo-contexto";
 import { useSesion } from "~/lib/sesion";
@@ -19,6 +20,7 @@ export function EquipoHoy() {
   const { sesion } = useSesion();
   const navegar = useNavigate();
   const { datos, error, cargando } = useCarga(() => (acceso ? leerHoy(acceso) : Promise.resolve(null)), [acceso]);
+  const { datos: eventos } = useCarga(() => (acceso ? leerMisEventos(acceso).catch(() => []) : Promise.resolve([])), [acceso]);
   const { datos: audiciones } = useCarga(() => (acceso ? leerMisAudiciones(acceso).catch(() => []) : Promise.resolve([])), [acceso]);
 
   if (!equipo) {
@@ -60,7 +62,9 @@ export function EquipoHoy() {
             <h2 className="titulo-seccion">Por hacer</h2>
             <div className="tarjeta lista">
               {datos.pendientes.slice(0, 12).map((p, i) => (
-                <button key={`${p.tipo}-${p.production_id}-${p.ref_id ?? i}`} className="fila" onClick={() => (p.tipo === "ordenes" && p.production_id ? navegar(`/equipo/ventas/${p.production_id}`) : abrirWeb(pendienteHref(p)))}>
+                <button key={`${p.tipo}-${p.production_id}-${p.ref_id ?? i}`} className="fila" onClick={() => (p.tipo === "ordenes" && p.production_id ? navegar(`/equipo/ventas/${p.production_id}`)
+                  : (p.tipo === "beneficios_vencidos" || p.tipo === "beneficios_hoy") && p.production_id ? navegar(`/equipo/entregas/${p.production_id}`)
+                  : abrirWeb(pendienteHref(p)))}>
                   <span style={{ minWidth: 30, height: 30, borderRadius: 15, padding: "0 8px", background: "var(--acento)", color: "#ffffff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{p.n}</span>
                   <span className="crece" style={{ display: "flex", flexDirection: "column" }}>
                     <span>{pendienteTexto(p)}</span>
@@ -101,6 +105,21 @@ export function EquipoHoy() {
                   <Link to={`/equipo/ventas/${o.id}`} aria-label={`Ventas de ${o.nombre}`} style={{ color: "inherit" }}><Icono nombre="derecha" tamano={16} /></Link>
                 </div>
               ))}
+            </div>
+          </section>
+        )}
+
+        {eventos && eventos.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Eventos</h2>
+            <div className="tarjeta lista">
+              {eventos.slice(0, 4).map((e) => (
+                <Link key={e.id} to={`/equipo/evento/${e.id}`} className="fila">
+                  <span className="crece">{e.titulo}<span className="suave" style={{ display: "block", fontSize: 12 }}>{e.cuando ? fecha(e.cuando) : "Sin fecha"}{e.obra ? ` · ${e.obra}` : ""}</span></span>
+                  <Icono nombre="derecha" tamano={16} />
+                </Link>
+              ))}
+              {eventos.length > 4 && <Link to="/equipo/eventos" className="fila"><span className="crece">Ver los {eventos.length} eventos</span><Icono nombre="derecha" tamano={16} /></Link>}
             </div>
           </section>
         )}
@@ -158,6 +177,12 @@ function TarjetaFuncion({ f, puerta, taquilla = false }: { f: FuncionHoy; puerta
         {taquilla && <Link to={`/equipo/taquilla/${f.production_id}`} className="boton acento" style={{ flex: 1 }}>Taquilla</Link>}
         <button className="boton contorno" style={{ flex: 1 }} onClick={() => abrirWeb(`/panel/producciones/${f.production_id}/boletos/hoy`)}>Día de función</button>
       </div>
+      {(puerta || taquilla) && (
+        <div style={{ display: "flex", gap: 16 }}>
+          <Link to={`/equipo/vip/${f.production_id}`} className="liga" style={{ fontSize: 13, fontWeight: 800 }}>Lista VIP</Link>
+          <Link to={`/equipo/entregas/${f.production_id}`} className="liga" style={{ fontSize: 13, fontWeight: 800 }}>Entregas de beneficios</Link>
+        </div>
+      )}
     </section>
   );
 }

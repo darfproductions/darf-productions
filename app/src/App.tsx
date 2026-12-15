@@ -17,6 +17,8 @@ import { EquipoHoy } from "~/pantallas/EquipoHoy";
 import { Expediente, MisContratos, Requisitos } from "~/pantallas/Requisitos";
 import { AudicionEquipo, AudicionesEquipo } from "~/pantallas/AudicionEquipo";
 import { Taquilla } from "~/pantallas/Taquilla";
+import { Entregas, ListaVip } from "~/pantallas/ListasFuncion";
+import { EventoEquipo, EventosEquipo } from "~/pantallas/EventosEquipo";
 import { Ventas } from "~/pantallas/Ventas";
 import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
@@ -92,6 +94,10 @@ function Marco() {
         <Route path="/equipo/ensayo/:rid" element={<PasarLista />} />
         <Route path="/equipo/ventas/:pid" element={<Ventas />} />
         <Route path="/equipo/taquilla/:pid" element={<Taquilla />} />
+        <Route path="/equipo/vip/:pid" element={<ListaVip />} />
+        <Route path="/equipo/entregas/:pid" element={<Entregas />} />
+        <Route path="/equipo/eventos" element={<EventosEquipo />} />
+        <Route path="/equipo/evento/:eid" element={<EventoEquipo />} />
         <Route path="/equipo/audiciones" element={<AudicionesEquipo />} />
         <Route path="/equipo/audicion/:aid" element={<AudicionEquipo />} />
         <Route path="/acceso" element={<Acceso />} />
