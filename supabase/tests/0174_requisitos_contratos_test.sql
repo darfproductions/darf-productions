@@ -66,18 +66,21 @@ do $$ begin
   reset role;
 end $$;
 
--- T5: la productora sube el contrato del alumno; el alumno lo ve, el fan no.
-do $$ begin
+-- T5: la productora sube un contrato del alumno ligado a su obra, hasta que cierre; el alumno lo ve, el fan no.
+do $$ declare cid uuid; begin
   perform pg_temp.as_user('00000000-0000-0000-0000-0000000174b1');
-  insert into contratos (user_id, production_id, titulo, archivo_path, vigente_desde, vigente_hasta)
-  select '00000000-0000-0000-0000-0000000174a1', pid, 'Contrato de temporada',
-         '00000000-0000-0000-0000-0000000174a1/contratos/temporada.pdf', current_date, current_date + 90 from t174;
   if not puede_usar_personal('00000000-0000-0000-0000-0000000174a1/contratos/temporada.pdf', true) then
     raise exception 'T5: la productora debería poder subir el archivo'; end if;
+  cid := contrato_guardar('00000000-0000-0000-0000-0000000174a1', 'Contrato de temporada',
+    '00000000-0000-0000-0000-0000000174a1/contratos/temporada.pdf', 'producciones', current_date, 'cierre', null,
+    array[(select pid from t174)]);
+  if (select count(*) from contratos_de('00000000-0000-0000-0000-0000000174a1')) <> 1 then raise exception 'T5: la productora debería verlo'; end if;
   reset role;
 
   perform pg_temp.as_user('00000000-0000-0000-0000-0000000174a1');
   if (select count(*) from mis_contratos()) <> 1 then raise exception 'T5: el alumno debería ver su contrato'; end if;
+  if (select (x->>'termino') from mis_contratos() x) <> 'cierre' then raise exception 'T5: el término debería ser cierre'; end if;
+  if json_array_length((select x->'obras' from mis_contratos() x)) <> 1 then raise exception 'T5: debería traer su obra'; end if;
   if puede_usar_personal('00000000-0000-0000-0000-0000000174a1/contratos/otro.pdf', true) then
     raise exception 'T5: el alumno no sube contratos'; end if;
   if not puede_usar_personal('00000000-0000-0000-0000-0000000174a1/contratos/temporada.pdf', false) then
@@ -91,14 +94,38 @@ do $$ begin
   reset role;
 end $$;
 
--- T6: el alumno no se puede subir un contrato a sí mismo.
+-- T6: el alumno no se sube contratos; la productora no puede hacer uno de Casa DARF ni de la empresa.
 do $$ begin
   perform pg_temp.as_user('00000000-0000-0000-0000-0000000174a1');
   begin
-    insert into contratos (user_id, production_id, archivo_path, vigente_desde, vigente_hasta)
-    select '00000000-0000-0000-0000-0000000174a1', pid, '00000000-0000-0000-0000-0000000174a1/contratos/yo.pdf', current_date, current_date from t174;
-    raise exception 'T6: no debió dejarle subir su propio contrato';
+    insert into contratos (user_id, archivo_path, ambito, vigente_desde, termino)
+    values ('00000000-0000-0000-0000-0000000174a1', '00000000-0000-0000-0000-0000000174a1/contratos/yo.pdf', 'empresa', current_date, 'indefinido');
+    raise exception 'T6: no debió insertar directo';
   exception when insufficient_privilege then null;
+  end;
+  begin
+    perform contrato_guardar('00000000-0000-0000-0000-0000000174a1', 'Yo', '00000000-0000-0000-0000-0000000174a1/contratos/yo.pdf',
+      'producciones', current_date, 'indefinido', null, array[(select pid from t174)]);
+    raise exception 'T6: el alumno no debió subir su contrato';
+  exception when raise_exception then if sqlerrm like 'T6:%' then raise; end if;
+  end;
+  reset role;
+
+  perform pg_temp.as_user('00000000-0000-0000-0000-0000000174b1');
+  if not has_casa('casa.personas') then
+    begin
+      perform contrato_guardar('00000000-0000-0000-0000-0000000174a1', 'Casa', '00000000-0000-0000-0000-0000000174a1/contratos/casa.pdf',
+        'casa', current_date, 'indefinido', null, null);
+      raise exception 'T6: sin Personas no debió subir uno de Casa DARF';
+    exception when raise_exception then if sqlerrm like 'T6:%' then raise; end if;
+    end;
+  end if;
+  -- "Hasta que cierre" no aplica a Casa DARF, y una fecha final antes de la inicial no se acepta.
+  begin
+    perform contrato_guardar('00000000-0000-0000-0000-0000000174a1', 'Mal', '00000000-0000-0000-0000-0000000174a1/contratos/mal.pdf',
+      'producciones', current_date, 'fecha', current_date - 1, array[(select pid from t174)]);
+    raise exception 'T6: fecha final inválida aceptada';
+  exception when raise_exception then if sqlerrm like 'T6:%' then raise; end if;
   end;
   reset role;
 end $$;

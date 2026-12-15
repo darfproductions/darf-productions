@@ -7,6 +7,8 @@ import { ESTADO_OFERTA, TIPO_CREDITO } from "@/lib/casting-rules";
 import { GENEROS, NIVEL_INCIDENCIA, TIPO_INCIDENCIA, edad, mesNombre, pesos } from "@/lib/member-rules";
 import { METODOS } from "@/lib/pago-rules";
 import { casa } from "@/lib/panel-nav";
+import { ContratosPersona } from "@/components/panel/ContratosPersona";
+import { getContratosDe, obrasParaContratos, signPersonales } from "@/lib/personales";
 import { estadoDoc, pestanaValida, pestanasFicha, porObra, type PersonaFicha } from "@/lib/persona-rules";
 import { requirePanel } from "@/lib/permissions";
 import { ASISTENCIA, fechaEnsayo, porcentaje } from "@/lib/rehearsal-rules";
@@ -58,6 +60,11 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
   const { data: dp } = casa(access, "casa.personas") ? await supabase.rpc("persona_datos", { uid }) : { data: null };
   const datos = dp as { con_creditos: boolean; fecha_nacimiento?: string | null; genero?: string | null; expediente_obra?: string | null } | null;
   const anios = datos?.con_creditos ? edad(datos.fecha_nacimiento ?? null) : null;
+  // 0174: contratos (con Casa DARF, la empresa o una o varias producciones). Los ve quien tiene Personas o expedientes.
+  const puedeCasa = access.isDirector || casa(access, "casa.personas");
+  const [contratos, obrasContrato] = await Promise.all([getContratosDe(uid), obrasParaContratos(access)]);
+  const urlsContratos = await signPersonales(contratos.map((c) => c.archivo_path));
+  const verContratos = puedeCasa || contratos.length > 0;
   const obrasActivas = (ficha?.obras ?? []).filter((o) => o.integrante && !o.baja_at);
   const docsPend = (ficha?.documentos ?? []).filter((d) => d.obligatorio && !d.entregado_at).length;
   const incVig = (ficha?.incidencias ?? []).filter((i) => !i.anulada_at).length;
@@ -172,6 +179,14 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
             </Card>
           )}
         </>
+      )}
+
+      {t === "obras" && verContratos && (
+        <Card id="contratos" className="scroll-mt-24 flex flex-col gap-3">
+          <h2 className="titular text-xl">Contratos</h2>
+          <p className="text-sm text-texto-2">Con una o varias producciones, con Casa DARF o con la empresa DARF Productions. La persona los ve en Mi cuenta.</p>
+          <ContratosPersona uid={uid} contratos={contratos.map((c) => ({ ...c, url: urlsContratos.get(c.archivo_path) }))} obras={obrasContrato} puedeCasa={puedeCasa} />
+        </Card>
       )}
 
       {t === "documentos" && ficha && (

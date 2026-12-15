@@ -32,16 +32,43 @@ export function listaFalta(xs: string[], max = 3): string {
   return `${xs.slice(0, max).join(", ")} y ${xs.length - max} más`;
 }
 
+export type Ambito = "producciones" | "casa" | "empresa";
+export type Termino = "fecha" | "cierre" | "indefinido";
+export type ObraContrato = { id: string; nombre: string; cerrada: boolean; cerrada_at: string | null };
+export type ContratoVista = {
+  id: string; titulo: string; archivo_path: string; ambito: Ambito; vigente_desde: string; termino: Termino;
+  vigente_hasta: string | null; created_at: string; obras: ObraContrato[]; puedo_editar?: boolean;
+};
+
+export const AMBITO: Record<Ambito, string> = {
+  producciones: "Producciones",
+  casa: "Casa DARF",
+  empresa: "DARF Productions (empresa)",
+};
+export const TERMINO: Record<Termino, string> = {
+  fecha: "Hasta una fecha",
+  cierre: "Hasta que cierre la producción",
+  indefinido: "Sin fecha de término",
+};
+
 export type Vigencia = "proximo" | "vigente" | "por_vencer" | "vencido";
 
 const dia = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico_City" }).format(d);
 
-/** Estado de un contrato según sus fechas (en hora de México). "Por vencer": le quedan 30 días o menos. */
-export function vigencia(desde: string, hasta: string, ahora: Date = new Date()): Vigencia {
+/**
+ * Estado de un contrato (en hora de México):
+ *   - antes de su inicio: "proximo";
+ *   - hasta una fecha: "vencido" después de esa fecha, "por_vencer" si le quedan 30 días o menos;
+ *   - hasta que cierre: "vencido" cuando ya cerraron todas sus producciones;
+ *   - sin fecha de término: "vigente".
+ */
+export function vigencia(c: Pick<ContratoVista, "vigente_desde" | "termino" | "vigente_hasta" | "obras">, ahora: Date = new Date()): Vigencia {
   const hoy = dia(ahora);
-  if (hoy < desde) return "proximo";
-  if (hoy > hasta) return "vencido";
-  const faltan = (Date.parse(`${hasta}T00:00:00Z`) - Date.parse(`${hoy}T00:00:00Z`)) / 86400_000;
+  if (hoy < c.vigente_desde) return "proximo";
+  if (c.termino === "cierre") return c.obras.length > 0 && c.obras.every((o) => o.cerrada) ? "vencido" : "vigente";
+  if (c.termino === "indefinido" || !c.vigente_hasta) return "vigente";
+  if (hoy > c.vigente_hasta) return "vencido";
+  const faltan = (Date.parse(`${c.vigente_hasta}T00:00:00Z`) - Date.parse(`${hoy}T00:00:00Z`)) / 86400_000;
   return faltan <= 30 ? "por_vencer" : "vigente";
 }
 
@@ -52,8 +79,23 @@ export const VIGENCIA: Record<Vigencia, { label: string; cls: string }> = {
   vencido: { label: "Vencido", cls: "bg-white/10 text-texto-2" },
 };
 
-/** "1 de enero de 2027 al 30 de junio de 2027" */
-export function textoVigencia(desde: string, hasta: string): string {
-  const f = (s: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${s}T00:00:00Z`));
-  return `${f(desde)} al ${f(hasta)}`;
+const fechaLarga = (s: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${s.slice(0, 10)}T00:00:00Z`));
+
+/** "Del 1 de enero de 2027 al 30 de junio de 2027" · "Desde el 1 de enero de 2027 hasta que cierre Grease" · "Desde … sin fecha de término" */
+export function textoVigencia(c: Pick<ContratoVista, "vigente_desde" | "termino" | "vigente_hasta" | "obras">): string {
+  const desde = fechaLarga(c.vigente_desde);
+  if (c.termino === "fecha" && c.vigente_hasta) return `Del ${desde} al ${fechaLarga(c.vigente_hasta)}`;
+  if (c.termino === "cierre") {
+    const cerro = c.obras.length > 0 && c.obras.every((o) => o.cerrada);
+    const ultimo = c.obras.map((o) => o.cerrada_at).filter((x): x is string => !!x).sort().pop();
+    if (cerro && ultimo) return `Del ${desde} al ${fechaLarga(ultimo)} (cerró ${c.obras.length === 1 ? "la producción" : "la última producción"})`;
+    return `Desde el ${desde} hasta que ${c.obras.length === 1 ? `cierre ${c.obras[0].nombre}` : "cierren sus producciones"}`;
+  }
+  return `Desde el ${desde}, sin fecha de término`;
+}
+
+/** "Grease, Madrigal y Showman" · "Casa DARF" · "DARF Productions (empresa)" */
+export function textoAmbito(c: Pick<ContratoVista, "ambito" | "obras">): string {
+  if (c.ambito !== "producciones") return AMBITO[c.ambito];
+  return listaFalta(c.obras.map((o) => o.nombre), 4) || "Producciones";
 }
