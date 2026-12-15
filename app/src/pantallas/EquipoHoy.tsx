@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { can } from "@/lib/panel-nav";
 import { pendienteHref, pendienteTexto } from "@/lib/panel-home-rules";
 import { Icono } from "~/componentes/Icono";
@@ -16,6 +16,7 @@ const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric"
 export function EquipoHoy() {
   const { acceso, equipo } = useEquipo();
   const { sesion } = useSesion();
+  const navegar = useNavigate();
   const { datos, error, cargando } = useCarga(() => (acceso ? leerHoy(acceso) : Promise.resolve(null)), [acceso]);
 
   if (!equipo) {
@@ -57,13 +58,13 @@ export function EquipoHoy() {
             <h2 className="titulo-seccion">Por hacer</h2>
             <div className="tarjeta lista">
               {datos.pendientes.slice(0, 12).map((p, i) => (
-                <button key={`${p.tipo}-${p.production_id}-${p.ref_id ?? i}`} className="fila" onClick={() => abrirWeb(pendienteHref(p))}>
+                <button key={`${p.tipo}-${p.production_id}-${p.ref_id ?? i}`} className="fila" onClick={() => (p.tipo === "ordenes" && p.production_id ? navegar(`/equipo/ventas/${p.production_id}`) : abrirWeb(pendienteHref(p)))}>
                   <span style={{ minWidth: 30, height: 30, borderRadius: 15, padding: "0 8px", background: "var(--acento)", color: "#ffffff", fontSize: 13, fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{p.n}</span>
                   <span className="crece" style={{ display: "flex", flexDirection: "column" }}>
                     <span>{pendienteTexto(p)}</span>
                     {p.production_id && <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>{datos.nombre.get(p.production_id) ?? ""}</span>}
                   </span>
-                  <Icono nombre="externo" tamano={16} />
+                  <Icono nombre={p.tipo === "ordenes" ? "derecha" : "externo"} tamano={16} />
                 </button>
               ))}
             </div>
@@ -82,6 +83,20 @@ export function EquipoHoy() {
                     <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>{fecha(f.starts_at)}{f.venue ? ` · ${f.venue}` : ""}</span>
                   </span>
                 </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {datos && acceso && datos.obras.some((o) => can(acceso, o.id, "ventas.ver")) && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Ventas</h2>
+            <div className="tarjeta lista">
+              {datos.obras.filter((o) => can(acceso, o.id, "ventas.ver")).map((o) => (
+                <Link key={o.id} to={`/equipo/ventas/${o.id}`} className="fila">
+                  <span className="crece">{o.nombre}</span>
+                  <Icono nombre="derecha" tamano={16} />
+                </Link>
               ))}
             </div>
           </section>

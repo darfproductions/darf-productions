@@ -14,6 +14,7 @@ import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Notificaciones } from "~/pantallas/Notificaciones";
 import { Credencial } from "~/pantallas/Credencial";
 import { EquipoHoy } from "~/pantallas/EquipoHoy";
+import { Ventas } from "~/pantallas/Ventas";
 import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
 import { EditarPerfil, MisEventos, MisVentas, Transacciones } from "~/pantallas/CuentaSecciones";
@@ -83,6 +84,7 @@ function Marco() {
         <Route path="/equipo" element={<EquipoHoy />} />
         <Route path="/equipo/puerta/:pid" element={<Puerta />} />
         <Route path="/equipo/ensayo/:rid" element={<PasarLista />} />
+        <Route path="/equipo/ventas/:pid" element={<Ventas />} />
         <Route path="/acceso" element={<Acceso />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
