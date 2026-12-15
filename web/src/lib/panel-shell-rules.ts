@@ -77,6 +77,7 @@ export function obraDeRuta(pathname: string): string | null {
 /** Lo de la empresa en el menú: las secciones generales del panel (menos Inicio), con su ícono. */
 const EMPRESA: Record<string, { label: string; icono: IconoNombre }> = {
   obras: { label: "Obras y talleres", icono: "mascaras" },
+  academy: { label: "DARF Academy", icono: "estrella" },
   personas: { label: "Personas", icono: "personas" },
   ventas: { label: "Ventas de todas las obras", icono: "boleto" },
   eventos: { label: "Eventos y showcases", icono: "estrella" },

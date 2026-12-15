@@ -44,10 +44,10 @@ describe("pestañas de la obra", () => {
 });
 
 describe("menú del panel (esqueleto nuevo, 0138)", () => {
-  it("taquilla: Hoy, Mis obras, Ventas y Eventos; un juez: Hoy y Mis obras; el Director, las nueve (0149: Honorarios; 0177: Empleados y nómina)", () => {
+  it("taquilla: Hoy, Mis obras, Ventas y Eventos; un juez: Hoy y Mis obras; el Director, las diez (0149: Honorarios; 0177: Empleados y nómina; 0187: DARF Academy)", () => {
     expect(globalSections(taquillaMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Ventas", "Eventos y showcases"]);
     expect(globalSections(juezMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras"]);
-    expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Personas", "Ventas", "Eventos y showcases", "Sitio", "Empleados y nómina", "Honorarios", "Ajustes"]);
+    expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "DARF Academy", "Personas", "Ventas", "Eventos y showcases", "Sitio", "Empleados y nómina", "Honorarios", "Ajustes"]);
   });
   it("subpestañas según permisos", () => {
     const t = panelMenu(taquillaMM);

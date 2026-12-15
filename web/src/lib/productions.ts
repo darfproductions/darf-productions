@@ -9,6 +9,7 @@ export { themeProblems, themeStyle, type ProductionTheme } from "@/lib/themes";
 import { clasificar, elegirPortada, ordenarObras, type ConEstado, type Featured } from "@/lib/home-rules";
 import { mayus } from "@/lib/dates";
 import { asientosOcupados } from "@/lib/ocupados";
+import { esDeAcademy, saleEnProductions } from "@/lib/academy-rules";
 import { elegir, POSTER_COLUMNS, type PosterColumns, type Uso } from "@/lib/poster";
 
 // ─── Datos de producciones ────────────────────────────────────────────────
@@ -39,6 +40,10 @@ export type Production = KitColumns & PosterColumns & {
   destacada?: boolean;
   created_at: string;
   estado: string;
+  /** 0177/0187: DARF Productions o DARF Academy, si una de Academy sale también en Productions, y su grupo. */
+  empresa?: string;
+  academy_en_productions?: boolean;
+  academy_grupo?: string | null;
 };
 
 const PUBLIC_STATES = ["publicada", "archivada"];
@@ -92,7 +97,7 @@ export type ZonePrice = { nombre: string; price: number; /** Color de la zona en
   /** Lo que incluye la zona además del lugar (0122). */ beneficios?: BeneficioCorto[] };
 
 const PRODUCTION_COLUMNS =
-  `id, nombre, venue, temporada, price, on_sale, concluded, destacada, created_at, estado, frase, color_fondo, color_superficie, color_texto, color_acento, logo_path, ambiente_path, icono_path, funciones_publicadas, modo_venta, mostrar_precios, mostrar_total, ${POSTER_COLUMNS}` as const;
+  `id, nombre, venue, temporada, price, on_sale, concluded, destacada, created_at, estado, frase, color_fondo, color_superficie, color_texto, color_acento, logo_path, ambiente_path, icono_path, funciones_publicadas, modo_venta, mostrar_precios, mostrar_total, empresa, academy_en_productions, academy_grupo, ${POSTER_COLUMNS}` as const;
 
 export type PublicProduction = ConEstado<Production>;
 
@@ -100,6 +105,8 @@ export type HomeData = {
   /** Cartelera → Próximamente → Archivo (ver home-rules.ts). */
   productions: PublicProduction[];
   featured: Featured<Production> | null;
+  /** 0187: las obras de DARF Academy (todas; las que salen también en Productions están en las dos listas). */
+  academy: PublicProduction[];
 };
 
 // Las tres lecturas de la portada y la cartelera son públicas: se guardan 60 s (lib/supabase/publico.ts). Lo que
@@ -121,8 +128,10 @@ export const getHomeData = cache(async function getHomeData(): Promise<HomeData>
   const conPrecio = prods.map((p) => ({ ...p, price: minimo.get(p.id) ?? 0 }));
   // 0120: funciones sin publicar no cuentan (ni para el equipo con sesión): sin fechas ni cuenta regresiva.
   const publicadas = new Set(conPrecio.filter((p) => p.funciones_publicadas !== false).map((p) => p.id));
-  const productions = ordenarObras(clasificar(conPrecio, perfs.filter((f) => publicadas.has(f.production_id))));
-  return { productions, featured: elegirPortada(productions) };
+  const todas = ordenarObras(clasificar(conPrecio, perfs.filter((f) => publicadas.has(f.production_id))));
+  // 0187: en DARF Productions solo las suyas y las de Academy con "Mostrar también en DARF Productions".
+  const productions = todas.filter(saleEnProductions);
+  return { productions, featured: elegirPortada(productions), academy: todas.filter(esDeAcademy) };
 });
 
 /** La obra, sus funciones y precios. La página pública la lee como visitante y guardada 60 s (también la piden el

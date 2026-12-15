@@ -359,7 +359,7 @@ export function tabActiva(grupos: GrupoTabs[], sub: string): { grupo: GrupoObra 
 export type Section = { href: string; label: string };
 
 export type NavSection = {
-  id: "hoy" | "obras" | "personas" | "ventas" | "eventos" | "sitio" | "nomina" | "honorarios" | "ajustes";
+  id: "hoy" | "obras" | "academy" | "personas" | "ventas" | "eventos" | "sitio" | "nomina" | "honorarios" | "ajustes";
   label: string;
   /** A dónde lleva la sección (su primera subpestaña). */
   href: string;
@@ -397,6 +397,10 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
   if (hasAuditionAccess(a)) obras.push({ href: "/panel/audiciones", label: "Audiciones" });
   if (obras.length) out.push({ id: "obras", label: "Mis obras", href: obras[0].href, subs: obras, match: ["/panel/producciones", "/panel/audiciones"] });
   // Personas y Ajustes: cada subpestaña con su permiso de Casa DARF (0102).
+  // DARF Academy (0187): solo Casa DARF mientras se construye.
+  if (esCasa(a)) {
+    out.push({ id: "academy", label: "DARF Academy", href: "/panel/academy", subs: [{ href: "/panel/academy", label: "DARF Academy" }], match: ["/panel/academy"] });
+  }
   const personas: Section[] = [
     ...(casa(a, "casa.personas") ? [{ href: "/panel/personas", label: "Directorio" }, { href: "/panel/cumpleanos", label: "Cumpleaños" }] : []),
     // 0105: el equipo de la empresa es Casa DARF (Ajustes); aquí queda su portal (avisos, material, juntas).
