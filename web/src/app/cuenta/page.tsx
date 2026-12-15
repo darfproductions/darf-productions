@@ -29,7 +29,10 @@ import { AvatarUpload } from "./AvatarUpload";
 import { MiCredencial } from "@/components/credencial/MiCredencial";
 import { BarraLealtad } from "@/components/credencial/BarraLealtad";
 import { ActionForm } from "@/components/panel/ActionForm";
-import { getMiCredencial } from "@/lib/credencial";
+import { getMiCredencial, getMiCredencialAcademy } from "@/lib/credencial";
+import { CredencialAcademy } from "@/components/academy/CredencialAcademy";
+import { getAcademyPublica, puedeVerAcademy } from "@/lib/academy";
+import { getPanelAccess } from "@/lib/permissions";
 import { paseCredencial } from "@/lib/credencial-rules";
 import { avatarUrl } from "@/lib/avatar";
 import { GuardarSinConexion } from "@/components/pwa/SinConexion";
@@ -158,6 +161,9 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
 
   // Mis audiciones (0036): solo las propias; QR mientras no haya llegado.
   const [audiciones, invitaciones, ofertas, misObras, sinLeer, misVentas, miEquipo, equipoPend, notis, notisNuevas, credencial, ensayosEq, miComision] = await resto;
+  // 0190: la credencial de alumno de DARF Academy (mientras Academy no esté abierta, solo la ve Casa DARF).
+  const credAcademyRaw = await getMiCredencialAcademy();
+  const credAcademy = credAcademyRaw && puedeVerAcademy(await getAcademyPublica(), await getPanelAccess(session)) ? credAcademyRaw : null;
   const misEnsayosEquipo = (ensayosEq.data ?? []) as MiEnsayoEquipo[];
   // 0114: regalo de cumpleaños del Club Fan (solo el del mes en curso y si aún no se usó).
   const mesMx = new Intl.DateTimeFormat("es-MX", { timeZone: "America/Mexico_City", year: "numeric", month: "numeric" }).formatToParts(new Date());
@@ -555,6 +561,7 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
 
         <aside className="order-2 flex flex-col gap-6 lg:order-none lg:col-span-4 lg:self-start">
           {credencial && <div id="credencial" className="scroll-mt-24"><MiCredencial c={credencial} wallet={wallet} /></div>}
+          {credAcademy && <div id="credencial-academy" className="scroll-mt-24"><CredencialAcademy c={credAcademy} /></div>}
           {credencial?.lealtad ? <BarraLealtad n={credencial.lealtad} /> : null}
           {credencial?.socio && (
             <section aria-labelledby="club" className="flex flex-col gap-2 rounded-2xl bg-telon p-6">
