@@ -56,4 +56,23 @@ describe("directorio de personas", () => {
     expect(k(l.elenco)).toEqual(["p:p1", "p:p2"]);
     expect(k(l.cuentas)).toEqual(["u:u2"]);
   });
+
+  it("0185: el equipo sin obra vigente pasa a inactivos y no a Demás cuentas; si vuelve a una obra, regresa", () => {
+    const fx: FichaPersona[] = [
+      { id: "p1", profile_id: "u1", nombre: "Ana", email: null, obras: ["HSM"], creditos: 1, equipo: true },
+      { id: "p2", profile_id: "u2", nombre: "Beto", email: null, obras: ["Showman"], creditos: 1, equipo: true },
+      { id: "p3", profile_id: "u3", nombre: "Caro", email: null, obras: ["MM"], creditos: 1, equipo: true },
+    ];
+    const cx: CuentaUsuario[] = [{ id: "u4", email: "staff@x.mx", nombre: "Staff", rol: "fan" }];
+    const filas = unirDirectorio(fx, cx, "todos", { u3: ["Finanzas"] }, new Set(), new Set(["u4"]));
+    const k = (xs: { key: string }[]) => xs.map((x) => x.key);
+    const l = listasDirectorio(filas, new Set(), { personas: new Set(["p2"]), cuentas: new Set() });
+    expect(k(l.equipo)).toEqual(["p:p2"]);
+    // Caro está en Casa DARF: no es ex trabajadora aunque su obra concluyó (sale en Casa DARF, no en el equipo).
+    expect(k(l.inactivos)).toEqual(["p:p1", "u:u4"]);
+    expect(k(l.cuentas)).toEqual([]);
+    const otra = listasDirectorio(filas, new Set(), { personas: new Set(["p1", "p2"]), cuentas: new Set(["u4"]) });
+    expect(k(otra.inactivos)).toEqual([]);
+    expect(k(otra.equipo)).toEqual(["p:p1", "p:p2", "u:u4"]);
+  });
 });

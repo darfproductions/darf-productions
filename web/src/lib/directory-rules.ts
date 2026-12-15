@@ -93,26 +93,32 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
     .sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
 }
 
-export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "cuentas";
+export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "inactivos" | "cuentas";
 export const LISTAS: { id: ListaDirectorio; titulo: string; ayuda: string }[] = [
   { id: "casa", titulo: "Casa DARF", ayuda: "Quienes tienen un puesto en Casa DARF. Los ve toda la empresa." },
   { id: "empresa", titulo: "Empleados de DARF", ayuda: "Personal de DARF Productions y DARF Academy (no de una obra). Se dan de alta en Empleados y nómina." },
   { id: "equipo", titulo: "Producción, staff y maestros", ayuda: "Equipos de alguna obra, taller o producción: creativos, producción, crew, técnicos y quien tiene acceso con un puesto." },
   { id: "elenco", titulo: "Elenco", ayuda: "Quienes han estado en el reparto o ensamble de alguna obra o taller." },
+  { id: "inactivos", titulo: "Ex trabajadores (inactivos)", ayuda: "Fueron del equipo de obras que ya concluyeron. Si entran a una obra nueva, vuelven a estar activos solos." },
   { id: "cuentas", titulo: "Demás cuentas", ayuda: "Todas las demás cuentas: público, compradores de boletos y registros." },
 ];
 
 /** Reparte el directorio en listas. Una persona puede estar en varias (elenco y staff, por ejemplo);
- *  "Demás cuentas" son quienes no caen en ninguna otra. `empleados`: cuentas dadas de alta como empleado de la empresa. */
-export function listasDirectorio(filas: FilaDirectorio[], empleados: Set<string> = new Set()): Record<ListaDirectorio, FilaDirectorio[]> {
-  const r: Record<ListaDirectorio, FilaDirectorio[]> = { casa: [], empresa: [], equipo: [], elenco: [], cuentas: [] };
+ *  "Demás cuentas" son quienes no caen en ninguna otra. `empleados`: cuentas dadas de alta como empleado de la empresa.
+ *  `activos` (0185): fichas y cuentas con equipo en una obra vigente. Si no se pasa, todo el equipo cuenta como activo.
+ *  Quien fue del equipo pero ya no está en ninguna obra vigente (y no es de Casa DARF ni empleado) va a "inactivos". */
+export function listasDirectorio(filas: FilaDirectorio[], empleados: Set<string> = new Set(), activos?: { personas: Set<string>; cuentas: Set<string> }): Record<ListaDirectorio, FilaDirectorio[]> {
+  const r: Record<ListaDirectorio, FilaDirectorio[]> = { casa: [], empresa: [], equipo: [], elenco: [], inactivos: [], cuentas: [] };
   for (const f of filas) {
     const enCasa = f.casa.length > 0;
     const enEmpresa = !!f.userId && empleados.has(f.userId);
+    const activo = !activos || (!!f.personId && activos.personas.has(f.personId)) || (!!f.userId && activos.cuentas.has(f.userId));
+    const inactivo = f.equipo && !activo && !enCasa && !enEmpresa;
     if (enCasa) r.casa.push(f);
     if (enEmpresa) r.empresa.push(f);
-    if (f.equipo) r.equipo.push(f);
+    if (f.equipo && activo) r.equipo.push(f);
     if (f.elenco) r.elenco.push(f);
+    if (inactivo) r.inactivos.push(f);
     if (!enCasa && !enEmpresa && !f.equipo && !f.elenco) r.cuentas.push(f);
   }
   return r;
