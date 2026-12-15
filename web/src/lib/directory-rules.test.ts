@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filtroValido, unirDirectorio, type CuentaUsuario, type FichaPersona } from "./directory-rules";
+import { filtroValido, listasDirectorio, unirDirectorio, type CuentaUsuario, type FichaPersona } from "./directory-rules";
 
 const fichas: FichaPersona[] = [
   { id: "p1", profile_id: "u1", nombre: "Ána López", email: "ana@x.mx", obras: ["Showman"], creditos: 2 },
@@ -34,5 +34,26 @@ describe("directorio de personas", () => {
     expect(filtroValido("vacias")).toBe("vacias");
     expect(filtroValido("x")).toBe("todos");
     expect(filtroValido("equipo")).toBe("equipo");
+  });
+  it("reparte en listas: casa, empresa, equipo, elenco y demás cuentas", () => {
+    const fx: FichaPersona[] = [
+      { id: "p1", profile_id: "u1", nombre: "Ana", email: null, obras: ["Showman"], creditos: 2, elenco: true, equipo: true },
+      { id: "p2", profile_id: null, nombre: "Beto", email: null, obras: ["MM"], creditos: 1, elenco: true },
+    ];
+    const cx: CuentaUsuario[] = [
+      { id: "u1", email: "ana@x.mx", nombre: "Ana", rol: "fan" },
+      { id: "u2", email: "carla@x.mx", nombre: "Carla", rol: "fan" },
+      { id: "u3", email: "dir@x.mx", nombre: "Dir", rol: "admin" },
+      { id: "u4", email: "eva@x.mx", nombre: "Eva", rol: "fan" },
+      { id: "u5", email: "staff@x.mx", nombre: "Staff", rol: "fan" },
+    ];
+    const filas = unirDirectorio(fx, cx, "todos", { u3: ["Director"] }, new Set(), new Set(["u5"]));
+    const l = listasDirectorio(filas, new Set(["u4"]));
+    const k = (xs: { key: string }[]) => xs.map((x) => x.key);
+    expect(k(l.casa)).toEqual(["u:u3"]);
+    expect(k(l.empresa)).toEqual(["u:u4"]);
+    expect(k(l.equipo)).toEqual(["p:p1", "u:u5"]);
+    expect(k(l.elenco)).toEqual(["p:p1", "p:p2"]);
+    expect(k(l.cuentas)).toEqual(["u:u2"]);
   });
 });
