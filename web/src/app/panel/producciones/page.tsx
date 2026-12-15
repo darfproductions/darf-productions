@@ -19,9 +19,9 @@ export default async function PanelProductions({ searchParams }: PageProps<"/pan
   const borrada = (await searchParams).borrada === "1";
   const access = await requirePanel("/panel/producciones");
   const [obras, home] = await Promise.all([listPanelProductions(access.isDirector ? undefined : myProductionIds(access)), getHomeData()]);
-  const estadoPub = new Map(home.productions.map((p) => [p.id, p.estadoPublico]));
+  const estadoPub = new Map([...home.productions, ...home.academy].map((p) => [p.id, p.estadoPublico]));
   // Póster oficial (0093): con la destacada 16:9 o 4:3 limpia, la portada se ve con el póster.
-  const conPoster = new Set(home.productions.filter((p) => elegir(p, "destacada")).map((p) => p.id));
+  const conPoster = new Set([...home.productions, ...home.academy].filter((p) => elegir(p, "destacada")).map((p) => p.id));
   const portada = home.featured?.production ?? null;
   const destacada = obras.find((p) => p.destacada) ?? null;
 
