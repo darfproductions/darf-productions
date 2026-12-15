@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AcademyBarra } from "@/components/academy/AcademyBarra";
 import { getAcademyPublica, puedeVerAcademy } from "@/lib/academy";
+import { listOpenAuditionsFor } from "@/lib/auditions";
 import { ACADEMY, GRUPOS_ACADEMY, grupoAcademy } from "@/lib/academy-rules";
 import { getSession } from "@/lib/auth";
 import { ETIQUETA_ESTADO } from "@/lib/home-rules";
@@ -20,6 +21,8 @@ export default async function Academy() {
   if (!puedeVerAcademy(publica, access)) notFound();
   const { academy } = await getHomeData();
   const vigentes = academy.filter((p) => p.estadoPublico !== "archivo");
+  // Fase 2: cada taller con su audición abierta (inscripción en línea).
+  const audiciones = await Promise.all(vigentes.map((p) => listOpenAuditionsFor(p.id)));
 
   return (
     <main style={{ background: ACADEMY.hueso, color: ACADEMY.sala }} className="min-h-dvh pb-24">
@@ -49,7 +52,7 @@ export default async function Academy() {
         <p className="mb-8 text-[#4a4357]">Cada taller monta su propia obra. Elige el de tu grupo.</p>
         {vigentes.length ? (
           <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {vigentes.map((p) => <li key={p.id}><TallerCard p={p} /></li>)}
+            {vigentes.map((p, i) => <li key={p.id}><TallerCard p={p} audicion={audiciones[i][0] ?? null} /></li>)}
           </ul>
         ) : <p className="rounded-2xl bg-white p-6 text-[#4a4357]">Pronto anunciamos los talleres del próximo ciclo.</p>}
       </section>
@@ -85,25 +88,32 @@ function Cinta({ fondo, texto, giro = -3, children }: { fondo: string; texto: st
   );
 }
 
-function TallerCard({ p }: { p: PublicProduction }) {
+function TallerCard({ p, audicion }: { p: PublicProduction; audicion: { id: string; titulo: string } | null }) {
   const t = getTheme(p);
   const poster = posterUrl(p, "tarjeta-celular") ?? posterUrl(p, "destacada");
   const g = grupoAcademy(p);
   const grupo = g ? GRUPOS_ACADEMY[g] : null;
   return (
-    <Link href={`/academy/${p.id}`} className="group block overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
-      <div className="relative aspect-[3/4] overflow-hidden" style={{ background: t?.fondo ?? ACADEMY.sala }}>
-        {poster ? <Image src={poster.url} alt={p.nombre} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-          : t ? <Image src={t.logo} alt={p.nombre} fill sizes="30vw" className="object-contain p-10" /> : null}
-        {grupo && <span className="absolute left-3 top-3 -rotate-3 px-3 py-1 text-xs font-black uppercase italic" style={{ background: grupo.fondo, color: grupo.texto }}>{grupo.label} · {grupo.edades}</span>}
-      </div>
-      <div className="flex items-center justify-between gap-3 p-4">
-        <div>
-          <p className="text-lg font-extrabold leading-tight">{p.nombre}</p>
-          <p className="text-sm text-[#4a4357]">{ETIQUETA_ESTADO[p.estadoPublico]}</p>
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm transition hover:shadow-lg">
+      <Link href={`/academy/${p.id}`} className="block">
+        <div className="relative aspect-[3/4] overflow-hidden" style={{ background: t?.fondo ?? ACADEMY.sala }}>
+          {poster ? <Image src={poster.url} alt={p.nombre} fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+            : t ? <Image src={t.logo} alt={p.nombre} fill sizes="30vw" className="object-contain p-10" /> : null}
+          {grupo && <span className="absolute left-3 top-3 -rotate-3 px-3 py-1 text-xs font-black uppercase italic" style={{ background: grupo.fondo, color: grupo.texto }}>{grupo.label} · {grupo.edades}</span>}
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#4a4357]">Presentado por<br />DARF Productions</span>
-      </div>
-    </Link>
+        <div className="flex items-center justify-between gap-3 p-4">
+          <div>
+            <p className="text-lg font-extrabold leading-tight">{p.nombre}</p>
+            <p className="text-sm text-[#4a4357]">{ETIQUETA_ESTADO[p.estadoPublico]}</p>
+          </div>
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#4a4357]">Presentado por<br />DARF Productions</span>
+        </div>
+      </Link>
+      {audicion && (
+        <Link href={`/audiciones/${audicion.id}`} className="mx-4 mb-4 mt-auto flex items-center justify-between gap-2 rounded-full px-5 py-2.5 text-sm font-black uppercase tracking-[0.08em]" style={{ background: ACADEMY.mandarina, color: ACADEMY.sala }}>
+          Audición abierta · Inscríbete <span aria-hidden="true">&rsaquo;</span>
+        </Link>
+      )}
+    </article>
   );
 }

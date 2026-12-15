@@ -27,6 +27,8 @@ import { TIPO_LUGAR, bloquesPortal, etiquetaProximo, hitosPendientes, proximoEve
 import { cancelRequest, confirmarVoy, markRead } from "./actions";
 import { RequestForm, type EnsayoOpcion, type EquipoOpcion } from "./RequestForm";
 import { createClient } from "@/lib/supabase/server";
+import { getAcademyComoPagar } from "@/lib/academy";
+import { esDeAcademy } from "@/lib/academy-rules";
 import { isoMx, partesMx } from "@/lib/dates";
 import { mayus } from "@/lib/dates";
 import { MiniAction } from "@/components/panel/MiniAction";
@@ -72,6 +74,9 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
     supabase.from("rehearsal_confirmations").select("rehearsal_id").eq("user_id", session.userId),
   ]);
   const tolerancia = await toleranciaMin(id);
+  // 0188: los alumnos de DARF Academy ven cómo se paga la mensualidad (transferencia o efectivo).
+  const [empRes, comoPagar] = await Promise.all([supabase.from("productions").select("empresa").eq("id", id).maybeSingle(), getAcademyComoPagar(supabase)]);
+  const pagoAcademy = esDeAcademy((empRes.data ?? {}) as { empresa?: string | null }) && (comoPagar.transferencia || comoPagar.efectivo) ? comoPagar : null;
   const [rub, misEvals] = await Promise.all([getRubric(id), getEvaluations(id, { uid: session.userId })]);
   const evaluaciones = await Promise.all(
     rub.periodos.filter((p) => p.publicado_at && misEvals.some((e) => e.period_id === p.id)).map(async (p) => {
@@ -354,6 +359,15 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
                     ))}
                   </ul>
                 </details>
+              )}
+              {pagoAcademy && !d.terms.beca && (
+                <div className="rounded-xl border border-[#FF7A1A]/40 bg-[#FF7A1A]/10 p-4 text-sm">
+                  <p className="font-bold text-[#FFB27A]">Cómo pagar tu mensualidad</p>
+                  <div className="mt-2 grid gap-3 md:grid-cols-2">
+                    {pagoAcademy.transferencia && <div><p className={sub}>Transferencia</p><p className="whitespace-pre-line">{pagoAcademy.transferencia}</p></div>}
+                    {pagoAcademy.efectivo && <div><p className={sub}>Efectivo</p><p className="whitespace-pre-line">{pagoAcademy.efectivo}</p></div>}
+                  </div>
+                </div>
               )}
               <p className="text-xs text-texto-3">Los pagos los registra la producción. Si ya pagaste, manda tu comprobante en <a href="?nueva=pago#pedir" className="font-bold text-violeta-claro underline">Pedir o avisar</a>; si ves algo que no coincide, mándales un «Tema de pagos».</p>
             </div>

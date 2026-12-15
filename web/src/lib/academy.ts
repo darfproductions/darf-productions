@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { publico } from "@/lib/supabase/publico";
 import { esCasa } from "@/lib/panel-nav";
 import type { PanelAccessData } from "@/lib/panel-nav";
@@ -13,4 +14,11 @@ export const getAcademyPublica = publico("academy", async (supabase): Promise<bo
 /** Quién ve la sección: todos si está abierta; si no, solo Casa DARF. */
 export function puedeVerAcademy(publica: boolean, access: PanelAccessData | null): boolean {
   return publica || (!!access && esCasa(access));
+}
+
+/** 0188: cómo se paga la mensualidad de Academy. Solo lo leen cuentas con sesión (sin caché pública). */
+export async function getAcademyComoPagar(supabase: SupabaseClient): Promise<{ transferencia: string | null; efectivo: string | null }> {
+  const { data } = await supabase.from("academy_pago").select("transferencia, efectivo").maybeSingle();
+  const d = data as { transferencia: string | null; efectivo: string | null } | null;
+  return { transferencia: d?.transferencia ?? null, efectivo: d?.efectivo ?? null };
 }

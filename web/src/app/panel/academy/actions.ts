@@ -31,3 +31,14 @@ export async function guardarObraAcademy(_p: State, f: FormData): Promise<State>
   if (error) return { ok: false, message: error.message };
   return listo("Guardado.");
 }
+
+// 0188: cómo pagan la mensualidad los alumnos de Academy (transferencia o efectivo).
+export async function guardarComoPagar(_p: State, f: FormData): Promise<State> {
+  const { error } = await (await createClient()).rpc("academy_como_pagar", {
+    p_transferencia: String(f.get("transferencia") ?? ""), p_efectivo: String(f.get("efectivo") ?? ""),
+  });
+  if (error) return { ok: false, message: error.message };
+  revalidatePath("/panel/academy");
+  revalidatePath("/cuenta/produccion/[id]", "page");
+  return { ok: true, message: "Guardado. Los alumnos de Academy lo ven junto a sus pagos." };
+}
