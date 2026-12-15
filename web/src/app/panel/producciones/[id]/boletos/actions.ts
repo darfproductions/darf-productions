@@ -282,20 +282,20 @@ export async function saveVentaAjustes(_p: TicketState, f: FormData): Promise<Ti
   return { ok: true, message: publicadas ? "Guardado. Las funciones se ven en la página." : "Guardado. Las funciones están ocultas: el público no ve fechas ni cuenta regresiva." };
 }
 
-/** 0128: si los apartados de la página se cancelan solos y en cuánto tiempo. */
+/** 0128 + 0179: plazo para pagar los apartados de la obra y si se cancelan solos o solo avisan. */
 export async function saveApartados(_p: TicketState, f: FormData): Promise<TicketState> {
   const pid = String(f.get("pid"));
   const vence = f.get("vence") === "on";
   const horas = horasDePlazo(Number(f.get("plazo")), f.get("unidad") === "dias" ? "dias" : "horas");
-  if (vence && horas == null) return { ok: false, message: "El plazo va de 1 hora a 30 días (número entero)." };
+  if (horas == null) return { ok: false, message: "El plazo va de 1 hora a 30 días (número entero)." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("obra_apartados", { pid, p_vence: vence, p_horas: horas ?? 24 });
+  const { data, error } = await supabase.rpc("obra_apartados", { pid, p_vence: vence, p_horas: horas });
   if (error) return { ok: false, message: mensajeError(error) };
   refresh(pid);
   const n = Number(data ?? 0);
   return { ok: true, message: vence
-    ? `Guardado: los apartados se cancelan solos si no se pagan en ${textoPlazo(horas!)}.${n ? ` ${n === 1 ? "1 apartado pendiente tomó" : `${n} apartados pendientes tomaron`} ese plazo.` : ""}`
-    : `Guardado: los apartados ya no se cancelan solos; se quedan hasta que los apruebes o canceles.${n ? ` ${n === 1 ? "1 apartado pendiente dejó" : `${n} apartados pendientes dejaron`} de vencer.` : ""}` };
+    ? `Guardado: los apartados se cancelan solos si no se pagan en ${textoPlazo(horas)}.${n ? ` ${n === 1 ? "1 apartado pendiente tomó" : `${n} apartados pendientes tomaron`} ese plazo.` : ""}`
+    : `Guardado: hay ${textoPlazo(horas)} para pagar y los apartados no se cancelan solos; al vencer le llega un aviso al equipo de ventas.${n ? ` ${n === 1 ? "1 apartado pendiente dejó" : `${n} apartados pendientes dejaron`} de vencer.` : ""}` };
 }
 
 /** 0118: fechas de preventa de la obra; se ponen a las funciones que siguen a la obra. */

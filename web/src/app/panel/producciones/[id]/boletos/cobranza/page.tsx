@@ -49,7 +49,7 @@ export default async function Cobranza({ params, searchParams }: PageProps<"/pan
       <SelectorFuncion base={`${base}/cobranza`} funciones={funciones.filter((f) => !f.cancelada_at)} actual={funcion} />
       <div className="grid gap-3 sm:grid-cols-3">
         <Dato titulo="Apartados por cobrar" valor={apartados.length} nota={`${apartados.reduce((s, o) => s + o.lugares, 0)} lugares`} tono={apartados.length ? "aviso" : "bien"} />
-        <Dato titulo="Dinero por cobrar" valor={pesos(apartados.reduce((s, o) => s + o.total, 0))} nota={plan.config?.fecha_limite_pago ? `Fecha límite general: ${fechaLarga(plan.config.fecha_limite_pago)}` : "Sin fecha límite general (ponla en Configuración)"} />
+        <Dato titulo="Dinero por cobrar" valor={pesos(apartados.reduce((s, o) => s + o.total, 0))} nota="Cada apartado tiene su fecha límite (el plazo se cambia en Configuración)" />
         <Dato titulo="Sin contactar" valor={sinContacto} nota="Apartados a los que nadie les ha escrito" tono={sinContacto ? "mal" : undefined} />
       </div>
 

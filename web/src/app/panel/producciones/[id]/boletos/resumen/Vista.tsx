@@ -59,7 +59,7 @@ export function ResumenVista({ t, plantillas, obra, origen, base, id, sp }: {
           nota={<>{suma("pagados")} pagados · {suma("apartados")} apartados · {suma("cortesias")} cortesías</>} />
         <Dato titulo="Quedan" valor={quedan.toLocaleString("es-MX")} nota={`de ${suma("capacidad").toLocaleString("es-MX")} lugares${suma("bloqueados") ? ` · ${suma("bloqueados")} bloqueados` : ""}`} />
         <Dato titulo="Cobrado" valor={pesos(t.dinero.cobrado)} nota={`Hoy: ${pesos(t.dinero.cobrado_hoy)}`} tono="bien" />
-        <Dato titulo="Por cobrar (apartados)" valor={pesos(t.dinero.por_cobrar)} nota={cfg?.fecha_limite_pago ? `Fecha límite: ${fechaLarga(cfg.fecha_limite_pago)}` : undefined} tono={t.dinero.por_cobrar ? "aviso" : undefined} />
+        <Dato titulo="Por cobrar (apartados)" valor={pesos(t.dinero.por_cobrar)} tono={t.dinero.por_cobrar ? "aviso" : undefined} />
       </div>
 
       <Card>
@@ -176,7 +176,7 @@ export function ResumenVista({ t, plantillas, obra, origen, base, id, sp }: {
       <Card>
         <h2 className="titular mb-1 text-xl">Lugares disponibles para compartir</h2>
         <p className="mb-3 text-xs text-texto-3">Para estados de WhatsApp y grupos. El texto se cambia en Configuración, Mensajes.</p>
-        <p className="whitespace-pre-line rounded-xl bg-sala/60 p-3 text-sm">{textoDisp}</p>
+        <p className="whitespace-pre-line break-words rounded-xl bg-sala/60 p-3 text-sm [overflow-wrap:anywhere]">{textoDisp}</p>
         <div className="mt-3 flex flex-wrap gap-2">
           <CopiarTexto texto={textoDisp} etiqueta="Copiar texto" className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50" />
           <a href={`https://wa.me/?text=${encodeURIComponent(textoDisp)}`} target="_blank" rel="noreferrer" className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50">Mandar por WhatsApp</a>
