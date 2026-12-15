@@ -7,7 +7,7 @@ import { borrarPersonajeObra, moverPersonajeObra } from "@/app/panel/audiciones/
 import { guardarPersonaje } from "@/app/panel/producciones/obra-actions";
 import { PersonajeCampos } from "./PersonajeCampos";
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 export const COLS_PERSONAJE = "id, nombre, descripcion, categoria, cupo, genero, edad_min, edad_max, tesituras, canto, baile, actuacion, habilidades, rasgos, canciones, orden";
 
 export async function cargarPersonajes(pid: string) {
@@ -64,7 +64,7 @@ export async function PersonajesEditor({ pid, editable = true }: { pid: string; 
               {lista.length === 0 && <li className="text-sm text-texto-3">{cat.valor === "ensamble" ? "Aún no hay grupos." : "Aún no hay personajes."}</li>}
             </ol>
             {editable && (
-              <details className="rounded-lg border border-white/10 p-3">
+              <details className="rounded-lg border border-linea p-3">
                 <summary className="cursor-pointer text-sm font-bold text-violeta-claro">+ {cat.valor === "ensamble" ? "Agregar grupo de ensamble" : "Agregar personaje"}</summary>
                 <div className="mt-3">
                   <ActionForm action={guardarPersonaje} hidden={h} submit={cat.valor === "ensamble" ? "Agregar grupo" : "Agregar personaje"}>

@@ -25,7 +25,7 @@ function Campos({ prefix, id, niveles, level, numero, label }: { prefix: string;
   );
 }
 
-const small = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const small = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 /** Lo que propone un asistente, en texto: "Bien · 8.5". */
 function valor(q: { level_id: string | null; numero: number | null }, niveles: Nivel[]) {

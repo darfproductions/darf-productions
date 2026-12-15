@@ -34,7 +34,7 @@ export default async function Entrevistas({ params, searchParams }: PageProps<"/
   const ver = sp.ver === "todos" ? "todos" : "pendientes";
   const pendientes = todos.filter((f) => !f.hecha);
   const lista = (ver === "todos" ? todos : pendientes).slice().sort((a, b) => Number(b.llego && !b.hecha) - Number(a.llego && !a.hecha));
-  const pill = (activo: boolean) => `rounded-full border px-3 py-1.5 text-sm font-semibold ${activo ? "border-texto" : "border-white/20"}`;
+  const pill = (activo: boolean) => `rounded-full border px-3 py-1.5 text-sm font-semibold ${activo ? "border-texto" : "border-linea-2"}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -60,7 +60,7 @@ export default async function Entrevistas({ params, searchParams }: PageProps<"/
       </nav>
       {error && <Card>{error.message}</Card>}
       <Card className="p-0 md:p-0">
-        <ul className="divide-y divide-white/10">
+        <ul className="divide-y divide-linea">
           {lista.map((f) => (
             <li key={f.id} className={`flex items-center gap-2 pr-3 ${actual?.app === f.id ? "bg-lila/10" : ""}`}>
               <Link href={`/panel/audiciones/${aid}/entrevista/${f.id}`} className="flex min-w-0 flex-1 flex-wrap items-center gap-3 px-4 py-3 text-sm hover:bg-white/5">

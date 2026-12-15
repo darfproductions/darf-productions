@@ -26,7 +26,7 @@ export function PickForm({ aid, app, ronda, roles, inicial, abierto }: {
       {etiquetas.map((l, i) => (
         <label key={i} className="flex flex-col gap-1 text-xs font-semibold text-texto-2">
           {l}
-          <select value={ops[i]} onChange={(e) => cambiar(i, e.target.value)} className="rounded-lg border border-white/10 bg-sala px-3 py-2.5 text-sm text-texto">
+          <select value={ops[i]} onChange={(e) => cambiar(i, e.target.value)} className="rounded-lg border border-linea bg-sala px-3 py-2.5 text-sm text-texto">
             <option value="">—</option>
             {roles.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
             <option value="ensamble">Ensamble</option>

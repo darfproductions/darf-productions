@@ -44,16 +44,16 @@ export default async function Adeudos({ params, searchParams }: PageProps<"/pane
             <div className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-texto-3">Ver:</span>
               {([["deben", "Deben"], ["vencidos", "Vencidos"], ["todos", "Todos"]] as const).map(([k, l]) => (
-                <Link key={k} href={liga("ver", k)} aria-current={ver === k ? "page" : undefined} className={`${pill} ${ver === k ? "border-texto bg-texto text-sala" : "border-white/25"}`}>{l}</Link>
+                <Link key={k} href={liga("ver", k)} aria-current={ver === k ? "page" : undefined} className={`${pill} ${ver === k ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>{l}</Link>
               ))}
               <span className="ml-2 text-texto-3">Orden:</span>
               {([["monto", "Mayor adeudo"], ["nombre", "Nombre"]] as const).map(([k, l]) => (
-                <Link key={k} href={liga("orden", k)} aria-current={orden === k ? "page" : undefined} className={`${pill} ${orden === k ? "border-texto bg-texto text-sala" : "border-white/25"}`}>{l}</Link>
+                <Link key={k} href={liga("orden", k)} aria-current={orden === k ? "page" : undefined} className={`${pill} ${orden === k ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>{l}</Link>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
-              <a href={`/panel/producciones/${id}/expedientes/exportar/adeudos`} className={`${pill} border-white/25`}>Exportar adeudos (CSV) <Icono nombre="flecha-abajo" /></a>
-              <a href={`/panel/producciones/${id}/expedientes/exportar/pagos`} className={`${pill} border-white/25`}>Exportar pagos (CSV) <Icono nombre="flecha-abajo" /></a>
+              <a href={`/panel/producciones/${id}/expedientes/exportar/adeudos`} className={`${pill} border-linea-2`}>Exportar adeudos (CSV) <Icono nombre="flecha-abajo" /></a>
+              <a href={`/panel/producciones/${id}/expedientes/exportar/pagos`} className={`${pill} border-linea-2`}>Exportar pagos (CSV) <Icono nombre="flecha-abajo" /></a>
             </div>
           </div>
           <Card className="overflow-x-auto p-0 md:p-0">
@@ -61,7 +61,7 @@ export default async function Adeudos({ params, searchParams }: PageProps<"/pane
               <thead className="text-left text-xs uppercase tracking-[0.12em] text-texto-3">
                 <tr>{["Integrante", "Meses que debe", "Inscripción", "Total"].map((t) => <th key={t} className="px-4 py-3">{t}</th>)}</tr>
               </thead>
-              <tbody className="divide-y divide-white/10">
+              <tbody className="divide-y divide-linea">
                 {lista.map((f) => (
                   <tr key={f.user_id} className={f.baja ? "opacity-60" : ""}>
                     <td className="px-4 py-3">

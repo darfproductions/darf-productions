@@ -129,9 +129,9 @@ export default async function DayPage({ params, searchParams }: PageProps<"/pane
         {cb && <Card className="border border-lila/40 p-4 text-sm md:p-4"><b>Callback:</b> {cb}. Los llamados entran con su mismo QR y conservan su número.</Card>}
         {horarios.length > 1 && (
           <div className="flex flex-wrap gap-2 text-xs">
-            <Link href="?" className={`rounded-full border px-3 py-1.5 font-semibold ${!slot ? "border-texto" : "border-white/20"}`}>Todos ({todos.length})</Link>
+            <Link href="?" className={`rounded-full border px-3 py-1.5 font-semibold ${!slot ? "border-texto" : "border-linea-2"}`}>Todos ({todos.length})</Link>
             {horarios.map(([k, iso]) => (
-              <Link key={k} href={`?horario=${k}`} className={`rounded-full border px-3 py-1.5 font-semibold ${slot === k ? "border-texto" : "border-white/20"}`}>
+              <Link key={k} href={`?horario=${k}`} className={`rounded-full border px-3 py-1.5 font-semibold ${slot === k ? "border-texto" : "border-linea-2"}`}>
                 {iso ? formatSlot(iso) : "Sin horario"} ({todos.filter((r) => (r.slot_id ?? "sin") === k).length})
               </Link>
             ))}
@@ -140,7 +140,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/pane
         {error && <Card>{error.message}</Card>}
         <Card className="p-0 md:p-0">
           <p className="px-4 pt-3 text-xs text-texto-3">El número es el turno (lugar en la fila){a.numeracion === "llegada" ? ": se da en la entrada, por orden de llegada" : a.numeros_asignados_at ? "; quienes pasan juntos comparten uno" : ": se reparte al cerrar la inscripción o con \u201cAsignar turnos ahora\u201d"}. Cámbialo con las flechas, &ldquo;Mover a&rdquo; o &ldquo;Al final&rdquo;; con &ldquo;Cambiar el orden&rdquo; se reordena toda la fila.</p>
-          <ul className="divide-y divide-white/10">
+          <ul className="divide-y divide-linea">
             {rows.map((r) => {
               const st = dayStatus(r);
               const dur = minutos(r.entered_at, r.finished_at);
@@ -200,7 +200,7 @@ export default async function DayPage({ params, searchParams }: PageProps<"/pane
             <details>
               <summary className="cursor-pointer px-5 py-4 font-bold">Solicitudes sin aprobar ({sinAprobar.length})</summary>
               <p className="px-5 pb-2 text-xs text-texto-3">Todavía están en revisión (se aprueban en Solicitudes). Si alguien llega, se le puede registrar igual.</p>
-              <ul className="divide-y divide-white/10">
+              <ul className="divide-y divide-linea">
                 {sinAprobar.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
                     <b className="w-12 shrink-0 text-lg">{r.numero ?? "—"}</b>

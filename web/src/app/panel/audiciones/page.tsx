@@ -39,7 +39,7 @@ export default async function AuditionsHome() {
   const deObra = all.filter((a) => a.production_id);
   return (
     <>
-      <PanelTitle eyebrow="Mis obras" title="Audiciones">
+      <PanelTitle eyebrow="Obras y talleres" title="Audiciones">
         Convocatorias generales (sin obra, como un llamado de bailarines) y las de cada producción.
       </PanelTitle>
       {(permanente || casa(access, "casa.audiciones")) && (
@@ -85,7 +85,7 @@ export default async function AuditionsHome() {
                 <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sala px-3 py-2 text-sm">
                   <span><b>{t.nombre}</b>{t.descripcion && <span className="text-texto-3"> · {t.descripcion}</span>}</span>
                   {(casa(access, "casa.audiciones") || t.created_by === access.session.userId) && (
-                    <ActionForm inline action={deleteTemplate} hidden={{ id: t.id as string }} confirm={`¿Borrar la plantilla “${t.nombre}”? Las convocatorias creadas con ella no cambian.`} submit="Borrar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold" />
+                    <ActionForm inline action={deleteTemplate} hidden={{ id: t.id as string }} confirm={`¿Borrar la plantilla “${t.nombre}”? Las convocatorias creadas con ella no cambian.`} submit="Borrar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />
                   )}
                 </li>
               ))}

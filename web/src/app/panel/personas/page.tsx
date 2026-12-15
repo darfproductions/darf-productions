@@ -85,7 +85,7 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
       </form>
       <nav aria-label="Filtro" className="flex flex-wrap gap-2 text-sm">
         {filtros.map((f) => (
-          <Link key={f.id} href={qs(f.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === f.id ? "border-texto" : "border-white/20"}`}>{f.label}</Link>
+          <Link key={f.id} href={qs(f.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === f.id ? "border-texto" : "border-linea-2"}`}>{f.label}</Link>
         ))}
       </nav>
 
@@ -153,10 +153,10 @@ function FilaPersona({ p, yo, esDirector, q, filtro }: { p: FilaDirectorio; yo: 
               <option value="admin">Admin (dueño)</option>
               {p.rol === "staff" && <option value="staff" disabled>Staff (antiguo)</option>}
             </select>
-            <ConfirmSubmit message={`¿Cambiar el rol general de ${p.nombre}?`} className="rounded-full border border-white/25 px-3 py-1 text-xs font-bold">Guardar</ConfirmSubmit>
+            <ConfirmSubmit message={`¿Cambiar el rol general de ${p.nombre}?`} className="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold">Guardar</ConfirmSubmit>
           </FormSinBorrar>
         ) : !p.userId && p.personId ? (
-          <ActionForm inline action={linkAccount} hidden={{ id: p.personId }} submit="Ligar" submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold">
+          <ActionForm inline action={linkAccount} hidden={{ id: p.personId }} submit="Ligar" submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold">
             <BuscarCuenta className="w-56 max-w-full" placeholder="Nombre o correo de su cuenta" />
           </ActionForm>
         ) : null}
@@ -164,9 +164,9 @@ function FilaPersona({ p, yo, esDirector, q, filtro }: { p: FilaDirectorio; yo: 
         {p.userId && p.personId && (
           <details className="relative">
             <summary className="cursor-pointer text-xs font-bold text-texto-3 hover:text-texto">Cambiar cuenta</summary>
-            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-white/15 bg-telon p-3 sm:absolute sm:right-0 sm:z-20 sm:w-80">
+            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-linea-2 bg-telon p-3 sm:absolute sm:right-0 sm:z-20 sm:w-80">
               <p className="text-xs text-texto-2">Pasa esta ficha y sus créditos a otra cuenta de la misma persona. La cuenta actual queda sin ficha.</p>
-              <ActionForm action={linkAccount} hidden={{ id: p.personId }} confirm={`¿Pasar la ficha de ${p.nombre} y sus créditos a la cuenta elegida?`} submit="Cambiar" submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold self-start">
+              <ActionForm action={linkAccount} hidden={{ id: p.personId }} confirm={`¿Pasar la ficha de ${p.nombre} y sus créditos a la cuenta elegida?`} submit="Cambiar" submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold self-start">
                 <BuscarCuenta placeholder="Nombre o correo de la cuenta buena" />
               </ActionForm>
             </div>

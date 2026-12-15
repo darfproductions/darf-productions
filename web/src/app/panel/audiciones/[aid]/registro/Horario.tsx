@@ -18,7 +18,7 @@ export function HorarioSelect({ aid, app, nombre, actual, horarios }: { aid: str
         if (!r.ok && r.message) window.alert(r.message);
         router.refresh();
       })}
-      className="max-w-[12rem] rounded-full border border-white/25 bg-sala px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60"
+      className="max-w-[12rem] rounded-full border border-linea-2 bg-sala px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60"
     >
       <option value="">Sin horario</option>
       {horarios.map((h) => <option key={h.id} value={h.id}>{h.texto}</option>)}

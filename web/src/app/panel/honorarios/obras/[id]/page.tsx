@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Honorarios de la obra" };
 const pesos = (n: number | null) => (n == null ? "—" : `$${Number(n).toLocaleString("es-MX")}`);
 const fecha = (d: string) => d.split("-").reverse().join("/");
 const mesTxt = (d: string) => new Date(`${d.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString("es-MX", { month: "long", year: "numeric", timeZone: "UTC" });
-const chico = "rounded-full border border-white/30 px-3 py-1 text-xs font-bold";
+const chico = "rounded-full border border-linea-2 px-3 py-1 text-xs font-bold";
 
 // Honorarios de una obra (0151): tipo, reglas con vigencia (qué se hace con su dinero), su bolsa creativa y con qué
 // obras comparte bolsa y gastos. Solo las cabezas.

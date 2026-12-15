@@ -14,7 +14,7 @@ import { getPushInfo, PUSH_TIPOS } from "@/lib/push";
 
 export const metadata: Metadata = { title: "Notificaciones" };
 
-const chip = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chip = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Todas mis notificaciones: lo nuevo que tiene que ver conmigo según mis permisos.
 export default async function Notificaciones({ searchParams }: PageProps<"/panel/notificaciones">) {
@@ -28,8 +28,8 @@ export default async function Notificaciones({ searchParams }: PageProps<"/panel
         Lo nuevo que tiene que ver contigo: solicitudes, órdenes, mensajes, cambios y lo del equipo. Nunca lo que tú mismo hiciste.
       </PanelTitle>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Link href="/panel/notificaciones" className={`rounded-full border px-3 py-1.5 font-semibold ${!soloNoLeidas ? "border-texto" : "border-white/20"}`}>Todas</Link>
-        <Link href="/panel/notificaciones?ver=nuevas" className={`rounded-full border px-3 py-1.5 font-semibold ${soloNoLeidas ? "border-texto" : "border-white/20"}`}>No leídas</Link>
+        <Link href="/panel/notificaciones" className={`rounded-full border px-3 py-1.5 font-semibold ${!soloNoLeidas ? "border-texto" : "border-linea-2"}`}>Todas</Link>
+        <Link href="/panel/notificaciones?ver=nuevas" className={`rounded-full border px-3 py-1.5 font-semibold ${soloNoLeidas ? "border-texto" : "border-linea-2"}`}>No leídas</Link>
         <span className="ml-auto flex gap-2">
           <ActionForm inline action={markAllNotifications} submit="Marcar todas leídas" submitClass={chip} />
           <ActionForm inline action={deleteReadNotifications} confirm="¿Borrar todas las notificaciones leídas?" submit="Borrar leídas" submitClass={chip} />

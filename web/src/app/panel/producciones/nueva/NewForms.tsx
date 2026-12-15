@@ -44,7 +44,7 @@ export function CreateForm() {
         <legend className="mb-1 text-sm font-semibold">Empresa</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {EMPRESAS.map((e) => (
-            <label key={e.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 p-3 text-sm font-bold has-[:checked]:border-texto has-[:checked]:bg-telon-2">
+            <label key={e.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-linea-2 p-3 text-sm font-bold has-[:checked]:border-texto has-[:checked]:bg-telon-2">
               <input type="radio" name="empresa" value={e.id} required /> {e.label}
             </label>
           ))}
@@ -54,7 +54,7 @@ export function CreateForm() {
         <legend className="mb-1 text-sm font-semibold">Tipo de producción <span className="font-normal text-texto-3">(se puede cambiar después en Ficha de la producción)</span></legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {TIPOS_OBRA.map((t, i) => (
-            <label key={t.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-white/15 p-3 has-[:checked]:border-texto has-[:checked]:bg-telon-2">
+            <label key={t.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-linea-2 p-3 has-[:checked]:border-texto has-[:checked]:bg-telon-2">
               <input type="radio" name="tipo" value={t.id} defaultChecked={i === 0} className="mt-1" />
               <span className="text-sm"><b>{t.label}</b><span className="block text-xs text-texto-2">{t.que}</span></span>
             </label>

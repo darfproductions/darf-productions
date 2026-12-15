@@ -17,7 +17,7 @@ type Code = {
   max_uses_total: number | null; max_tickets_per_order: number | null; is_active: boolean; uses: number;
   category_ids: string[]; performance_ids: string[];
 };
-const ghost = "rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60";
 
 function CodeFields({ c, zonas, funciones }: { c?: Code; zonas: { id: string; nombre: string }[]; funciones: { id: string; starts_at: string | null }[] }) {
   return (
@@ -119,7 +119,7 @@ export default async function DiscountsPage({ params }: PageProps<"/panel/produc
           );
         })}
         {/* Fuera de un <details>: al guardar, el aviso "Promo guardada" no se esconde. */}
-        <div className="rounded-lg border border-white/15 p-3">
+        <div className="rounded-lg border border-linea-2 p-3">
           <h3 className="mb-3 font-bold text-violeta-claro">Nueva promo</h3>
           <ActionForm action={savePromo} hidden={{ pid: id }} submit="Crear promo">
             <PromoFields zonas={zonas} funciones={funciones} />

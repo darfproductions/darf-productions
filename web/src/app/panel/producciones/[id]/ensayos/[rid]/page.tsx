@@ -62,7 +62,7 @@ export default async function Asistencia({ params }: PageProps<"/panel/produccio
               <label className="flex flex-col gap-1 text-xs font-semibold">Termina (opcional)<input className={input} type="time" name="fin" defaultValue={e.termina ? isoToLocalMx(e.termina).slice(11, 16) : ""} /></label>
               <textarea className={`${input} min-h-16 sm:col-span-4`} name="notas" defaultValue={e.notas ?? ""} placeholder="Notas: qué traer, escenas que se verán…" />
             </div>
-            <fieldset className="flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-sm">
+            <fieldset className="flex flex-col gap-2 rounded-xl border border-linea p-3 text-sm">
               <legend className="px-1 text-xs font-bold uppercase tracking-widest text-texto-3">A quién del elenco se cita</legend>
               <label className="flex items-center gap-2"><input type="radio" name="convocatoria" value="todos" defaultChecked={e.convocatoria === "todos"} /> Todo el elenco</label>
               <label className="flex flex-wrap items-center gap-2"><input type="radio" name="convocatoria" value="grupos" defaultChecked={e.convocatoria === "grupos"} /> Grupos:
@@ -70,7 +70,7 @@ export default async function Asistencia({ params }: PageProps<"/panel/produccio
               </label>
               <label className="flex items-center gap-2"><input type="radio" name="convocatoria" value="personas" defaultChecked={e.convocatoria === "personas"} /> Solo estas personas:</label>
               <div className="flex max-h-48 flex-wrap gap-2 overflow-y-auto pl-6">
-                {elenco.map((g) => <label key={g.user_id} className="flex items-center gap-1 rounded-full border border-white/15 px-2.5 py-1 text-xs has-[:checked]:border-white"><input type="checkbox" name="personas" value={g.user_id} defaultChecked={e.personas.includes(g.user_id)} /> {g.nombre}</label>)}
+                {elenco.map((g) => <label key={g.user_id} className="flex items-center gap-1 rounded-full border border-linea-2 px-2.5 py-1 text-xs has-[:checked]:border-white"><input type="checkbox" name="personas" value={g.user_id} defaultChecked={e.personas.includes(g.user_id)} /> {g.nombre}</label>)}
               </div>
               <label className="flex items-center gap-2"><input type="radio" name="convocatoria" value="ninguno" defaultChecked={e.convocatoria === "ninguno"} /> Nadie del elenco (solo el equipo)</label>
               <p className="text-xs text-texto-3">El equipo de producción y los encargados se cambian abajo, en «Equipo citado y encargados».</p>
@@ -97,7 +97,7 @@ export default async function Asistencia({ params }: PageProps<"/panel/produccio
               <summary className="cursor-pointer px-5 py-4 text-sm font-bold">¿En este ensayo no se toma asistencia?</summary>
               <div className="px-5 pb-5">
                 <ActionForm action={setSinAsistencia} hidden={{ pid: id, rid, valor: "1", serie: e.serie_id ?? "", desde: e.inicia }} submit="No tomar asistencia"
-                  submitClass="self-start rounded-full border border-white/25 px-4 py-2 text-sm font-bold disabled:opacity-60">
+                  submitClass="self-start rounded-full border border-linea-2 px-4 py-2 text-sm font-bold disabled:opacity-60">
                   <p className="text-sm text-texto-2">Sigue en Mi cuenta y en los calendarios de los citados, pero nadie pasa lista ni cuenta faltas o retardos.</p>
                   {e.serie_id && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="toda_serie" /> También en los siguientes de la serie</label>}
                 </ActionForm>

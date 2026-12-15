@@ -19,7 +19,7 @@ export function HorarioGrupo({ aid, grupos, horarios, conNumeros, soloHorario = 
         ))}
       </ul>
       {horarios.length > 0 ? (
-        <ActionForm inline action={horarioGrupo} hidden={{ aid }} submit="Asignar al grupo" submitClass="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">
+        <ActionForm inline action={horarioGrupo} hidden={{ aid }} submit="Asignar al grupo" submitClass="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">
           <select className={`${input} py-2 text-sm`} name="grupo" required defaultValue="" aria-label="Grupo">
             <option value="" disabled>Grupo…</option>
             {grupos.map((g) => <option key={g.nombre} value={g.nombre}>{g.nombre} ({g.personas})</option>)}
@@ -38,7 +38,7 @@ export function HorarioGrupo({ aid, grupos, horarios, conNumeros, soloHorario = 
         <ActionForm inline action={ordenarYAvisar} hidden={{ aid, modo: "grupo" }} confirm="¿Ordenar la fila por grupo? Los números de quienes aún no llegan pueden cambiar." submit="Ordenar por grupo" submitClass="rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala">
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="avisar" defaultChecked /> Avisar a cada quien su turno</label>
         </ActionForm>
-        {conNumeros && <ActionForm inline action={avisarTurnos} hidden={{ aid }} confirm="¿Mandar a cada quien su número y hora? Les llega un aviso a su cuenta." submit="Solo avisar turnos (sin reordenar)" submitClass="rounded-full border border-white/25 px-4 py-2 text-sm font-bold" />}
+        {conNumeros && <ActionForm inline action={avisarTurnos} hidden={{ aid }} confirm="¿Mandar a cada quien su número y hora? Les llega un aviso a su cuenta." submit="Solo avisar turnos (sin reordenar)" submitClass="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold" />}
       </div>}
     </Card>
   );

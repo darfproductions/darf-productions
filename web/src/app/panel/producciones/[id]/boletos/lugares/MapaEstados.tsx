@@ -49,7 +49,7 @@ export function MapaEstados({ pid, lugares, zonas, formas }: { pid: string; luga
           <li key={e.id}>
             <button type="button" onClick={() => setLista(lista === e.id ? "" : e.id)} aria-pressed={lista === e.id}
               className={`flex items-center gap-2 rounded-full px-3 py-1.5 ${lista === e.id ? "bg-texto text-sala" : "bg-telon"}`}>
-              <span aria-hidden="true" className="h-3 w-3 rounded-full border border-white/20" style={{ background: e.fondo }} />
+              <span aria-hidden="true" className="h-3 w-3 rounded-full border border-linea-2" style={{ background: e.fondo }} />
               {e.nombre} <b>{cuenta(e.id)}</b>
             </button>
           </li>
@@ -62,7 +62,7 @@ export function MapaEstados({ pid, lugares, zonas, formas }: { pid: string; luga
           <p className="mb-2 text-sm font-bold">{POR_ID.get(lista)?.nombre}: {cuenta(lista)} lugares</p>
           <ul className="flex max-h-72 flex-col gap-1 overflow-auto text-sm">
             {vistos.filter((l) => l.estado === lista).map((l) => (
-              <li key={l.seat_id} className="flex flex-wrap justify-between gap-2 border-b border-white/5 py-1">
+              <li key={l.seat_id} className="flex flex-wrap justify-between gap-2 border-b border-linea py-1">
                 <span><b>{l.etiqueta}</b> <span className="text-texto-3">{nombreZona.get(l.zona_id ?? "")}</span></span>
                 {l.codigo && <Link href={`/panel/producciones/${pid}/boletos?codigo=${restoCodigo(l.codigo)}`} className="text-violeta-claro">{l.comprador} · {l.codigo}</Link>}
               </li>
@@ -107,12 +107,12 @@ export function MapaEstados({ pid, lugares, zonas, formas }: { pid: string; luga
       )}
 
       {elegido && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-sala/60 p-3 text-sm" aria-live="polite">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-linea-2 bg-sala/60 p-3 text-sm" aria-live="polite">
           <div>
             <p><b>{elegido.etiqueta}</b> · {nombreZona.get(elegido.zona_id ?? "") ?? "Sin zona"} · <span style={{ color: POR_ID.get(elegido.estado)?.fondo }}>{POR_ID.get(elegido.estado)?.nombre}</span></p>
             {elegido.comprador && <p className="text-texto-2">{elegido.comprador} · {elegido.codigo}{elegido.vendedor ? ` · vendió ${elegido.vendedor}` : ""}</p>}
           </div>
-          {elegido.codigo && <Link href={`/panel/producciones/${pid}/boletos?codigo=${restoCodigo(elegido.codigo)}`} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">Ver la orden</Link>}
+          {elegido.codigo && <Link href={`/panel/producciones/${pid}/boletos?codigo=${restoCodigo(elegido.codigo)}`} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">Ver la orden</Link>}
         </div>
       )}
     </div>

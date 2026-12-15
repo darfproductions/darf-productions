@@ -7,9 +7,9 @@ import { ACCEPT_EXPEDIENTE } from "@/lib/expediente-upload";
 import { subirPersonal } from "@/lib/personales-upload";
 import { AMBITO, TERMINO, textoAmbito, textoVigencia, vigencia, VIGENCIA, type Ambito, type ContratoVista, type Termino } from "@/lib/requisitos-rules";
 
-const campo = "rounded-xl border border-white/15 bg-sala px-3 py-2.5 text-sm font-normal";
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
-const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-texto text-sala" : "border border-white/25 hover:border-white/50"}`;
+const campo = "rounded-xl border border-linea-2 bg-sala px-3 py-2.5 text-sm font-normal";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chip = (on: boolean) => `rounded-full px-3 py-1.5 text-xs font-bold ${on ? "bg-texto text-sala" : "border border-linea-2 hover:border-white/50"}`;
 
 // Contratos de una persona (0174). Se sube la copia y se dice:
 //   * a qué se asocia: una o varias producciones, Casa DARF o la empresa DARF Productions;
@@ -89,7 +89,7 @@ export function ContratosPersona({ uid, contratos, obras, obraInicial, puedeCasa
       {!abierto ? (
         <button type="button" onClick={() => setAbierto(true)} className={`self-start ${ghost}`}>Subir otro contrato</button>
       ) : (
-        <form onSubmit={subir} className="flex flex-col gap-4 rounded-xl border border-white/10 p-4">
+        <form onSubmit={subir} className="flex flex-col gap-4 rounded-xl border border-linea p-4">
           <label className="flex flex-col gap-1 text-xs font-bold">Nombre
             <input className={campo} value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={120} placeholder="Contrato de temporada" />
           </label>

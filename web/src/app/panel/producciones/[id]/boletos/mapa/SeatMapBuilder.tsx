@@ -29,7 +29,7 @@ export type BuilderSeat = {
 };
 type Zona = { id: string; nombre: string; color: string | null; descripcion: string | null; precio_base?: number | null; /** Precio en cada función que viene. */ actuales?: number[] };
 
-const ghost = "rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-50";
+const ghost = "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-50";
 const solid = "rounded-full bg-texto px-5 py-2.5 text-sm font-bold text-sala disabled:opacity-50";
 const SIZE = 22;
 
@@ -162,7 +162,7 @@ export function SeatMapBuilder({ pid, seats, zonas, conBoletos, obras, diseno }:
           <p className="text-sm text-texto-2">Cada asiento pertenece a una zona (ej. VIP, Preferente). Ordénalas de la más a la menos importante con las flechas: así salen en la compra. Escribe el precio y toca <b>Guardar precio</b>: se aplica a todas las funciones que aún no pasan (y a las nuevas). Si una función lleva un precio distinto, ajústalo después en Funciones y horarios.</p>
         </div>
         {zonas.map((z, i) => (
-          <div key={z.id} className="flex flex-col gap-2 border-b border-white/10 pb-3 last:border-0">
+          <div key={z.id} className="flex flex-col gap-2 border-b border-linea pb-3 last:border-0">
             <ActionForm inline action={saveSeatZone} hidden={{ pid, zid: z.id }} submit="Guardar nombre" submitClass={ghost}>
               <input type="color" name="color" defaultValue={colorOf(z.id)} aria-label={`Color de ${z.nombre}`} className="h-10 w-12 rounded bg-transparent" />
               <input className={`${input} w-48`} name="nombre" defaultValue={z.nombre} aria-label="Nombre de la zona" required />
@@ -190,7 +190,7 @@ export function SeatMapBuilder({ pid, seats, zonas, conBoletos, obras, diseno }:
               {secciones.length > 1 && (
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="text-texto-3">Seleccionar bloque completo:</span>
-                  {secciones.map((s) => <button key={s} type="button" onClick={() => toggleSeccion(s)} className="rounded-full border border-white/25 px-3 py-1 font-bold">{s}</button>)}
+                  {secciones.map((s) => <button key={s} type="button" onClick={() => toggleSeccion(s)} className="rounded-full border border-linea-2 px-3 py-1 font-bold">{s}</button>)}
                 </div>
               )}
               <MapaPlano formas={diseno?.formas ?? []} alto="60vh" onToggle={(id) => { const s = seats.find((x) => x.id === id); if (s) toggle(s); }}

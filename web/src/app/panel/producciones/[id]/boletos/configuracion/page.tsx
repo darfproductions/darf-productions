@@ -56,7 +56,7 @@ export default async function PlanVenta({ params }: PageProps<"/panel/produccion
         <p className="mb-3 text-xs text-texto-3">Cuántos lugares ocupados (pagados, apartados y cortesías, todas las funciones) debe haber en cada corte. La alerta es el número debajo del cual el Resumen se pone en rojo.</p>
         <ul className="mb-3 flex flex-col gap-1.5 text-sm">
           {plan.metas.map((m) => (
-            <li key={m.fecha} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-1.5">
+            <li key={m.fecha} className="flex flex-wrap items-center justify-between gap-2 border-b border-linea pb-1.5">
               <span><b>{fechaLarga(m.fecha)}</b>: {m.meta} lugares{m.alerta ? ` · alerta abajo de ${m.alerta}` : ""}</span>
               {edita && <ActionForm inline action={quitarMetaSemana} hidden={{ ...h, fecha: m.fecha }} submit="Quitar" submitClass={chico} confirm="¿Quitar este corte?" />}
             </li>
@@ -93,7 +93,7 @@ export default async function PlanVenta({ params }: PageProps<"/panel/produccion
           ))}
         </ul>
         {edita && (
-          <div className="mt-3 border-t border-white/10 pt-3">
+          <div className="mt-3 border-t border-linea pt-3">
             <ActionForm inline action={guardarCanal} hidden={h} submit="Agregar canal" submitClass={chico}>
               <input name="nombre" required placeholder="Nuevo canal" aria-label="Nombre del canal nuevo" maxLength={60} className={`${campo} w-48`} />
               <input name="meta" type="number" min={0} placeholder="Meta" aria-label="Meta del canal nuevo" className={`${campo} w-24`} />

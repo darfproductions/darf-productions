@@ -74,7 +74,7 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
       <PanelTitle eyebrow="Personas" title={h.nombre ?? h.email}>{h.email}</PanelTitle>
       <div className="flex flex-wrap items-center gap-2">
         {persona && casa(access, "casa.personas") && <NombreFicha id={persona.id as string} nombre={persona.nombre as string} />}
-        {persona && <Link href={`/panel/talento/p/${persona.id}/perfil`} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Perfil profesional <Icono nombre="flecha-der" /></Link>}
+        {persona && <Link href={`/panel/talento/p/${persona.id}/perfil`} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Perfil profesional <Icono nombre="flecha-der" /></Link>}
         {datos?.con_creditos && datos.expediente_obra && (
           <Link href={`/panel/producciones/${datos.expediente_obra}/expedientes/${uid}`} className="rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala">Expediente personal <Icono nombre="flecha-der" /></Link>
         )}
@@ -102,7 +102,7 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
       <nav aria-label="Pestañas de la ficha" className="flex flex-wrap gap-2 text-sm">
         {pestanas.map((p) => (
           <Link key={p.id} href={`/panel/talento/${uid}${p.id === "obras" ? "" : `?t=${p.id}`}`} aria-current={t === p.id ? "page" : undefined}
-            className={`rounded-full border px-3 py-1.5 font-semibold ${t === p.id ? "border-texto bg-texto text-sala" : "border-white/20 hover:border-white/50"}`}>{p.label}</Link>
+            className={`rounded-full border px-3 py-1.5 font-semibold ${t === p.id ? "border-texto bg-texto text-sala" : "border-linea-2 hover:border-white/50"}`}>{p.label}</Link>
         ))}
       </nav>
 
@@ -214,7 +214,7 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
           {porObra(ficha.pagos).map((g) => (
             <div key={g.production_id}>
               <p className={`${sub} mb-1`}>{g.obra} · {pesos(g.items.filter((p) => !p.anulado_at).reduce((a, p) => a + Number(p.monto), 0))} · <Link href={`/panel/producciones/${g.production_id}/expedientes/${uid}`} className="normal-case tracking-normal text-violeta-claro">expediente</Link></p>
-              <ul className="flex flex-col divide-y divide-white/10 rounded-xl bg-sala text-sm">
+              <ul className="flex flex-col divide-y divide-linea rounded-xl bg-sala text-sm">
                 {g.items.map((p) => (
                   <li key={p.id} className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 ${p.anulado_at ? "opacity-60" : ""}`}>
                     <span><span className="font-mono text-xs text-texto-3">{p.folio}</span> <b className={p.anulado_at ? "line-through" : ""}>{p.concepto === "inscripcion" ? "Inscripción" : p.periodo ? mayus(mesNombre(p.periodo)) : "Mensualidad"}</b> · {METODOS[p.metodo] ?? p.metodo}{p.anulado_at ? " · anulado" : ""}</span>
@@ -246,7 +246,7 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
               <p className={`${sub} mb-1`}>Últimos ensayos</p>
               <ul className="flex flex-col gap-1 text-sm">
                 {ficha.ultimos.map((u, i) => (
-                  <li key={i} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 py-1.5">
+                  <li key={i} className="flex flex-wrap items-center justify-between gap-2 border-b border-linea py-1.5">
                     <span>{u.titulo} <span className="text-texto-3">· {u.obra} · {fechaEnsayo(u.inicia)}</span></span>
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ASISTENCIA[u.estado]?.cls}`}>{ASISTENCIA[u.estado]?.label}{u.minutos_tarde ? ` · ${u.minutos_tarde} min` : ""}</span>
                   </li>

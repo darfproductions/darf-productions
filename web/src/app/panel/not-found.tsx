@@ -10,7 +10,7 @@ export default function PanelNotFound() {
       </PanelTitle>
       <Card className="flex flex-wrap gap-3">
         <Link href="/panel" className="rounded-full bg-texto px-5 py-2.5 text-sm font-bold text-sala">Volver al inicio del panel</Link>
-        <Link href="/panel/producciones" className="rounded-full border border-white/25 px-5 py-2.5 text-sm font-bold">Mis producciones</Link>
+        <Link href="/panel/producciones" className="rounded-full border border-linea-2 px-5 py-2.5 text-sm font-bold">Mis producciones</Link>
       </Card>
     </>
   );

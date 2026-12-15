@@ -7,7 +7,7 @@ import { borrarPlan, guardarPlan, moverPlan } from "./actions";
 
 export const metadata: Metadata = { title: "Showcases · Planes" };
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 function CamposPlan({ p }: { p?: ShowcasePlan }) {
   const campo = (label: string, name: keyof ShowcasePlan, extra?: { placeholder?: string; wide?: boolean; type?: string }) => (

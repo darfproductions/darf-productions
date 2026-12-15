@@ -14,7 +14,7 @@ function CategoriaSelect({ actual }: { actual?: string }) {
       <legend className="mb-1 font-semibold">Categoría del gafete <span className="font-normal text-texto-3">(color de la franja; la persona lleva la más alta que tenga)</span></legend>
       <div className="flex flex-wrap gap-2">
         {CATEGORIAS_ROL.map((c) => (
-          <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 has-[:checked]:border-white">
+          <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-linea-2 px-3 py-1.5 has-[:checked]:border-white">
             <input type="radio" name="categoria" value={c.id} required defaultChecked={actual === c.id} className="sr-only" />
             <span aria-hidden="true" className="h-3 w-3 rounded-full" style={{ background: FRANJAS[c.id].fondo }} />
             {c.label}

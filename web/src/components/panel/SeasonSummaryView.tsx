@@ -37,7 +37,7 @@ export function SeasonSummaryView({ s, verTaller = true }: { s: SeasonSummary; v
 
       <div>
         <h3 className={h3}>Por función</h3>
-        <ul className="flex flex-col divide-y divide-white/10 text-sm print:divide-black/10">
+        <ul className="flex flex-col divide-y divide-linea text-sm print:divide-black/10">
           {s.funciones.map((f, i) => (
             <li key={i} className="flex flex-wrap justify-between gap-2 py-1.5">
               <span>{formatPerformanceDate(f.starts_at)}</span>
@@ -51,7 +51,7 @@ export function SeasonSummaryView({ s, verTaller = true }: { s: SeasonSummary; v
       {s.vendedores.length > 0 && (
         <div>
           <h3 className={h3}>Vendedores</h3>
-          <ol className="flex flex-col divide-y divide-white/10 text-sm print:divide-black/10">
+          <ol className="flex flex-col divide-y divide-linea text-sm print:divide-black/10">
             {s.vendedores.map((x, i) => (
               <li key={x.codigo} className="flex justify-between gap-2 py-1.5">
                 <span>{i + 1}. {x.nombre} <span className="text-texto-3">· {x.codigo}</span></span>

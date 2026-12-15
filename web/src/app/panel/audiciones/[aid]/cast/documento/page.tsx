@@ -10,7 +10,7 @@ import { SECCIONES } from "../secciones";
 
 export const metadata: Metadata = { title: "Documento del cast" };
 
-const celda = "border-b border-white/10 px-2 py-1.5 text-left align-top print:border-black/20";
+const celda = "border-b border-linea px-2 py-1.5 text-left align-top print:border-black/20";
 const th = `${celda} text-xs font-bold uppercase tracking-[0.1em] text-texto-3 print:text-black/60`;
 
 // 0168: el cast como va (antes o después de mandar), por sección: protagonistas, apoyo, grupos de ensamble y ensamble
@@ -24,7 +24,7 @@ export default async function DocumentoCast({ params }: PageProps<"/panel/audici
   const hoy = new Date().toLocaleString("es-MX", { timeZone: "America/Mexico_City", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
   const tabla = (titulo: string, filas: { personaje: string; nombre: string }[], col = "Personaje") => (
     <section key={titulo} className="flex flex-col gap-2 print:break-inside-avoid">
-      <h2 className="titular border-b border-white/15 pb-1 text-lg print:border-black/30">{titulo}</h2>
+      <h2 className="titular border-b border-linea-2 pb-1 text-lg print:border-black/30">{titulo}</h2>
       <table className="w-full border-collapse text-sm print:text-xs">
         <thead><tr><th className={`${th} w-2/5`}>{col}</th><th className={th}>Nombre</th></tr></thead>
         <tbody>{filas.map((f, i) => <tr key={i}><td className={`${celda} font-bold`}>{f.personaje}</td><td className={celda}>{f.nombre || <i className="text-texto-3">Sin asignar</i>}</td></tr>)}</tbody>

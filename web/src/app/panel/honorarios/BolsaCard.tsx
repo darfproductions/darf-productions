@@ -6,7 +6,7 @@ import { guardarAsignacion } from "./actions";
 
 const fecha = (d: string) => d.split("-").reverse().join("/");
 const pct = (n: number) => `${Number(n.toFixed(4)).toLocaleString("es-MX", { maximumFractionDigits: 4 })} %`;
-const chico = "rounded-full border border-white/25 px-3 py-1 text-xs font-bold hover:border-white/50";
+const chico = "rounded-full border border-linea-2 px-3 py-1 text-xs font-bold hover:border-white/50";
 
 /** La lista de nombres para escoger persona (una sola vez por página). */
 export function ListaPersonas({ nombres }: { nombres: string[] }) {
@@ -35,7 +35,7 @@ export function BolsaCard({ clave, nombre, ayuda, asignaciones, hoy }: { clave: 
             <thead><tr className="text-left text-xs uppercase tracking-[0.1em] text-texto-3"><th className="py-2">Persona</th><th>Puesto</th><th className="text-right">%</th><th>Desde</th><th></th></tr></thead>
             <tbody>
               {filas.map((a) => (
-                <tr key={a.id} className="border-t border-white/10 align-top">
+                <tr key={a.id} className="border-t border-linea align-top">
                   <td className="py-2 font-semibold">{a.nombre}</td>
                   <td className="py-2 text-texto-2">{a.puesto ?? "—"}</td>
                   <td className="py-2 text-right font-bold">{pct(a.pct)}</td>

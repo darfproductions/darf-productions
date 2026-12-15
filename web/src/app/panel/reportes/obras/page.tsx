@@ -20,7 +20,7 @@ export default async function ReportesPorObra() {
       </PanelTitle>
       {obras.length === 0 && <Card>No tienes reportes de ninguna obra.</Card>}
       <Card className="p-0 md:p-0">
-        <ul className="divide-y divide-white/10">
+        <ul className="divide-y divide-linea">
           {obras.map((p) => (
             <li key={p.id}>
               <Link href={`/panel/producciones/${p.id}/reportes`} className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-telon-2">

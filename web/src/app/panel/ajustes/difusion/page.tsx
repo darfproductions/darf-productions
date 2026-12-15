@@ -9,7 +9,7 @@ import { requirePanel } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Difusión de DARF" };
 
-const pill = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const pill = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Guías para redes de DARF (no de una obra): cómo unirte al Club Fan y cómo crear tu cuenta.
 // Cada una en post (4:5) e historia (9:16), con QR a la página. Los diseños de cada obra están en su pestaña Difusión.
@@ -19,7 +19,7 @@ export default async function DifusionDarf() {
   const liga = (tipo: string, f: "post" | "historia", descargar = false) => `/panel/ajustes/difusion/${tipo}?${new URLSearchParams({ f, ...(descargar ? { descargar: "1" } : {}) })}`;
   return (
     <div className="flex flex-col gap-4">
-      <PanelTitle eyebrow="Sitio" title="Difusión de DARF" />
+      <PanelTitle eyebrow="Sitio y marca" title="Difusión de DARF" />
       <Card>
         <p className="text-sm text-texto-2">
           Guías paso a paso para Instagram, Facebook y WhatsApp, con los colores de la casa y un QR que lleva a la página.

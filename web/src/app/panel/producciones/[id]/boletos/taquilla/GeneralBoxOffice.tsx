@@ -49,7 +49,7 @@ export function GeneralBoxOffice({ pid, performanceId, zones }: { pid: string; p
       <div className="flex flex-wrap gap-2 text-sm">
         {zones.map((x) => (
           <button key={x.price_category_id} type="button" disabled={x.libres === 0} onClick={() => { setZone(x.price_category_id); setCantidad(1); }}
-            className={`rounded-full border px-3 py-1.5 font-semibold disabled:opacity-40 ${zone === x.price_category_id ? "border-texto bg-white/10" : "border-white/20"}`}>
+            className={`rounded-full border px-3 py-1.5 font-semibold disabled:opacity-40 ${zone === x.price_category_id ? "border-texto bg-white/10" : "border-linea-2"}`}>
             {x.nombre} · {formatMoney(x.precio)} · {x.libres} de {x.cupo} libres
           </button>
         ))}

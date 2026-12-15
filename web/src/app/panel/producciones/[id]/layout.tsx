@@ -34,11 +34,11 @@ export default async function ProductionWorkspace({ children, params }: LayoutPr
           <Link href={`/panel/producciones/${id}`} className="text-[11px] font-bold uppercase tracking-[0.2em] text-oro hover:text-oro-claro">{p.nombre}</Link>
           <EstadoChip estado={p.estado} />
           {/* 0139: el tipo de producción (y si vende boletos por DARF) se cambia en Ficha de la producción. */}
-          <Link href={`/panel/producciones/${id}/ficha#tipo`} className="rounded-full border border-white/15 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-texto-3 hover:border-white/40" title="Tipo de producción">{etiquetaTipo(p)}</Link>
-          {empresa && <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] ${empresa === "academy" ? "bg-[#9fe2ff]/15 text-[#9fe2ff]" : "border border-white/15 text-texto-3"}`} title="Empresa">{nombreEmpresa(empresa)}</span>}
+          <Link href={`/panel/producciones/${id}/ficha#tipo`} className="rounded-full border border-linea-2 px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-texto-3 hover:border-white/40" title="Tipo de producción">{etiquetaTipo(p)}</Link>
+          {empresa && <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] ${empresa === "academy" ? "bg-[#9fe2ff]/15 text-[#9fe2ff]" : "border border-linea-2 text-texto-3"}`} title="Empresa">{nombreEmpresa(empresa)}</span>}
         </div>
         {concluida && (
-          <p className="rounded-xl border border-white/15 bg-telon px-4 py-3 text-sm text-texto-2 print:hidden">
+          <p className="rounded-xl border border-linea-2 bg-telon px-4 py-3 text-sm text-texto-2 print:hidden">
             <b className="text-texto">Producción concluida.</b> Se ocultan las secciones de temporada (boletería, ensayos, audiciones…).
             {can(access, id, "obra.publicar") && <> <Link href={`/panel/producciones/${id}/cierre`} className="font-bold text-violeta-claro">Reactivar <Icono nombre="flecha-der" /></Link></>}
           </p>

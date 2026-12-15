@@ -55,7 +55,7 @@ export function BuscarCuenta({ name = "email", placeholder = "Nombre o correo", 
       />
       <input type="hidden" name={name} value={valor} />
       {abierto && lista.length > 0 && (
-        <ul id={`${id}-lista`} role="listbox" className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-white/15 bg-sala py-1 text-sm shadow-xl">
+        <ul id={`${id}-lista`} role="listbox" className="absolute z-30 mt-1 max-h-64 w-full overflow-auto rounded-xl border border-linea-2 bg-sala py-1 text-sm shadow-xl">
           {lista.map((c, i) => (
             <li key={c.id} role="option" aria-selected={i === activo}
               onMouseDown={(e) => { e.preventDefault(); elegir(c); }}

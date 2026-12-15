@@ -43,7 +43,7 @@ export default async function Cumpleanos({ searchParams }: PageProps<"/panel/cum
         <nav aria-label="Mes" className="flex flex-wrap gap-2 text-sm">
           {MESES.map((nombre, i) => (
             <Link key={nombre} href={`/panel/cumpleanos?mes=${i + 1}${todas ? "&todas=1" : ""}`}
-              className={`rounded-full border px-3 py-1.5 font-semibold capitalize ${mes === i + 1 ? "border-texto" : "border-white/20"}`}>
+              className={`rounded-full border px-3 py-1.5 font-semibold capitalize ${mes === i + 1 ? "border-texto" : "border-linea-2"}`}>
               {nombre} ({cumplesDelMes(todos, i + 1).length})
             </Link>
           ))}

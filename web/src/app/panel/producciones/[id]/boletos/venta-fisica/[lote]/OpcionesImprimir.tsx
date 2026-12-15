@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const opcion = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const opcion = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 const OPCIONES = [
   { n: 8, modo: "color", texto: "8 por hoja · color" },
   { n: 8, modo: "bn", texto: "8 por hoja · blanco y negro" },

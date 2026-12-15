@@ -114,7 +114,7 @@ export default async function Programa({ params }: PageProps<"/panel/produccione
               </span>
               <span className="flex flex-wrap items-center gap-2">
                 <ImageUpload compact productionId={id} kind="patrocinador" carpeta="programa" base={s.nombre} save={setSponsorLogo.bind(null, id, s.id)} label={s.logo_path ? "Cambiar logo" : "Subir logo"} />
-                <ActionForm inline action={removeSponsor} hidden={{ pid: id, id: s.id }} confirm={`¿Quitar a ${s.nombre}?`} submit="Quitar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold" />
+                <ActionForm inline action={removeSponsor} hidden={{ pid: id, id: s.id }} confirm={`¿Quitar a ${s.nombre}?`} submit="Quitar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />
               </span>
             </li>
           ))}
@@ -137,7 +137,7 @@ export default async function Programa({ params }: PageProps<"/panel/produccione
         <h2 className="titular text-xl">QR para la sala</h2>
         <p className="text-sm text-texto-2">Imprímelo en carteles o en el boleto. Abre: <span className="break-all text-texto">{link}</span></p>
         <img src={qr} alt="QR del programa" className="w-48 rounded-lg bg-white p-2" />
-        <a href={qr} download={`programa-${id}.png`} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Descargar QR</a>
+        <a href={qr} download={`programa-${id}.png`} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Descargar QR</a>
         {!publicado && <p className="text-xs text-texto-3">Mientras no lo publiques, el QR mostrará “no encontrado” al público.</p>}
       </Card>
     </div>

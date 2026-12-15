@@ -25,7 +25,7 @@ import { IrASeccion } from "./IrASeccion";
 
 export const metadata: Metadata = { title: "Configurar audición" };
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 const TIPOS: Record<string, string> = { texto: "Texto corto", parrafo: "Párrafo", enlace: "Enlace (video, portafolio)", opcion: "Opciones", si_no: "Sí / No" };
 const ESTADOS = [
   { estado: "abierta", label: "Abrir inscripción", confirm: "¿Abrir la convocatoria? Aparecerá en la web y la gente podrá inscribirse." },
@@ -83,7 +83,7 @@ export default async function AuditionConfig({ params, searchParams }: PageProps
       <nav aria-label="Secciones de la configuración" className="flex flex-wrap gap-2">
         {PESTANAS.map((p) => (
           <Link key={p.id} href={`?seccion=${p.id}`} aria-current={sec === p.id ? "page" : undefined}
-            className={`rounded-full border px-4 py-2 text-sm font-bold ${sec === p.id ? "border-texto bg-texto text-sala" : "border-white/20 text-texto-2 hover:border-white/50"}`}>{p.label}</Link>
+            className={`rounded-full border px-4 py-2 text-sm font-bold ${sec === p.id ? "border-texto bg-texto text-sala" : "border-linea-2 text-texto-2 hover:border-white/50"}`}>{p.label}</Link>
         ))}
       </nav>
       <IrASeccion seccion={sec} mapa={SECCION_DE} />
@@ -116,7 +116,7 @@ export default async function AuditionConfig({ params, searchParams }: PageProps
         )}
         <div className="flex flex-wrap gap-2">
           {ESTADOS.filter((e) => e.estado !== a.estado && !(a.estado === "cancelada" && e.estado === "finalizada")).map((e) => (
-            <ActionForm key={e.estado} inline action={setAuditionEstado} hidden={{ ...h, estado: e.estado }} confirm={e.confirm} submit={e.label} submitClass={e.estado === "abierta" ? "boton-compra rounded-full px-5 py-2 text-sm font-bold" : "rounded-full border border-white/25 px-4 py-2 text-sm font-bold"} />
+            <ActionForm key={e.estado} inline action={setAuditionEstado} hidden={{ ...h, estado: e.estado }} confirm={e.confirm} submit={e.label} submitClass={e.estado === "abierta" ? "boton-compra rounded-full px-5 py-2 text-sm font-bold" : "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold"} />
           ))}
         </div>
       </Card>
@@ -376,7 +376,7 @@ export default async function AuditionConfig({ params, searchParams }: PageProps
             <BuscarCuenta className="max-w-md" placeholder="Nombre o correo (debe tener cuenta DARF)" />
             <div className="flex flex-wrap gap-2">
               {opcionesRol.map((r) => (
-                <label key={r.id} className="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-sm has-[:checked]:border-white">
+                <label key={r.id} className="flex items-center gap-2 rounded-full border border-linea-2 px-3 py-1.5 text-sm has-[:checked]:border-white">
                   <input type="checkbox" name="role" value={r.id} /> {r.nombre}
                 </label>
               ))}

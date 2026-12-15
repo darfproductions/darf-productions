@@ -38,7 +38,7 @@ export function EstadoPanel({ pid, estado, onSale }: { pid: string; estado: stri
           <FormSinBorrar key={a.estado} action={run} onSubmit={(e) => { if (!window.confirm(a.confirm)) e.preventDefault(); }}>
             <input type="hidden" name="pid" value={pid} />
             <input type="hidden" name="estado" value={a.estado} />
-            <button disabled={pending} className={a.primary ? "boton-compra rounded-full px-6 py-2.5 text-sm font-bold disabled:opacity-60" : "rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60"}>
+            <button disabled={pending} className={a.primary ? "boton-compra rounded-full px-6 py-2.5 text-sm font-bold disabled:opacity-60" : "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60"}>
               {a.label}
             </button>
           </FormSinBorrar>

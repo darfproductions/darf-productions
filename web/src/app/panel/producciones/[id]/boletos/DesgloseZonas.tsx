@@ -11,7 +11,7 @@ import { cambiarMetodoPago } from "./actions";
 
 export type FilaVista = FilaTabla & { fechaTexto: string; funcionTexto: string };
 
-const pill = (activo: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${activo ? "border-texto bg-texto text-sala" : "border-white/20"}`;
+const pill = (activo: boolean) => `shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${activo ? "border-texto bg-texto text-sala" : "border-linea-2"}`;
 // Mismo texto en el servidor y en el navegador (sin depender del idioma del equipo).
 const dinero = (n: number) => `$${n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 const METODOS_EDITABLES = METODOS_PAGO.filter(([v]) => v !== "cortesia");
@@ -72,7 +72,7 @@ export function DesgloseZonas({ pid, filas, zonas, funciones, editar }: {
             <th className="w-[7.5rem] py-2 pl-2 text-right font-bold">Dinero</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-white/10">
+        <tbody className="divide-y divide-linea">
           {porZona.map((z) => {
             const k = z.id ?? "sin";
             const abierta = abiertas.has(k);
@@ -104,7 +104,7 @@ export function DesgloseZonas({ pid, filas, zonas, funciones, editar }: {
             );
           })}
         </tbody>
-        <tfoot className="border-t-2 border-white/20">
+        <tfoot className="border-t-2 border-linea-2">
           <tr className="align-top text-base">
             <td className="py-2.5 pr-2 font-black">Total</td>
             <td className="px-2 py-2.5 text-right tabular-nums">
@@ -129,7 +129,7 @@ export function DesgloseZonas({ pid, filas, zonas, funciones, editar }: {
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-texto-3">Toca una zona para ver sus órdenes. El dinero es lo que se cobró (con descuentos); las cortesías no suman.</p>
-        <button type="button" onClick={descargar} disabled={!vistas.length} className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/50 disabled:opacity-50">
+        <button type="button" onClick={descargar} disabled={!vistas.length} className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50 disabled:opacity-50">
           Descargar en Excel <Icono nombre="flecha-abajo" />
         </button>
       </div>
@@ -181,7 +181,7 @@ function MetodoOrden({ pid, fila, editar }: { pid: string; fila: FilaVista; edit
             router.refresh();
           });
         }}
-        className="rounded-lg border border-white/15 bg-telon px-2 py-1.5 text-xs font-semibold disabled:opacity-60">
+        className="rounded-lg border border-linea-2 bg-telon px-2 py-1.5 text-xs font-semibold disabled:opacity-60">
         {!valor && <option value="">Sin método</option>}
         {METODOS_EDITABLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
       </select>

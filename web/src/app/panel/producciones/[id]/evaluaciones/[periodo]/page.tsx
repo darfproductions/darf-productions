@@ -39,7 +39,7 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
         <Card className="flex flex-col gap-3">
           <h2 className="titular text-xl">{per.nombre}</h2>
           <p className="text-sm text-texto-2">Tus propuestas en {materias.map((c) => c.nombre).join(", ") || "—"}. El maestro de la materia las revisa.</p>
-          <ul className="flex flex-col divide-y divide-white/10 text-sm">
+          <ul className="flex flex-col divide-y divide-linea text-sm">
             {alumnos.map((a) => {
               const mi = props.filter((q) => q.user_id === a.user_id && q.proposed_by === access.session.userId);
               return (
@@ -54,7 +54,7 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
                     </span>
                   </span>
                   {!per.publicado_at && materias.length > 0 && (
-                    <Link href={`${base}/${periodo}/${a.user_id}`} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">{mi.length ? "Ver" : "Proponer"}</Link>
+                    <Link href={`${base}/${periodo}/${a.user_id}`} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">{mi.length ? "Ver" : "Proponer"}</Link>
                   )}
                 </li>
               );
@@ -119,7 +119,7 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
                     </span>
                   </span>
                   {e.estado === "entregada" && !per.publicado_at && (
-                    <ActionForm inline action={regresarEntrega} hidden={{ pid: id, periodo, teacher: e.teacher_id }} submit="Regresar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">
+                    <ActionForm inline action={regresarEntrega} hidden={{ pid: id, periodo, teacher: e.teacher_id }} submit="Regresar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">
                       <input className={`${input} min-w-[220px]`} name="nota" maxLength={1000} placeholder="Qué hay que revisar (opcional)" aria-label={`Nota para ${e.nombre}`} />
                     </ActionForm>
                   )}
@@ -133,7 +133,7 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
           <ActionForm action={publishPeriod} hidden={{ pid: id, id: periodo, publicar: "si" }} submit={<><Icono nombre="check" /> Aprobar y publicar boletas</>}
             confirm={sinEntregar.length ? `Aún no entregan: ${sinEntregar.map((e) => e.nombre).join(", ")}. ¿Aprobar y publicar de todos modos?` : `¿Aprobar y publicar “${per.nombre}”? Cada alumno verá su evaluación y su boleta.`} />
         )}
-        <ul className="flex flex-col divide-y divide-white/10 text-sm">
+        <ul className="flex flex-col divide-y divide-linea text-sm">
           {alumnos.map((a) => {
             const ev = evs.find((e) => e.user_id === a.user_id);
             const ok = ev && completa(criterios, ev.rubric_scores, ev.rubric_shared_scores);
@@ -149,8 +149,8 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
                   <span className={`text-xs font-bold ${ok ? "text-exito" : ev ? "text-aviso" : "text-texto-3"}`}>
                     {ok ? `Completa${prom != null ? ` · ${prom}` : ""}` : ev ? "Incompleta" : "Pendiente"}
                   </span>
-                  <Link href={`${base}/${periodo}/${a.user_id}`} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">{ev ? "Editar" : "Evaluar"}</Link>
-                  {ev && <a href={`${base}/${periodo}/${a.user_id}/boleta`} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">Boleta PDF</a>}
+                  <Link href={`${base}/${periodo}/${a.user_id}`} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">{ev ? "Editar" : "Evaluar"}</Link>
+                  {ev && <a href={`${base}/${periodo}/${a.user_id}/boleta`} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">Boleta PDF</a>}
                 </span>
               </li>
             );

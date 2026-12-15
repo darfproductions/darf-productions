@@ -8,7 +8,7 @@ import { MOMENTOS_ENTREGA, TIPOS_BENEFICIO, aplicaEnFuncion, horaAcceso, notaBen
 import { avanceBeneficio, escanearBeneficio, type EscaneoBeneficio } from "./actions";
 
 const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
-const chico = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const chico = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 const VERDE = "bg-[#14532d]", AMBAR = "bg-[#7c2d12]", ROJO = "bg-[#5a1a22]";
 
 /** Cómo se entrega según el tipo (0154). */
@@ -54,7 +54,7 @@ export function EntregaBeneficio({ funcion, inicio, beneficios }: { funcion: str
     return (
       <div className="flex flex-col gap-3 rounded-2xl bg-telon p-4">
         <label className="flex flex-col gap-1 text-sm font-semibold">Beneficio que vas a entregar
-          <select value={elegido} onChange={(e) => setElegido(e.target.value)} className="rounded-lg border border-white/10 bg-sala px-3 py-3 text-base font-bold text-texto">
+          <select value={elegido} onChange={(e) => setElegido(e.target.value)} className="rounded-lg border border-linea bg-sala px-3 py-3 text-base font-bold text-texto">
             {lista.map((x) => <option key={x.id} value={x.id}>{textoBeneficio(x)}{x.por_compra ? " · uno por compra" : ""}</option>)}
           </select>
         </label>

@@ -70,7 +70,7 @@ export default async function Paquetes({ params }: PageProps<"/panel/produccione
         <p className="mb-3 text-xs text-texto-3">Se aplican a una orden en Órdenes, Datos de la venta. Recalculan el precio desde el de lista de cada lugar; las zonas fuera del paquete (por ejemplo VIP) no cambian.</p>
         <ul className="flex flex-col gap-3">
           {plan.paquetes.map((p) => (
-            <li key={p.id} className={`rounded-xl border border-white/10 p-3 ${p.activo ? "" : "opacity-60"}`}>
+            <li key={p.id} className={`rounded-xl border border-linea p-3 ${p.activo ? "" : "opacity-60"}`}>
               <p className="font-bold">{p.nombre}{!p.activo && <span className="ml-2 text-xs text-texto-3">apagado</span>}</p>
               <p className="text-sm text-texto-2">{resumenPaquete(p, nombreZona)}</p>
               {p.descripcion && <p className="text-xs text-texto-3">{p.descripcion}</p>}
@@ -85,7 +85,7 @@ export default async function Paquetes({ params }: PageProps<"/panel/produccione
           {plan.paquetes.length === 0 && <li className="text-sm text-texto-2">Aún no hay paquetes.</li>}
         </ul>
         {edita && (
-          <details className="mt-4 border-t border-white/10 pt-3">
+          <details className="mt-4 border-t border-linea pt-3">
             <summary className={resumenBtn}>+ Agregar paquete</summary>
             <div className="mt-2"><ActionForm action={guardarPaquete} hidden={h} submit="Agregar paquete"><CamposPaquete zonas={zonas} /></ActionForm></div>
           </details>
@@ -113,7 +113,7 @@ export default async function Paquetes({ params }: PageProps<"/panel/produccione
           {plan.incentivos.length === 0 && <li className="text-sm text-texto-2">Sin premios.</li>}
         </ul>
         {edita && (
-          <div className="mt-3 border-t border-white/10 pt-3">
+          <div className="mt-3 border-t border-linea pt-3">
             <ActionForm inline action={guardarIncentivo} hidden={h} submit="Agregar premio" submitClass={chico}>
               <input name="pagados" type="number" min={1} required placeholder="Pagados" aria-label="Lugares pagados" className={`${campo} w-24`} />
               <input name="premio" required maxLength={200} placeholder="Premio" aria-label="Premio" className={`${campo} min-w-0 flex-1 sm:w-80`} />

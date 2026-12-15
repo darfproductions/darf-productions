@@ -7,7 +7,7 @@ const uno = (n: number | null) => (n === null ? "—" : Number.isInteger(n) ? St
 // Se usa en la votación (al tocar a alguien) y en el expediente. `imprimir` lo deja legible en papel.
 export function LoQuePusieron({ rondas, criterios, imprimir = false }: { rondas: { ronda: number; jueces: Evaluacion[] }[]; criterios: Criterio[]; imprimir?: boolean }) {
   if (rondas.length === 0) return <p className="text-sm text-texto-3 print:text-black/60">Ningún juez la calificó ni la marcó.</p>;
-  const borde = imprimir ? "border-black/20" : "border-white/10";
+  const borde = imprimir ? "border-black/20" : "border-linea";
   return (
     <div className="flex flex-col gap-3">
       {rondas.map(({ ronda, jueces }) => {

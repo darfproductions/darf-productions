@@ -178,9 +178,9 @@ export function ResumenVista({ t, plantillas, obra, origen, base, id, sp }: {
         <p className="mb-3 text-xs text-texto-3">Para estados de WhatsApp y grupos. El texto se cambia en Configuración, Mensajes.</p>
         <p className="whitespace-pre-line rounded-xl bg-sala/60 p-3 text-sm">{textoDisp}</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <CopiarTexto texto={textoDisp} etiqueta="Copiar texto" className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/50" />
-          <a href={`https://wa.me/?text=${encodeURIComponent(textoDisp)}`} target="_blank" rel="noreferrer" className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/50">Mandar por WhatsApp</a>
-          <a href={`${base}/resumen/imagen`} download className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/50">Descargar imagen</a>
+          <CopiarTexto texto={textoDisp} etiqueta="Copiar texto" className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50" />
+          <a href={`https://wa.me/?text=${encodeURIComponent(textoDisp)}`} target="_blank" rel="noreferrer" className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50">Mandar por WhatsApp</a>
+          <a href={`${base}/resumen/imagen`} download className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50">Descargar imagen</a>
           {cfg?.whatsapp && ligaWhatsApp(cfg.whatsapp, "") && <span className="self-center text-xs text-texto-3">WhatsApp de producción: {cfg.whatsapp}</span>}
         </div>
       </Card>

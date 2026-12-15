@@ -16,7 +16,7 @@ import { NotaBeneficio } from "./NotaBeneficio";
 
 export const metadata: Metadata = { title: "Beneficios por zona" };
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 type Fn = { id: string; starts_at: string | null };
 type Zona = { id: string; nombre: string };
 type Fila = { beneficio_id: string; nombre: string; tipo: TipoBeneficio; cupo: number | null; con_derecho: number; entregados: number; pendientes: number; vencidos: number };
@@ -173,11 +173,11 @@ export default async function BeneficiosPage({ params, searchParams }: PageProps
             <nav aria-label="Función" className="flex flex-wrap gap-2 text-sm">
               {funciones.map((f) => (
                 <Link key={f.id} href={`?funcion=${f.id}`} aria-current={elegida?.id === f.id ? "page" : undefined}
-                  className={`rounded-full px-3 py-1.5 font-semibold ${elegida?.id === f.id ? "bg-texto text-sala" : "border border-white/20 hover:border-white/50"}`}>{formatPerformanceDate(f.starts_at)}</Link>
+                  className={`rounded-full px-3 py-1.5 font-semibold ${elegida?.id === f.id ? "bg-texto text-sala" : "border border-linea-2 hover:border-white/50"}`}>{formatPerformanceDate(f.starts_at)}</Link>
               ))}
             </nav>
             {reporte.length === 0 ? <p className="text-sm text-texto-3">Esta función no tiene beneficios.</p> : (
-              <ul className="flex flex-col divide-y divide-white/10 text-sm">
+              <ul className="flex flex-col divide-y divide-linea text-sm">
                 {reporte.map((r) => (
                   <li key={r.beneficio_id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                     <span className="flex items-center gap-2"><Icono nombre={TIPOS_BENEFICIO[r.tipo].icono} />{r.nombre}</span>

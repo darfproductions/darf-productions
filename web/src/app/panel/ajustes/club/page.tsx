@@ -26,11 +26,11 @@ export default async function ClubFanBase({ searchParams }: PageProps<"/panel/aj
   const lista = buscarSocios(socios, q).sort((a, b) => orden === "compras" ? b.gastado - a.gastado : orden === "visitas" ? b.visitas - a.visitas : a.numero - b.numero);
   const total = socios.reduce((s, x) => s + Number(x.gastado), 0);
   const liga = (o: string) => `?${new URLSearchParams({ ...(q ? { q } : {}), ...(o !== "numero" ? { orden: o } : {}) })}`;
-  const pill = (activo: boolean) => `rounded-full border px-3 py-1.5 text-xs font-bold ${activo ? "border-texto bg-texto text-sala" : "border-white/25"}`;
+  const pill = (activo: boolean) => `rounded-full border px-3 py-1.5 text-xs font-bold ${activo ? "border-texto bg-texto text-sala" : "border-linea-2"}`;
 
   return (
     <>
-      <PanelTitle eyebrow="Sitio" title="Club Fan">
+      <PanelTitle eyebrow="Sitio y marca" title="Club Fan">
         Todos los socios del Club Fan con su número, datos, cumpleaños, producciones en DARF, visitas y compras. Son datos personales: no los compartas fuera del equipo.
       </PanelTitle>
       <div className="grid grid-cols-3 gap-3">
@@ -44,7 +44,7 @@ export default async function ClubFanBase({ searchParams }: PageProps<"/panel/aj
           {orden !== "numero" && <input type="hidden" name="orden" value={orden} />}
           <button className={button}>Buscar</button>
         </form>
-        <a href="/panel/ajustes/club/exportar" className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">Exportar (Excel) <Icono nombre="flecha-abajo" /></a>
+        <a href="/panel/ajustes/club/exportar" className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">Exportar (Excel) <Icono nombre="flecha-abajo" /></a>
       </div>
       <nav aria-label="Orden" className="flex flex-wrap items-center gap-2 text-sm">
         <span className="text-texto-3">Orden:</span>
@@ -57,7 +57,7 @@ export default async function ClubFanBase({ searchParams }: PageProps<"/panel/aj
           <thead className="text-left text-xs uppercase tracking-[0.12em] text-texto-3">
             <tr>{["Socio", "Nombre", "Contacto", "Cumpleaños", "Producciones", "Visitas", "Compras", "Desde"].map((t) => <th key={t} className="px-4 py-3">{t}</th>)}</tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody className="divide-y divide-linea">
             {lista.map((s) => (
               <tr key={s.user_id}>
                 <td className="px-4 py-3 font-bold text-oro-claro">{numeroSocio(s.numero)}{s.numero <= 100 && <span className="block text-[10px] font-normal text-texto-3">Fundador</span>}</td>

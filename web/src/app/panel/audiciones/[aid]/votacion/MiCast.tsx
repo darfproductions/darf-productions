@@ -69,7 +69,7 @@ export function MiCast({ aid, roles, aspirantes, fotos, puedeVotar, evals, crite
                     const total = c.op1 + c.op2 + c.op3;
                     const elegido = v === c.id;
                     return (
-                      <li key={c.id} className={`flex gap-3 rounded-xl border p-3 ${elegido ? "border-exito bg-exito/10" : "border-white/10 bg-sala/60"}`}>
+                      <li key={c.id} className={`flex gap-3 rounded-xl border p-3 ${elegido ? "border-exito bg-exito/10" : "border-linea bg-sala/60"}`}>
                         <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-telon-2">
                           {c.foto_path && fotos[c.foto_path] && <img src={fotos[c.foto_path]} alt="" className="h-full w-full object-cover" />}
                         </div>
@@ -101,9 +101,9 @@ export function MiCast({ aid, roles, aspirantes, fotos, puedeVotar, evals, crite
             </div>
 
             {evals && (
-              <div className="flex flex-col gap-2 rounded-xl border border-white/10 bg-sala/40 p-3">
+              <div className="flex flex-col gap-2 rounded-xl border border-linea bg-sala/40 p-3">
                 <label className="flex flex-col gap-1 text-sm font-semibold">Lo que pusieron los jueces de
-                  <select value={viendo} onChange={(e) => setVer((s) => ({ ...s, [r.id]: e.target.value }))} className="rounded-lg border border-white/10 bg-sala px-3 py-2 text-sm">
+                  <select value={viendo} onChange={(e) => setVer((s) => ({ ...s, [r.id]: e.target.value }))} className="rounded-lg border border-linea bg-sala px-3 py-2 text-sm">
                     <option value="">Elige a alguien</option>
                     {todos.map((a) => <option key={a.id} value={a.id}>{conNum(a)}</option>)}
                   </select>
@@ -115,7 +115,7 @@ export function MiCast({ aid, roles, aspirantes, fotos, puedeVotar, evals, crite
             {puedeVotar && (
               <label className="flex flex-col gap-1 text-sm font-semibold">Tu elección para {r.nombre}
                 <select name={`v_${r.id}`} value={v} onChange={(e) => setSel((s) => ({ ...s, [r.id]: e.target.value }))}
-                  className="rounded-lg border border-white/10 bg-sala px-3 py-2.5 text-sm">
+                  className="rounded-lg border border-linea bg-sala px-3 py-2.5 text-sm">
                   <option value="">Sin elegir</option>
                   {marcados.size > 0 && (
                     <optgroup label="Marcados para este personaje">
@@ -134,7 +134,7 @@ export function MiCast({ aid, roles, aspirantes, fotos, puedeVotar, evals, crite
       })}
 
       {puedeVotar && (
-        <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] z-10 flex flex-col gap-2 rounded-2xl border border-white/15 bg-telon-2 p-4 shadow-xl">
+        <div className="sticky bottom-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] z-10 flex flex-col gap-2 rounded-2xl border border-linea-2 bg-telon-2 p-4 shadow-xl">
           {repetidos.map(([id, rs]) => (
             <p key={id} className="text-sm font-semibold text-aviso">Pusiste a {nombre.get(id)} en {rs.join(" y ")}. Al cerrar la votación solo puede quedar en uno.</p>
           ))}

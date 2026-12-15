@@ -6,7 +6,7 @@ import { useActionState, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { saveMaterial, type MatState } from "./actions";
 
-const field = "rounded-lg border border-white/10 bg-sala px-3 py-2.5 font-normal text-texto";
+const field = "rounded-lg border border-linea bg-sala px-3 py-2.5 font-normal text-texto";
 const TIPOS = ["application/pdf", "audio/mpeg", "audio/mp4", "audio/x-m4a", "audio/wav", "audio/x-wav", "audio/aac", "audio/ogg", "image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime"];
 
 // Subir material: archivo privado (máx. 50 MB) o enlace. "A quién va" se pasa como children.
@@ -44,7 +44,7 @@ export function MaterialForm({ pid, tipos, carpetas, children }: { pid: string; 
         <input className={`${field} sm:col-span-2`} name="descripcion" placeholder="Nota (opcional): practicar compases 12 a 40" />
       </div>
       <div className="flex flex-wrap items-center gap-3 text-sm">
-        <label className="cursor-pointer rounded-full border border-white/25 px-4 py-2 font-bold hover:border-white/50">
+        <label className="cursor-pointer rounded-full border border-linea-2 px-4 py-2 font-bold hover:border-white/50">
           {busy ? "Subiendo…" : path ? "Cambiar archivo" : "Subir archivo"}
           <input type="file" className="sr-only" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) void subir(f); e.target.value = ""; }} />
         </label>

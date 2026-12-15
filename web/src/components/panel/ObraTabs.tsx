@@ -41,7 +41,7 @@ export function ObraTabs({ base, grupos, conteo, pid, tipo }: { base: string; gr
                 key={t.id}
                 href={liga(t.path)}
                 aria-current={t.id === tab ? "page" : undefined}
-                className={`flex shrink-0 items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold ${t.id === tab ? "border-texto bg-texto text-sala" : "border-white/20 text-texto-2 hover:border-white/50"}`}
+                className={`flex shrink-0 items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold ${t.id === tab ? "border-texto bg-texto text-sala" : "border-linea-2 text-texto-2 hover:border-white/50"}`}
               >
                 {t.label}{num(deTab(t))}
               </Link>
@@ -66,14 +66,14 @@ export function ObraTabs({ base, grupos, conteo, pid, tipo }: { base: string; gr
       {abierto && (abierto.id !== "boletos" || abierto.tabs.length === 1) && nPaginas > 1 && (
         <nav aria-label={abierto.label} className="-mx-1 flex lg:hidden items-center gap-1.5 overflow-x-auto py-2.5">
           {secciones.map((sec, k) => (
-            <span key={sec.seccion || k} className={`flex shrink-0 items-center gap-1.5 ${k > 0 ? "ml-2 border-l border-white/15 pl-3" : ""}`}>
+            <span key={sec.seccion || k} className={`flex shrink-0 items-center gap-1.5 ${k > 0 ? "ml-2 border-l border-linea-2 pl-3" : ""}`}>
               {sec.seccion && <span className="mr-0.5 text-[10px] font-bold uppercase tracking-[0.16em] text-texto-3">{sec.seccion}</span>}
               {sec.paginas.map((p) => (
                 <Link
                   key={p.id}
                   href={liga(p.path)}
                   aria-current={p.id === paginaActiva ? "page" : undefined}
-                  className={`flex shrink-0 items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold ${p.id === paginaActiva ? "border-texto bg-texto text-sala" : "border-white/20 text-texto-2 hover:border-white/50"}`}
+                  className={`flex shrink-0 items-center rounded-full border px-3 py-1.5 text-[13px] font-semibold ${p.id === paginaActiva ? "border-texto bg-texto text-sala" : "border-linea-2 text-texto-2 hover:border-white/50"}`}
                 >
                   {p.label}{num(conteo[p.id] ?? 0)}
                 </Link>

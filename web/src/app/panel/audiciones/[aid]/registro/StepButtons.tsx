@@ -7,7 +7,7 @@ import { deskCheckin, deskStep, marcarFalto, moverFila, setAsumirLlegada, swapOr
 import { Icono } from "@/components/Icono";
 
 const main = "rounded-full bg-texto px-3 py-1.5 text-xs font-bold text-sala disabled:opacity-60";
-const ghost = "rounded-full border border-white/25 px-2.5 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-2.5 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 // Botones del día para una persona: Llegó → Entró → Terminó, y deshacer el último paso.
 // 0131: con la fila en vivo, entrar y terminar los marca "Siguiente"; aquí solo queda Llegó (y deshacer).
@@ -72,7 +72,7 @@ export function MoverTurno({ aid, app, nombre, lugar, total, enGrupo = false }: 
       {abierto ? (
         <form className="flex items-center gap-1" onSubmit={(e) => { e.preventDefault(); const n = Number(destino); if (n >= 1) mover(n); }}>
           <input type="number" min={1} max={total} value={destino} onChange={(e) => setDestino(e.target.value)} autoFocus aria-label={`Lugar para ${quien}`}
-            className="w-16 rounded-full border border-white/25 bg-sala px-2 py-1 text-xs" placeholder={lugar ? String(lugar) : "N"} />
+            className="w-16 rounded-full border border-linea-2 bg-sala px-2 py-1 text-xs" placeholder={lugar ? String(lugar) : "N"} />
           <button type="submit" disabled={pending || !destino} className="rounded-full bg-texto px-2.5 py-1 text-xs font-bold text-sala disabled:opacity-60">Ir</button>
           <button type="button" className={ghost} aria-label="Cancelar" onClick={() => { setAbierto(false); setDestino(""); }}><Icono nombre="x" /></button>
         </form>
@@ -112,7 +112,7 @@ export function AsumirLlegada({ aid, on, pendientes }: { aid: string; on: boolea
         <span><b>Todos llegan: marca solo a quien faltó</b><span className="block text-xs text-texto-3">Útil en escuelas. Todos quedan en la fila con su turno; con «Faltó» sale de la fila.</span></span>
       </label>
       {on && pendientes > 0 && (
-        <button type="button" disabled={pending} onClick={() => run(() => todosLlegaron(aid))} className="self-start rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">
+        <button type="button" disabled={pending} onClick={() => run(() => todosLlegaron(aid))} className="self-start rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">
           Dar por llegados a {pendientes} {pendientes === 1 ? "persona nueva" : "personas nuevas"}
         </button>
       )}

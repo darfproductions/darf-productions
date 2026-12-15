@@ -22,7 +22,7 @@ const mover = (mes: string, n: number) => {
   const d = new Date(Date.UTC(a, m - 1 + n, 1));
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 };
-const chico = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chico = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 
 // Honorarios · El mes (0150, para Patricio y las cabezas): lo cobrado de cada obra, descuentos, neto, bolsas, la alerta
@@ -88,7 +88,7 @@ export default async function HonorariosMes({ searchParams }: PageProps<"/panel/
                     <dt key={`t${x.nombre}`} className="text-texto-3">− {x.nombre}</dt>,
                     <dd key={`d${x.nombre}`} className="text-right text-texto-3">{pesos(x.monto)}</dd>,
                   ])}
-                  <dt className="border-t border-white/10 pt-1 font-bold">Neto</dt><dd className={`border-t border-white/10 pt-1 text-right font-bold ${o.sinReparto ? "text-[#ff8fa3]" : ""}`}>{pesos(o.neto)}</dd>
+                  <dt className="border-t border-linea pt-1 font-bold">Neto</dt><dd className={`border-t border-linea pt-1 text-right font-bold ${o.sinReparto ? "text-[#ff8fa3]" : ""}`}>{pesos(o.neto)}</dd>
                   <dt>Bolsa creativa ({o.reglas?.creativoPct ?? "—"} %){r.fondoAplicado && o.reglas?.enFondo ? ", con fondo común" : ""}</dt><dd className="text-right">{pesos(o.creativaFinal)}</dd>
                   <dt>A la compartida ({o.reglas?.compartidaPct ?? "—"} %)</dt><dd className="text-right">{pesos(o.aporteCompartida)}</dd>
                   {(o.empresa ?? 0) > 0 && <><dt>Se queda en la empresa</dt><dd className="text-right">{pesos(o.empresa)}</dd></>}
@@ -141,7 +141,7 @@ export default async function HonorariosMes({ searchParams }: PageProps<"/panel/
                 <thead><tr className="text-left text-xs uppercase tracking-[0.1em] text-texto-3"><th className="py-2">Persona</th><th>De dónde sale</th><th className="text-right">Pago</th></tr></thead>
                 <tbody>
                   {personas.map((p) => (
-                    <tr key={p.persona} className="border-t border-white/10 align-top">
+                    <tr key={p.persona} className="border-t border-linea align-top">
                       <td className="py-2 font-semibold">{p.nombre}{p.pago > 0 && <DatoPagoPersona d={pagoDe.get(p.persona)} />}</td>
                       <td className="py-2 text-texto-2">{p.partes.map((x, i) => <span key={i} className="block">{lineaParte(x, d.nombres)}</span>)}</td>
                       <td className="py-2 text-right text-base font-black">{pesosRed(p.pago)}<span className="block text-[11px] font-normal text-texto-3">de {pesos(p.bruto)}</span>
@@ -169,7 +169,7 @@ export default async function HonorariosMes({ searchParams }: PageProps<"/panel/
                 {(cerrado ? (r.pagos ?? []).map((p) => ({ nombre: p.nombre, obra: p.obra, fecha: p.fecha, monto: p.monto, recargo: p.recargo })) : d.pagos.map((p: PagoMes) => ({ nombre: p.nombre, obra: p.production_id, fecha: p.fecha_pago, monto: p.monto, recargo: p.perdonado ? 0 : p.recargo })))
                   .sort((a, b) => a.obra.localeCompare(b.obra) || a.fecha.localeCompare(b.fecha))
                   .map((p, i) => (
-                    <li key={i} className="flex flex-wrap justify-between gap-2 border-b border-white/5 py-1">
+                    <li key={i} className="flex flex-wrap justify-between gap-2 border-b border-linea py-1">
                       <span>{p.nombre} <span className="text-texto-3">· {obrasRef.find((o) => o.id === p.obra)?.nombre ?? p.obra} · pagó el {p.fecha.split("-").reverse().join("/")}</span></span>
                       <span>{pesos(p.monto)}{p.recargo ? <span className="text-aviso"> + recargo {pesos(p.recargo)}</span> : null}</span>
                     </li>

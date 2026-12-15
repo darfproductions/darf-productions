@@ -35,7 +35,7 @@ export default async function Votacion({ params }: PageProps<"/panel/audiciones/
     if (ev) evals = Object.fromEntries(agruparPorPersona((ev as Evaluaciones).evaluaciones));
   }
   const resultados = cerrada ? ((await supabase.rpc("audition_resultados", { aid })).data as Resultados | null) : null;
-  const liga = "inline-flex items-center gap-1 rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+  const liga = "inline-flex items-center gap-1 rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
   return (
     <div className="flex flex-col gap-4">

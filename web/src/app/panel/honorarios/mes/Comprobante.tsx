@@ -42,7 +42,7 @@ export function Comprobante({ mes, cierre, persona, pagado, conFoto }: { mes?: s
           Marcar pagado
         </button>
       )}
-      <label className={`cursor-pointer rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold ${pendiente ? "opacity-60" : ""}`}>
+      <label className={`cursor-pointer rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold ${pendiente ? "opacity-60" : ""}`}>
         {conFoto ? "Cambiar comprobante" : pagado ? "Subir comprobante (opcional)" : "Subir transferencia (opcional)"}
         <input type="file" accept="image/*" className="sr-only" disabled={pendiente} onChange={(e) => { const f = e.target.files?.[0]; if (f) void subir(f); e.target.value = ""; }} />
       </label>

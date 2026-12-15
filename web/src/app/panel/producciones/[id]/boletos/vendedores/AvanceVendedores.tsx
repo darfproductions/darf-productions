@@ -27,7 +27,7 @@ export function AvanceVendedores({ pid, obra, origen, vendedores, incentivos, pl
         <span className="text-sm text-texto-2">{llegaron} de {conMeta.length} ya llegaron a su meta</span>
       </div>
       <p className="text-xs text-texto-3">Lugares pagados con su código (sin cortesías). Las metas por grupo se cambian en Configuración; aquí se puede poner una meta propia.</p>
-      <ol className="flex flex-col divide-y divide-white/10 text-sm">
+      <ol className="flex flex-col divide-y divide-linea text-sm">
         {activos.map((v, k) => {
           const sig = siguientePremio(v.pagados, incentivos.filter((i) => i.para === "todos" || i.para === v.tipo));
           const msg = llenarPlantilla(textoPlantilla("vendedor", plantillas), { nombre: v.nombre.split(" ")[0], obra, link: `${origen}${sellerPath(pid, v.codigo)}`, codigo: v.codigo });

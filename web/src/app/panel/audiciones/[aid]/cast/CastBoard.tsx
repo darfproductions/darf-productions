@@ -20,7 +20,7 @@ export type Tablero = {
   fuera: Persona[];
 };
 
-const input = "rounded-lg border border-white/10 bg-sala px-3 py-2.5 text-sm";
+const input = "rounded-lg border border-linea bg-sala px-3 py-2.5 text-sm";
 
 // Tablero del ajuste: columnas por personaje (en orden de importancia), Ensamble y No seleccionados.
 // Se arrastra un nombre a otra columna o, en celular, se elige "Mover a…".
@@ -77,7 +77,7 @@ export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: stri
       </span>
       </span>
       {!fijo && (
-        <select aria-label={`Mover a ${p.nombre}`} value="" disabled={pending} onChange={(e) => e.target.value && mover(p.id, e.target.value)} className="w-full rounded-md border border-white/15 bg-telon px-1 py-1 text-xs">
+        <select aria-label={`Mover a ${p.nombre}`} value="" disabled={pending} onChange={(e) => e.target.value && mover(p.id, e.target.value)} className="w-full rounded-md border border-linea-2 bg-telon px-1 py-1 text-xs">
           <option value="">Mover a…</option>
           {destinos.filter((d) => d.id !== actual).map((d) => <option key={d.id} value={d.id}>{d.nombre}</option>)}
         </select>
@@ -90,7 +90,7 @@ export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: stri
       onDragOver={(e) => { if (!fijo) { e.preventDefault(); setSobre(id); } }}
       onDragLeave={() => setSobre((s) => (s === id ? null : s))}
       onDrop={(e) => { e.preventDefault(); setSobre(null); const app = e.dataTransfer.getData("text/plain"); if (app) mover(app, id); }}
-      className={`flex min-w-0 flex-col gap-2 rounded-2xl border p-3 transition ${sobre === id ? "border-lila bg-lila/10" : "border-white/10 bg-telon"}`}>
+      className={`flex min-w-0 flex-col gap-2 rounded-2xl border p-3 transition ${sobre === id ? "border-lila bg-lila/10" : "border-linea bg-telon"}`}>
       <h3 className="flex items-baseline justify-between gap-2 text-sm font-black uppercase tracking-[0.08em]">
         <span className="truncate">{titulo}</span><span className="text-xs font-bold text-texto-3">{personas.length}</span>
       </h3>
@@ -150,7 +150,7 @@ export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: stri
         </div>
       </section>
       {!fijo && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-telon p-4">
+        <div className="flex flex-col gap-3 rounded-[18px] border border-linea bg-telon p-4">
           <h2 className="titular text-xl">Agregar un personaje o grupo de ensamble</h2>
           <p className="text-sm text-texto-2">¿Alguien queda perfecto para un papel que no estaba? Créalo aquí y, si quieres, dáselo de una vez. También puedes armar grupos de ensamble (por ejemplo «Surfistas» o «Bikers»): quien quede ahí recibe una oferta de Ensamble con el nombre del grupo.</p>
           <div className="grid gap-2 sm:grid-cols-[1fr_auto_1fr_auto] sm:items-end">
@@ -175,7 +175,7 @@ export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: stri
         </div>
       )}
       {!fijo && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-telon p-4">
+        <div className="flex flex-col gap-3 rounded-[18px] border border-linea bg-telon p-4">
           <h2 className="titular text-xl">Guardar y mandar</h2>
           <p className="text-sm text-texto-2">El cast ya está guardado con cada cambio y lo puedes seguir moviendo. Cuando esté listo, manda las ofertas.</p>
           <p className="text-sm font-semibold">{resumen.texto}</p>

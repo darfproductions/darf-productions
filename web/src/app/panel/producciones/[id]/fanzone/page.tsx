@@ -14,7 +14,7 @@ import Link from "next/link";
 import { EventosLista } from "@/components/panel/EventosLista";
 import { Icono } from "@/components/Icono";
 
-const small = "rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const small = "rounded-full border border-linea-2 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 export const metadata: Metadata = { title: "Fan Zone y eventos" };
 
@@ -35,7 +35,7 @@ export default async function FanZoneEditor({ params }: PageProps<"/panel/produc
             <h2 className="titular text-xl">Contenidos <span className="text-base font-normal text-texto-3">· {items.length}</span></h2>
             <p className="mt-1 text-sm text-texto-2">Solo los ven los socios del Club Fan, en este orden y en su pestaña. Los destacados van hasta arriba; los ocultos no se ven; con fecha de desbloqueo se ven con candado hasta ese día.</p>
           </div>
-          <ul className="flex flex-col divide-y divide-white/10 text-sm">
+          <ul className="flex flex-col divide-y divide-linea text-sm">
             {items.map((it, i) => (
               <li key={it.id} className={`flex flex-wrap items-center justify-between gap-2 py-2.5 ${it.visible ? "" : "opacity-60"}`}>
                 <span className="min-w-0 flex-1">

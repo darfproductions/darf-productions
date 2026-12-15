@@ -11,7 +11,7 @@ export type Resultados = {
   }[];
 };
 
-const c = "border-b border-white/10 px-2 py-1.5 text-left align-top";
+const c = "border-b border-linea px-2 py-1.5 text-left align-top";
 
 export function ResultadosVotacion({ r }: { r: Resultados }) {
   return (
@@ -24,7 +24,7 @@ export function ResultadosVotacion({ r }: { r: Resultados }) {
         {r.roles.map((p) => {
           const max = p.ranking[0]?.votos ?? 0;
           return (
-            <article key={p.id} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-telon p-4">
+            <article key={p.id} className="flex flex-col gap-2 rounded-[18px] border border-linea bg-telon p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-black">{p.personaje}</h3>
                 <span className="text-xs text-texto-3">{p.quedo.length ? `En el cast: ${p.quedo.join(", ")}` : "Sin nadie en el cast"}</span>

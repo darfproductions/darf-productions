@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addGalleryPhoto, avisarFotosFuncion, removeGalleryPhoto } from "../actions";
 import { FotosFuncionSubir } from "../FotosFuncionSubir";
 
-const small = "rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const small = "rounded-full border border-linea-2 px-2.5 py-1 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 export const metadata: Metadata = { title: "Fotos y galería" };
 
@@ -40,7 +40,7 @@ export default async function FotosPage({ params }: PageProps<"/panel/produccion
           </div>
           <FotosFuncionSubir pid={id} funciones={funciones.map((f) => ({ id: f.performance_id, label: formatPerformanceDate(f.starts_at) }))} />
           {funciones.some((f) => f.fotos > 0) && (
-            <ul className="flex flex-col divide-y divide-white/10 text-sm">
+            <ul className="flex flex-col divide-y divide-linea text-sm">
               {funciones.filter((f) => f.fotos > 0).map((f) => (
                 <li key={f.performance_id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                   <span>

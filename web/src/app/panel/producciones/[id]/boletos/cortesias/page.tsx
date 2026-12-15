@@ -77,7 +77,7 @@ export default async function Cortesias({ params, searchParams }: PageProps<"/pa
 
       <Card className="p-0 md:p-0">
         <h2 className="titular px-5 pt-5 text-xl">Solicitudes</h2>
-        <ul className="mt-2 divide-y divide-white/10">
+        <ul className="mt-2 divide-y divide-linea">
           {sols.map((s) => (
             <li key={s.id} className="flex flex-col gap-2 px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -118,7 +118,7 @@ export default async function Cortesias({ params, searchParams }: PageProps<"/pa
       <Card className="p-0 md:p-0">
         <h2 className="titular px-5 pt-5 text-xl">Órdenes de cortesía</h2>
         <p className="px-5 text-xs text-texto-3">Todas las órdenes marcadas como cortesía (también las de antes de las solicitudes).</p>
-        <ul className="mt-2 divide-y divide-white/10">
+        <ul className="mt-2 divide-y divide-linea">
           {entregadas.map((o) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
               <span><b>{o.comprador}</b> · {o.lugares} {o.lugares === 1 ? "lugar" : "lugares"} · {nombres.get(o.funcion)}{o.nota ? ` · ${o.nota}` : ""}</span>

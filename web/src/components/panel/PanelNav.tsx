@@ -34,7 +34,7 @@ export function PanelSubTabs({ menu }: { menu: NavSection[] }) {
   const { section, sub, showSubs } = activeNav(menu, usePathname());
   if (!section || !showSubs) return null;
   return (
-    <nav aria-label={section.label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-white/10 pb-px print:hidden">
+    <nav aria-label={section.label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-linea pb-px print:hidden">
       {section.subs.map((x) => (
         <Link
           key={x.href}
@@ -58,7 +58,7 @@ export function TabsBar({ label, links }: { label: string; links: { href: string
     .filter((x) => (x.href === raiz ? path === x.href : path === x.href || path.startsWith(`${x.href}/`)))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-white/10 pb-px print:hidden">
+    <nav aria-label={label} className="-mx-1 flex gap-1 overflow-x-auto border-b border-linea pb-px print:hidden">
       {links.map((x) => (
         <Link key={x.href} href={x.href} aria-current={activa === x.href ? "page" : undefined}
           className={`shrink-0 border-b-2 px-3 py-3 text-sm font-bold hover:text-violeta-claro ${activa === x.href ? "border-texto" : "border-transparent text-texto-2"}`}>

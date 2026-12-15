@@ -13,7 +13,7 @@ import { Icono } from "@/components/Icono";
 const COLOR: Record<NonNullable<Lectura["tono"]>, string> = {
   ok: "border-exito bg-exito/15 text-exito",
   aviso: "border-aviso bg-aviso/15 text-aviso",
-  neutro: "border-white/30 bg-white/5 text-texto-2",
+  neutro: "border-linea-2 bg-white/5 text-texto-2",
   error: "border-[#ff8fa3] bg-[#ff8fa3]/10 text-[#ff8fa3]",
 };
 
@@ -76,7 +76,7 @@ export function EscanerAcceso({ boton, titulo, placeholder, ayuda, leer, botonCl
           <div className="mx-auto flex max-w-4xl flex-col gap-5">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xl font-black uppercase">{titulo}</p>
-              <button type="button" onClick={() => setAbierto(false)} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Terminar <Icono nombre="x" /></button>
+              <button type="button" onClick={() => setAbierto(false)} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Terminar <Icono nombre="x" /></button>
             </div>
             <div className="grid gap-5 md:grid-cols-2">
               <QrScanner onCode={onCode} onRepetido={onRepetido} busy={busy} placeholder={placeholder} />
@@ -96,7 +96,7 @@ export function EscanerAcceso({ boton, titulo, placeholder, ayuda, leer, botonCl
                   </div>
                 )}
                 {lista.length > 0 && (
-                  <ul aria-label="Últimas llegadas" className="flex flex-col divide-y divide-white/10 rounded-[18px] border border-linea text-sm">
+                  <ul aria-label="Últimas llegadas" className="flex flex-col divide-y divide-linea rounded-[18px] border border-linea text-sm">
                     {lista.map((x, i) => (
                       <li key={i} className="flex justify-between gap-3 px-4 py-2.5">
                         <span>{x.nombre}</span>

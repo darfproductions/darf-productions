@@ -53,14 +53,14 @@ export function BannerEditor({ pid, banner, acento, action = saveBanner }: {
         <span className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2"><input type="checkbox" name="usar_color" value="1" checked={usarColor} onChange={(e) => setUsarColor(e.target.checked)} /> Color propio</label>
           {usarColor ? (
-            <input type="color" name="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Color de la franja" className="h-9 w-14 cursor-pointer rounded border border-white/20 bg-transparent" />
+            <input type="color" name="color" value={color} onChange={(e) => setColor(e.target.value)} aria-label="Color de la franja" className="h-9 w-14 cursor-pointer rounded border border-linea-2 bg-transparent" />
           ) : <span className="text-texto-3">(usa el color de acento de la obra)</span>}
         </span>
       </div>
 
       <ol className="flex flex-col gap-3">
         {rows.map((r, i) => (
-          <li key={r.key} className="flex flex-col gap-2 rounded-xl border border-white/10 bg-sala p-3">
+          <li key={r.key} className="flex flex-col gap-2 rounded-xl border border-linea bg-sala p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-sm font-bold">Aviso {i + 1}</span>
               <button type="button" className="text-xs font-bold text-texto-3 hover:text-texto" onClick={() => setRows(rows.length > 1 ? rows.filter((_, j) => j !== i) : [vacio(next)])}>Quitar</button>

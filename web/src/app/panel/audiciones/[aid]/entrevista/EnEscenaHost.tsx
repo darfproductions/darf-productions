@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { pasarSiguiente, ponerEnEscena } from "../../actions";
 
-const btn = "rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/60 disabled:opacity-60";
+const btn = "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/60 disabled:opacity-60";
 
 // 0115: el host decide quién está en escena; los jueces lo ven en su pantalla en unos segundos.
 export function EnEscenaHost({ aid, actual, esta, quedarse = false }: {
@@ -49,7 +49,7 @@ export function PonerEnEscena({ aid, app }: { aid: string; app: string }) {
   const [err, setErr] = useState<string | null>(null);
   return (
     <span className="flex flex-col items-end gap-1">
-      <button type="button" disabled={pending} className="rounded-full border border-white/25 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-60"
+      <button type="button" disabled={pending} className="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-60"
         onClick={() => start(async () => {
           const r = await ponerEnEscena(aid, app);
           if (!r.ok) { setErr(r.message ?? "No se pudo."); return; }

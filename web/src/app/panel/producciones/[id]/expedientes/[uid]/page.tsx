@@ -29,7 +29,7 @@ import { TIPOS_IDENTIFICACION } from "@/lib/requisitos-rules";
 
 export const metadata: Metadata = { title: "Expediente" };
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 const METODOS: Record<string, string> = { efectivo: "Efectivo", transferencia: "Transferencia", tarjeta: "Tarjeta", otro: "Otro" };
 
 // Expediente de un integrante en esta obra: datos (únicos de la persona; aquí se revisan),
@@ -292,7 +292,7 @@ export default async function MemberPage({ params }: PageProps<"/panel/produccio
                     const recibo = `/cuenta/produccion/${id}/recibo/${p.id}`;
                     const wa = ligaWhatsApp(tel, mensajeRecibo({ nombre: persona.nombre, folio: p.folio, concepto: p.concepto, periodo: p.periodo, monto: Number(p.monto), obra: nombreObra, anulado_at: p.anulado_at }, `${sitio}${recibo}`));
                     return (
-                      <li key={p.id} className={`flex flex-col gap-2 border-b border-white/10 py-2 ${p.anulado_at ? "opacity-70" : ""}`}>
+                      <li key={p.id} className={`flex flex-col gap-2 border-b border-linea py-2 ${p.anulado_at ? "opacity-70" : ""}`}>
                         <span>
                           <span className="font-mono text-xs text-texto-3">{p.folio}</span>{""}
                           {p.anulado_at && <span className="rounded-full bg-[#5a1a22] px-2 py-0.5 text-[10px] font-bold text-[#fecdd3]">ANULADO</span>}
