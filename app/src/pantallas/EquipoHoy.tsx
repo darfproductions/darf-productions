@@ -1,3 +1,4 @@
+import { SegmentoEquipo } from "~/pantallas/LoMio";
 import { Link, useNavigate } from "react-router";
 import { can } from "@/lib/panel-nav";
 import { pendienteHref, pendienteTexto } from "@/lib/panel-home-rules";
@@ -41,8 +42,9 @@ export function EquipoHoy() {
       <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
         <div>
           <span className="etiqueta">{new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Mexico_City" }).format(new Date())}</span>
-          <h1 className="titulo-grande" style={{ marginTop: 4 }}>Hoy</h1>
+          <h1 className="titulo-grande" style={{ marginTop: 4 }}>Equipo</h1>
         </div>
+        <SegmentoEquipo actual="hoy" />
         {cargando && !datos && <div className="esqueleto" style={{ height: 200, borderRadius: 24 }} />}
         {error && <p className="aviso error">No pudimos cargar el día. Revisa tu conexión.</p>}
 

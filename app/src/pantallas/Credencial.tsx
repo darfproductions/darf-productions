@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import { NIVEL, paseCredencial } from "@/lib/credencial-rules";
 import { paseEnPdf } from "@/components/gafete/gafete-canvas";
 import { Gafete } from "~/componentes/Gafete";
 import { agregarAWallet, guardarPdf, walletDelTelefono } from "~/lib/archivos";
 import { Icono } from "~/componentes/Icono";
+import { Lealtad } from "~/componentes/Lealtad";
 import { fotoPerfil, leerCredencial, leerPerfil } from "~/lib/cuenta";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
@@ -17,6 +18,7 @@ import { abrir, useCarga } from "~/lib/usar";
 export function Credencial() {
   const { sesion, cargando: cargandoSesion } = useSesion();
   const uid = sesion?.user.id ?? null;
+  const navegar = useNavigate();
   const [version, setVersion] = useState(0);
   const [ajustes, setAjustes] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -102,6 +104,14 @@ export function Credencial() {
 
             <button onClick={regenerar} className="liga" style={{ fontSize: 12, fontWeight: 700, color: "#8d8d99" }}>Regenerar código</button>
             {aviso && <p role="status" style={{ margin: 0, fontSize: 13, color: "#bbbbbb", textAlign: "center" }}>{aviso}</p>}
+
+            {((datos.c.lealtad ?? 0) > 0 || (datos.c.fan_visitas ?? 0) > 0) && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 8 }}>
+                <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8d8d99" }}>Tu camino en DARF</span>
+                <Lealtad n={datos.c.lealtad ?? 0} programa="equipo" />
+                <Lealtad n={datos.c.fan_visitas ?? 0} programa="fan" socio={!!datos.c.socio} unirse={() => navegar("/fan-zone")} />
+              </div>
+            )}
           </>
         )}
       </div>

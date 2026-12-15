@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Route, Routes, useLocation, useNavigate } from "react-router";
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { App as AppNativa } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { Barra } from "~/componentes/Barra";
@@ -11,7 +11,9 @@ import { actualizarWidgets, aplicarIcono, preferenciaIcono } from "~/lib/widgets
 import { supabase } from "~/lib/supabase";
 import { Acceso, destinoTrasEntrar } from "~/pantallas/Acceso";
 import { Boletos, PasarBoletos } from "~/pantallas/Boletos";
-import { Cuenta } from "~/pantallas/Cuenta";
+import { Ajustes, Ayuda, Cuenta } from "~/pantallas/Cuenta";
+import { LoMio } from "~/pantallas/LoMio";
+import { MiObra, MiObraInicio } from "~/pantallas/MiObra";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Notificaciones } from "~/pantallas/Notificaciones";
 import { Credencial } from "~/pantallas/Credencial";
@@ -24,7 +26,7 @@ import { EventoEquipo, EventosEquipo } from "~/pantallas/EventosEquipo";
 import { Ventas } from "~/pantallas/Ventas";
 import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
-import { EditarPerfil, MisEventos, MisVentas, Transacciones } from "~/pantallas/CuentaSecciones";
+import { Compras, EditarPerfil, MisVentas } from "~/pantallas/CuentaSecciones";
 import { MisHonorarios, PerfilProfesional } from "~/pantallas/CuentaPro";
 import { Artista, Contacto, Legal, Nosotros } from "~/pantallas/Paginas";
 import { Contrasena } from "~/pantallas/Contrasena";
@@ -106,8 +108,16 @@ function Marco() {
         <Route path="/notificaciones" element={<Notificaciones />} />
         <Route path="/cuenta/credencial" element={<Credencial />} />
         <Route path="/cuenta/perfil" element={<EditarPerfil />} />
-        <Route path="/cuenta/transacciones" element={<Transacciones />} />
-        <Route path="/cuenta/eventos" element={<MisEventos />} />
+        <Route path="/cuenta/compras" element={<Compras />} />
+        <Route path="/cuenta/transacciones" element={<Navigate to="/cuenta/compras" replace />} />
+        <Route path="/cuenta/eventos" element={<Navigate to="/cuenta/compras?ver=eventos" replace />} />
+        <Route path="/cuenta/ajustes" element={<Ajustes />} />
+        <Route path="/cuenta/ayuda" element={<Ayuda />} />
+        <Route path="/cuenta/mio" element={<LoMio donde="cuenta" />} />
+        <Route path="/equipo/mio" element={<LoMio donde="equipo" />} />
+        <Route path="/mi-obra" element={<MiObraInicio lista={<LoMio donde="obra" />} />} />
+        <Route path="/mi-obra/todo" element={<LoMio donde="obra" />} />
+        <Route path="/mi-obra/:pid" element={<MiObra />} />
         <Route path="/cuenta/ventas" element={<MisVentas />} />
         <Route path="/cuenta/honorarios" element={<MisHonorarios />} />
         <Route path="/cuenta/requisitos" element={<Requisitos />} />

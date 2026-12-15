@@ -39,8 +39,22 @@ const ESTADO: Record<string, { t: string; c: string }> = {
   rechazado: { t: "Cancelada", c: "var(--suave)" },
 };
 
+// ── Compras y pagos: Transacciones y Mis eventos en una sola pantalla ─────────────────────────────────────────────
+export function Compras() {
+  const [vista, setVista] = useState<"pagos" | "eventos">(() => (new URLSearchParams(window.location.search).get("ver") === "eventos" ? "eventos" : "pagos"));
+  return (
+    <Marco titulo="Compras y pagos">
+      <div role="tablist" aria-label="Compras" className="segmentos">
+        <button role="tab" aria-selected={vista === "pagos"} onClick={() => setVista("pagos")}>Boletos y pagos</button>
+        <button role="tab" aria-selected={vista === "eventos"} onClick={() => setVista("eventos")}>Eventos</button>
+      </div>
+      {vista === "pagos" ? <Transacciones solo /> : <MisEventos solo />}
+    </Marco>
+  );
+}
+
 // ── Transacciones: todas mis órdenes (web/src/lib/historial.ts → getTransacciones) ─────────────────────────────────
-export function Transacciones() {
+export function Transacciones({ solo = false }: { solo?: boolean } = {}) {
   const { sesion } = useSesion();
   const uid = sesion?.user.id ?? null;
   const { datos, error, cargando } = useCarga(async () => {
@@ -52,8 +66,8 @@ export function Transacciones() {
     return (data ?? []) as unknown as { id: string; order_code: string; status: string; total: number; discount_amount: number | null; discount_codigo: string | null; created_at: string; vencida_at: string | null; performances: { starts_at: string | null; productions: { nombre: string } | null } | null; tickets: { count: number }[] }[];
   }, [uid]);
   const pagado = (datos ?? []).filter((o) => o.status === "aprobado").reduce((n, o) => n + Number(o.total), 0);
-  return (
-    <Marco titulo="Transacciones" intro="Todas tus órdenes de boletos: pagadas, pendientes y canceladas.">
+  const cuerpo = (
+    <>
       {cargando && <div className="esqueleto" style={{ height: 200 }} />}
       {error && <p className="aviso error">No pudimos cargar tus compras.</p>}
       {datos && datos.length === 0 && <p className="tarjeta suave" style={{ padding: 18, margin: 0 }}>Todavía no tienes compras.</p>}
@@ -81,14 +95,15 @@ export function Transacciones() {
           })}
         </>
       )}
-    </Marco>
+    </>
   );
+  return solo ? cuerpo : <Marco titulo="Transacciones" intro="Todas tus órdenes de boletos: pagadas, pendientes y canceladas.">{cuerpo}</Marco>;
 }
 
 // ── Mis eventos: eventos apartados (mis_eventos) y funciones a las que fui (boletos con entrada registrada) ──────────
 type MiEvento = { id: string; titulo: string; obra: string | null; starts_at: string; lugar: string | null; orden_codigo: string | null; orden_status: string | null; orden_monto: number | null; orden_expira: string | null; vencida: boolean | null; cancelado: boolean | null; cancelado_motivo: string | null };
 
-export function MisEventos() {
+export function MisEventos({ solo = false }: { solo?: boolean } = {}) {
   const { sesion } = useSesion();
   const uid = sesion?.user.id ?? null;
   const { datos, cargando, error } = useCarga(async () => {
@@ -115,8 +130,8 @@ export function MisEventos() {
     : e.orden_status === "rechazado" ? { t: e.vencida ? "Venció sin pago" : "Cancelado", c: "var(--suave)" }
     : { t: "Registrado", c: "#22c55e" };
 
-  return (
-    <Marco titulo="Mis eventos" intro="Los eventos que apartaste (y su pago) y las funciones a las que ya fuiste.">
+  const cuerpo = (
+    <>
       {cargando && <div className="esqueleto" style={{ height: 200 }} />}
       {error && <p className="aviso error">No pudimos cargar tus eventos.</p>}
       {datos && (
@@ -155,8 +170,9 @@ export function MisEventos() {
           ))}
         </>
       )}
-    </Marco>
+    </>
   );
+  return solo ? cuerpo : <Marco titulo="Mis eventos" intro="Los eventos que apartaste (y su pago) y las funciones a las que ya fuiste.">{cuerpo}</Marco>;
 }
 
 // ── Mis ventas: código de vendedor, ventas por obra y comisión (my_seller, mi_comision) ───────────────────────────────

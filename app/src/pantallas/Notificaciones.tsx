@@ -31,6 +31,12 @@ export function rutaEnApp(href: string | null): string | null {
   const aud = /^\/panel\/audiciones\/([0-9a-f-]{36})/.exec(href);
   if (aud) return `/equipo/audicion/${aud[1]}`;
   if (href === "/panel" || href.startsWith("/panel?")) return "/equipo";
+  const portal = href.match(/^\/cuenta\/produccion\/([^/?#]+)(?:[?#](.*))?$/);
+  if (portal) {
+    const ancla = portal[2] ?? "";
+    const ver = /avisos/.test(ancla) ? "avisos" : /pedir|solicitud/.test(ancla) ? "pedir" : /docs|documentos/.test(ancla) ? "documentos" : /pagos|cuotas|recibo/.test(ancla) ? "pagos" : /materiales/.test(ancla) ? "materiales" : /ensayos/.test(ancla) ? "ensayos" : null;
+    return `/mi-obra/${portal[1]}${ver ? `?ver=${ver}` : ""}`;
+  }
   if (href.startsWith("/cuenta/notificaciones")) return "/notificaciones";
   if (href === "/cuenta#club") return "/cuenta/credencial";
   const legal = /^\/(privacidad|terminos|reembolsos)\b/.exec(href);

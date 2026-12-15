@@ -11,12 +11,14 @@ const PESTANAS: { a: string; texto: string; icono: NombreIcono }[] = [
   { a: "/cuenta", texto: "Cuenta", icono: "cuenta" },
 ];
 
-// Equipo solo aparece a quien tiene permisos en el panel de alguna obra (o de Casa DARF).
+// Cuarta pestaña: "Equipo" a quien tiene permisos en el panel de alguna obra (o de Casa DARF); "Mi obra" a quien
+// solo es elenco o taller. Nadie más la ve.
 export function Barra() {
-  const { equipo } = useEquipo();
+  const { equipo, obras } = useEquipo();
+  const pestanas = PESTANAS.flatMap((p) => p.a !== "/equipo" ? [p] : equipo ? [p] : obras.length ? [{ a: "/mi-obra", texto: "Mi obra", icono: "mascara" as NombreIcono }] : []);
   return (
     <nav className="barra" aria-label="Navegación principal">
-      {PESTANAS.filter((p) => p.a !== "/equipo" || equipo).map((p) => (
+      {pestanas.map((p) => (
         <NavLink key={p.a} to={p.a} end={p.a === "/"}>
           <Icono nombre={p.icono} />
           {p.texto}
