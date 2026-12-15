@@ -4,7 +4,7 @@ import { FormSinBorrar } from "@/components/FormSinBorrar";
 import { Icono } from "@/components/Icono";
 import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 import { ConfirmSubmit } from "@/components/panel/ConfirmSubmit";
-import { Card, Notice, PanelTitle, button, buttonGhost, input } from "@/components/panel/ui";
+import { Card, Notice, PanelTitle, Segmentos, botonIcono, button, buttonGhost, input, recuadro } from "@/components/panel/ui";
 import { Numero } from "@/components/panel/Tablero";
 import { isoMx, mayus } from "@/lib/dates";
 import { CONTRATOS, EMPRESAS, MOVIMIENTOS, PERIODOS, empresaValida, mesDe, sueldoMensual, totalesNomina, type Movimiento } from "@/lib/empresa-rules";
@@ -63,16 +63,11 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
       {error && <Notice>{error.message}</Notice>}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label="Empresa" className="inline-flex rounded-full border border-white/15 p-1 text-sm">
-          {EMPRESAS.map((e) => (
-            <Link key={e.id} href={`/panel/nomina?${new URLSearchParams({ empresa: e.id, mes })}`}
-              className={`rounded-full px-4 py-1.5 font-bold ${e.id === empresa ? "bg-texto text-sala" : "text-texto-2 hover:text-texto"}`}>{e.label}</Link>
-          ))}
-        </nav>
-        <nav aria-label="Mes" className="flex items-center gap-2 text-sm">
-          <Link href={q({ mes: mesMover(-1) })} className={buttonGhost} aria-label="Mes anterior"><Icono nombre="flecha-izq" /></Link>
-          <span className="min-w-36 text-center font-bold">{mayus(nombreMes)}</span>
-          <Link href={q({ mes: mesMover(1) })} className={buttonGhost} aria-label="Mes siguiente"><Icono nombre="flecha-der" /></Link>
+        <Segmentos label="Empresa" items={EMPRESAS.map((e) => ({ href: `/panel/nomina?${new URLSearchParams({ empresa: e.id, mes })}`, texto: e.label, activo: e.id === empresa }))} />
+        <nav aria-label="Mes" className="flex items-center gap-3">
+          <Link href={q({ mes: mesMover(-1) })} className={botonIcono} aria-label="Mes anterior"><Icono nombre="flecha-izq" /></Link>
+          <span className="min-w-36 text-center text-[15px] font-extrabold tracking-tight">{mayus(nombreMes)}</span>
+          <Link href={q({ mes: mesMover(1) })} className={botonIcono} aria-label="Mes siguiente"><Icono nombre="flecha-der" /></Link>
         </nav>
       </div>
 
@@ -84,71 +79,72 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
           estado={tot.porPagar + pendientesViejos > 0 ? { texto: "Pendiente", tono: "aviso" } : { texto: "Al día", tono: "bien" }} />
       </div>
 
-      <section aria-labelledby="lista-emp" className="flex flex-col gap-3">
-        <h2 id="lista-emp" className="titular text-xl">Empleados de {etiqueta(EMPRESAS, empresa)}</h2>
-        {empleados.length === 0 && <Card><p className="text-sm text-texto-2">Aún no hay empleados. Da de alta al primero abajo.</p></Card>}
+      <section aria-labelledby="lista-emp" className="flex flex-col gap-2.5">
+        <h2 id="lista-emp" className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-texto-3">Empleados de {etiqueta(EMPRESAS, empresa)}</h2>
+        {empleados.length === 0 && <p className={`${recuadro} p-5 text-sm text-texto-2`}>Aún no hay empleados de esta empresa. Da de alta al primero abajo.</p>}
         {empleados.map((e) => {
           const suyos = movs.filter((x) => x.empleado_id === e.id);
           const mesSuyo = suyos.filter((x) => mesDe(x.fecha) === mes);
           const t = totalesNomina(mesSuyo);
           return (
-            <details key={e.id} id={`emp-${e.id}`} className={`group rounded-2xl border border-white/10 bg-sala/40 ${e.activo ? "" : "opacity-70"}`}>
-              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <details key={e.id} id={`emp-${e.id}`} className={`group ${recuadro} overflow-hidden ${e.activo ? "" : "opacity-70"}`}>
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3.5 hover:bg-telon-2/50 md:px-5">
                 <span className="min-w-0">
                   <b>{e.profiles?.nombre || "Sin nombre"}</b>{!e.activo && <span className="ml-2 text-xs text-texto-3">(de baja)</span>}
                   <span className="block text-xs text-texto-3">{e.puesto}{e.area ? ` · ${e.area}` : ""} · {etiqueta(CONTRATOS, e.contrato)} · {pesos(Number(e.sueldo))} {etiqueta(PERIODOS, e.periodicidad).toLowerCase()}{e.comision_pct != null ? ` · ${e.comision_pct}% comisión` : ""}</span>
                 </span>
-                <span className="flex items-center gap-3 text-sm">
+                <span className="flex items-center gap-4 text-[13px]">
                   <span><span className="text-texto-3">Pagado</span> <b>{pesos(t.pagado)}</b></span>
                   <span className={t.porPagar > 0 ? "text-aviso" : "text-texto-3"}>Por pagar <b>{pesos(t.porPagar)}</b></span>
                   <span className="text-texto-3 transition group-open:rotate-180"><Icono nombre="chevron-abajo" /></span>
                 </span>
               </summary>
-              <div className="grid gap-4 border-t border-white/10 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+              <div className="grid gap-6 border-t border-linea bg-sala/40 p-4 md:p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 <div className="flex flex-col gap-3">
-                  <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-texto-3">Pagos y descuentos de {nombreMes}</h3>
-                  <ul className="divide-y divide-white/10 rounded-xl border border-white/10 text-sm">
+                  <h3 className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-texto-3">Pagos y descuentos de {nombreMes}</h3>
+                  <ul className="divide-y divide-linea rounded-xl border border-linea bg-telon text-[13.5px]">
                     {mesSuyo.map((x) => (
-                      <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
+                      <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5">
                         <span className="min-w-0">
-                          <b>{etiqueta(MOVIMIENTOS, x.tipo)}</b> <span className={x.tipo === "descuento" ? "text-[#ff8fa3]" : ""}>{x.tipo === "descuento" ? "-" : ""}{pesos(Number(x.monto))}</span>
+                          <b>{etiqueta(MOVIMIENTOS, x.tipo)}</b> <span className={x.tipo === "descuento" ? "text-[#ffb3be]" : "text-texto-2"}>{x.tipo === "descuento" ? "-" : ""}{pesos(Number(x.monto))}</span>
                           <span className="block text-xs text-texto-3">{x.fecha}{x.concepto ? ` · ${x.concepto}` : ""}</span>
                         </span>
                         <span className="flex items-center gap-2">
                           <FormSinBorrar action={marcarPagado}>{ocultos(e.id)}<input type="hidden" name="mid" value={x.id} /><input type="hidden" name="pagado" value={x.pagado ? "0" : "1"} />
-                            <button className={`rounded-full border px-3 py-1 text-xs font-bold ${x.pagado ? "border-[#b9ffe0]/50 text-[#b9ffe0]" : "border-white/25"}`}>{x.pagado ? (x.tipo === "descuento" ? "Aplicado" : "Pagado") : (x.tipo === "descuento" ? "Aplicar" : "Marcar pagado")}</button>
+                            <button className={`rounded-full border px-3 py-1 text-[12px] font-bold ${x.pagado ? "border-exito/40 bg-exito/10 text-exito" : "border-linea-2 text-texto hover:border-white/50"}`}>{x.pagado ? (x.tipo === "descuento" ? "Aplicado" : "Pagado") : (x.tipo === "descuento" ? "Aplicar" : "Marcar pagado")}</button>
                           </FormSinBorrar>
                           <FormSinBorrar action={borrarMovimiento}>{ocultos(e.id)}<input type="hidden" name="mid" value={x.id} />
-                            <ConfirmSubmit message="¿Borrar este movimiento?" className="text-xs font-bold text-texto-3 hover:text-[#ff8fa3]">Borrar</ConfirmSubmit>
+                            <ConfirmSubmit message="¿Borrar este movimiento?" className="text-[12px] font-bold text-texto-3 hover:text-[#ffb3be]">Borrar</ConfirmSubmit>
                           </FormSinBorrar>
                         </span>
                       </li>
                     ))}
-                    {mesSuyo.length === 0 && <li className="px-3 py-2 text-texto-3">Nada registrado este mes.</li>}
+                    {mesSuyo.length === 0 && <li className="px-3.5 py-3 text-texto-3">Nada registrado este mes.</li>}
                   </ul>
-                  <FormSinBorrar action={agregarMovimiento} className="grid gap-2 rounded-xl border border-white/10 p-3 sm:grid-cols-2">
+                  <FormSinBorrar action={agregarMovimiento} className="grid gap-3 rounded-xl border border-linea bg-telon p-4 sm:grid-cols-2">
+                    <p className="text-[13px] font-bold sm:col-span-2">Registrar un pago o descuento</p>
                     {ocultos(e.id)}
-                    <label className="flex flex-col gap-1 text-xs font-semibold">Tipo
+                    <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Tipo
                       <select name="tipo" className={input} defaultValue="sueldo">{MOVIMIENTOS.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}</select>
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold">Monto
+                    <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Monto
                       <input name="monto" inputMode="decimal" required className={input} placeholder={String(e.sueldo)} />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold">Fecha
+                    <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Fecha
                       <input name="fecha" type="date" defaultValue={mesDe(hoy) === mes ? hoy : `${mes}-01`} className={input} />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold">Concepto
+                    <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Concepto
                       <input name="concepto" className={input} placeholder="Quincena 1, comisión Showman..." />
                     </label>
-                    <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" name="pagado" /> Ya se pagó (o ya se aplicó el descuento)</label>
+                    <label className="flex items-center gap-2 text-[13px] text-texto-2 sm:col-span-2"><input type="checkbox" name="pagado" className="size-4 accent-[var(--lila)]" /> Ya se pagó (o ya se aplicó el descuento)</label>
                     <button className={`${button} justify-self-start`}>Agregar</button>
                   </FormSinBorrar>
                 </div>
                 <FormSinBorrar action={guardarEmpleado} className="flex flex-col gap-3">
                   {ocultos(e.id)}
-                  <h3 className="text-sm font-bold uppercase tracking-[0.12em] text-texto-3">Puesto y contrato</h3>
+                  <h3 className="text-[11.5px] font-bold uppercase tracking-[0.14em] text-texto-3">Puesto y contrato</h3>
                   <CamposEmpleado e={e} />
-                  <label className="flex flex-col gap-1 text-xs font-semibold">Situación
+                  <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Situación
                     <select name="activo" defaultValue={e.activo ? "1" : "0"} className={input}><option value="1">Activo</option><option value="0">De baja</option></select>
                   </label>
                   <button className={`${buttonGhost} self-start`}>Guardar datos</button>
@@ -164,7 +160,7 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
         <p className="mb-3 text-sm text-texto-2">Busca a la persona por su nombre (necesita cuenta en DARF). Queda como empleado de {etiqueta(EMPRESAS, empresa)}.</p>
         <FormSinBorrar action={altaEmpleado} className="flex flex-col gap-3">
           {ocultos()}
-          <label className="flex flex-col gap-1 text-xs font-semibold">Persona
+          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Persona
             <BuscarCuenta name="cuenta" placeholder="Escribe su nombre" />
           </label>
           <CamposEmpleado />
@@ -177,29 +173,29 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
 
 function CamposEmpleado({ e }: { e?: Empleado }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-2">
-      <label className="flex flex-col gap-1 text-xs font-semibold">Puesto
+    <div className="grid gap-3 sm:grid-cols-2">
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Puesto
         <input name="puesto" required defaultValue={e?.puesto} className={input} placeholder="Coordinación de producción" />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Área
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Área
         <input name="area" defaultValue={e?.area ?? ""} className={input} placeholder="Producción, Administración..." />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Contrato
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Contrato
         <select name="contrato" defaultValue={e?.contrato ?? "nomina"} className={input}>{CONTRATOS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Se le paga
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Se le paga
         <select name="periodicidad" defaultValue={e?.periodicidad ?? "quincenal"} className={input}>{PERIODOS.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Sueldo por pago
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Sueldo por pago
         <input name="sueldo" inputMode="decimal" defaultValue={e ? String(e.sueldo) : ""} className={input} placeholder="0" />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Comisión (%)
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Comisión (%)
         <input name="comision_pct" inputMode="decimal" defaultValue={e?.comision_pct ?? ""} className={input} placeholder="Sin comisión" />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Desde
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Desde
         <input name="inicio" type="date" defaultValue={e?.inicio ?? ""} className={input} />
       </label>
-      <label className="flex flex-col gap-1 text-xs font-semibold">Hasta (si tiene fin)
+      <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-texto-2">Hasta (si tiene fin)
         <input name="fin" type="date" defaultValue={e?.fin ?? ""} className={input} />
       </label>
       <label className="flex flex-col gap-1 text-xs font-semibold sm:col-span-2">Notas

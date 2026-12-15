@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 import { ConfirmSubmit } from "@/components/panel/ConfirmSubmit";
-import { Card, Notice, PanelTitle, button, input } from "@/components/panel/ui";
+import { Card, Notice, PanelTitle, button, input, recuadro } from "@/components/panel/ui";
 import { FILTROS, LISTAS, filtroValido, listasDirectorio, unirDirectorio, type CuentaUsuario, type FichaPersona, type FilaDirectorio } from "@/lib/directory-rules";
 import { requireCasa } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -90,21 +90,21 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
       </nav>
 
       {/* 0175: listas desplegables por tipo de persona. Al buscar se abren las que tienen resultados. */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2.5">
         {LISTAS.map((l) => {
           const lista = listas[l.id];
           return (
-            <details key={l.id} open={!!q && lista.length > 0} className="group rounded-2xl border border-white/10 bg-sala/40">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+            <details key={l.id} open={!!q && lista.length > 0} className={`group ${recuadro} overflow-hidden`}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 hover:bg-telon-2/50 md:px-5">
                 <span className="min-w-0">
-                  <span className="titular text-lg">{l.titulo}</span> <span className="text-sm text-texto-3">({lista.length})</span>
-                  <span className="block text-xs text-texto-3">{l.ayuda}</span>
+                  <span className="flex items-center gap-2"><b className="text-[15px]">{l.titulo}</b><span className="rounded-full bg-telon-2 px-2 py-px text-[11.5px] font-bold text-texto-2">{lista.length}</span></span>
+                  <span className="mt-0.5 block text-[12.5px] text-texto-3">{l.ayuda}</span>
                 </span>
-                <span className="shrink-0 text-texto-3 transition group-open:rotate-180"><Icono nombre="chevron-abajo" /></span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-linea text-texto-3 transition group-open:rotate-180"><Icono nombre="chevron-abajo" /></span>
               </summary>
-              <ul className="divide-y divide-white/10 border-t border-white/10">
+              <ul className="divide-y divide-linea border-t border-linea bg-sala/40">
                 {lista.map((p) => <FilaPersona key={p.key} p={p} yo={access.session.userId} esDirector={access.isDirector} q={q} filtro={filtro} />)}
-                {lista.length === 0 && <li className="px-4 py-3 text-sm text-texto-2">{l.id === "empresa" ? "Aún no hay empleados de la empresa dados de alta." : "Sin resultados."}</li>}
+                {lista.length === 0 && <li className="px-4 py-3.5 text-sm text-texto-3 md:px-5">{l.id === "empresa" ? "Aún no hay empleados de la empresa dados de alta." : "Sin resultados."}</li>}
               </ul>
             </details>
           );
@@ -133,7 +133,7 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
 
 function FilaPersona({ p, yo, esDirector, q, filtro }: { p: FilaDirectorio; yo: string; esDirector: boolean; q: string; filtro: string }) {
   return (
-    <li key={p.key} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+    <li key={p.key} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm md:px-5">
       <span className="min-w-0 wrap-anywhere">
         <Link href={p.fichaHref} className="font-bold hover:text-violeta-claro">{p.nombre}</Link>
         {p.userId === yo && <span className="ml-2 text-xs text-texto-3">(tú)</span>}

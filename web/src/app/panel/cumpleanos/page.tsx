@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BirthdayList } from "@/components/BirthdayList";
-import { Card, PanelTitle } from "@/components/panel/ui";
+import { Card, PanelTitle, Segmentos } from "@/components/panel/ui";
 import { cumplesDelMes, MESES, type Cumple } from "@/lib/account-rules";
 import { requirePanel } from "@/lib/permissions";
 import { casa } from "@/lib/panel-nav";
@@ -35,10 +35,10 @@ export default async function Cumpleanos({ searchParams }: PageProps<"/panel/cum
       </PanelTitle>
       <div className="flex flex-col gap-4">
         {puedeTodas && (
-          <nav aria-label="Quiénes" className="inline-flex self-start rounded-full border border-white/15 p-1 text-sm">
-            <Link href={`/panel/cumpleanos?mes=${mes}`} className={`rounded-full px-4 py-1.5 font-bold ${!todas ? "bg-texto text-sala" : "text-texto-2"}`}>Tu gente</Link>
-            <Link href={`/panel/cumpleanos?mes=${mes}&todas=1`} className={`rounded-full px-4 py-1.5 font-bold ${todas ? "bg-texto text-sala" : "text-texto-2"}`}>Todas las cuentas</Link>
-          </nav>
+          <Segmentos label="Quiénes" items={[
+            { href: `/panel/cumpleanos?mes=${mes}`, texto: "Tu gente", activo: !todas },
+            { href: `/panel/cumpleanos?mes=${mes}&todas=1`, texto: "Todas las cuentas", activo: todas },
+          ]} />
         )}
         <nav aria-label="Mes" className="flex flex-wrap gap-2 text-sm">
           {MESES.map((nombre, i) => (

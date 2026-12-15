@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Icono } from "@/components/Icono";
+import { recuadro } from "@/components/panel/ui";
 
 // Piezas del tablero del panel nuevo (2026-12-15): tarjetas de números, la lista "Por hacer" con su botón y la
 // semana. Se usan en el Inicio de la obra y en el Inicio general.
 
-const tarjeta = "rounded-[18px] border border-linea bg-telon p-4 md:p-5";
+const tarjeta = `${recuadro} p-4 md:p-5`;
 
 export function TituloTarjeta({ children, liga, extra }: { children: React.ReactNode; liga?: { href: string; texto: string }; extra?: React.ReactNode }) {
   return (
@@ -35,7 +36,12 @@ export function Numero({ titulo, valor, de, nota, estado, href, children, classN
       <p className="flex items-center justify-between gap-2 text-[11.5px] font-bold uppercase tracking-[0.14em] text-texto-3">
         {titulo}{estado && <span className={`text-[12px] normal-case tracking-normal ${color}`}>{estado.texto}</span>}
       </p>
-      {valor != null && <p className="mt-2 text-[24px] font-extrabold leading-none tracking-tight sm:text-[28px] md:text-[30px]">{valor}{de != null && <span className="ml-1.5 inline-block text-[12.5px] font-semibold text-texto-3 sm:text-sm">{de}</span>}</p>}
+      {valor != null && (
+        <p className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 leading-none">
+          <span className="whitespace-nowrap text-[22px] font-extrabold tracking-tight sm:text-[28px] md:text-[30px]">{valor}</span>
+          {de != null && <span className="whitespace-nowrap text-[12.5px] font-semibold text-texto-3 sm:text-sm">{de}</span>}
+        </p>
+      )}
       {children && <div className="mt-3">{children}</div>}
       {nota && <p className="mt-2 text-[12.5px] text-texto-3">{nota}</p>}
     </>
@@ -126,10 +132,10 @@ export function Renglones({ titulo, liga, filas, vacio }: { titulo: string; liga
 export function Acciones({ items }: { items: { href: string; texto: string; principal?: boolean; externo?: boolean }[] }) {
   if (!items.length) return null;
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
       {items.map((x) => (
         <Link key={x.href + x.texto} href={x.href} target={x.externo ? "_blank" : undefined}
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-bold ${x.principal ? "bg-texto text-sala hover:bg-white" : "border border-linea-2 hover:border-white/50"}`}>
+          className={`inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2.5 text-[13px] font-bold sm:py-2 ${x.principal ? "bg-texto text-sala hover:bg-white" : "border border-linea-2 hover:border-white/50"}`}>
           {x.texto}{x.externo && <Icono nombre="externo" />}
         </Link>
       ))}
