@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": {
+      "darf-2.0": false,
+      "app-movil": false
+    }
+  }
+}
