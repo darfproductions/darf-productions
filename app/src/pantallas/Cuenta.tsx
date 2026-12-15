@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { numeroSocio } from "@/lib/fanzone-rules";
 import { NIVEL } from "@/lib/credencial-rules";
+import { pasosPendientes } from "@/lib/requisitos-rules";
 import { Icono, type NombreIcono } from "~/componentes/Icono";
 import { Lealtad } from "~/componentes/Lealtad";
 import { useApariencia } from "~/lib/apariencia";
@@ -100,12 +101,26 @@ export function Cuenta() {
               <Fila icono="calendario" texto="Eventos" ayuda="Foto con el elenco, tours y más" onClick={() => navegar("/eventos")} />
             </div>
 
+            {datos?.requisitos && !datos.requisitos.completo && (
+              <button onClick={() => navegar("/cuenta/requisitos")} className="tarjeta" style={{ marginTop: 16, padding: 16, display: "flex", alignItems: "center", gap: 14, textAlign: "left", cursor: "pointer", borderColor: "var(--acento)", color: "var(--texto)" }}>
+                <span style={{ minWidth: 34, height: 34, borderRadius: 17, background: "var(--acento)", color: "#ffffff", fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{pasosPendientes(datos.requisitos)}</span>
+                <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+                  <span style={{ fontWeight: 800 }}>Antes de empezar</span>
+                  <span className="suave" style={{ fontSize: 12 }}>{pasosPendientes(datos.requisitos) === 1 ? "Te falta 1 paso" : `Te faltan ${pasosPendientes(datos.requisitos)} pasos`} para tu taller u obra</span>
+                </span>
+                <Icono nombre="derecha" tamano={18} grosor={2} />
+              </button>
+            )}
+
             <Titulo>En escena con DARF</Titulo>
             <div className="tarjeta lista">
               <Fila icono="microfono" texto="Mis audiciones" ayuda="Convocatorias, inscripción y tu QR" onClick={() => navegar("/audiciones")} />
               <Fila icono="cuenta" texto="Perfil profesional" ayuda="Lo que ven directores y público" onClick={() => navegar("/cuenta/perfil-profesional")} />
               {ventas.length > 0 && <Fila icono="flecha" texto="Mis ventas" ayuda={`${ventas.reduce((n, v) => n + v.boletos, 0)} boletos con tu código`} onClick={() => navegar("/cuenta/ventas")} />}
               {datos?.honorarios && <Fila icono="wallet" texto="Mis honorarios" ayuda="Cómo cobras y lo que te han pagado" onClick={() => navegar("/cuenta/honorarios")} />}
+              {datos?.requisitos && <Fila icono="lista" texto="Antes de empezar" ayuda={datos.requisitos.completo ? "Tienes todo listo" : "Lo que falta para tu taller u obra"} onClick={() => navegar("/cuenta/requisitos")} />}
+              {datos?.requisitos && <Fila icono="documento" texto="Mi expediente" ayuda="Datos personales, salud y emergencia" onClick={() => navegar("/cuenta/expediente")} />}
+              {(datos?.contratos ?? 0) > 0 && <Fila icono="documento" texto="Mis contratos" ayuda={`${datos!.contratos} ${datos!.contratos === 1 ? "contrato" : "contratos"}`} onClick={() => navegar("/cuenta/contratos")} />}
             </div>
 
             {c && ((c.lealtad ?? 0) > 0 || (c.fan_visitas ?? 0) > 0) && (

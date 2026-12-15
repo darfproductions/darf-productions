@@ -256,7 +256,7 @@ export function EditarPerfil() {
       </div>
       <label className="campo">Nombre(s)<input autoComplete="given-name" value={f.nombres} onChange={(e) => setF({ ...f, nombres: e.target.value })} /></label>
       <label className="campo">Apellidos<input autoComplete="family-name" value={f.apellidos} onChange={(e) => setF({ ...f, apellidos: e.target.value })} /></label>
-      <label className="campo">Teléfono<input type="tel" autoComplete="tel" inputMode="tel" value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} /></label>
+      <label className="campo">WhatsApp (10 dígitos)<input type="tel" autoComplete="tel" inputMode="tel" value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} /></label>
       <label className="campo">Fecha de nacimiento<input type="date" value={f.fecha} onChange={(e) => setF({ ...f, fecha: e.target.value })} /></label>
       <span className="suave" style={{ fontSize: 13 }}>Correo: {sesion?.user.email}</span>
       {msg && <p className={`aviso ${msg.ok ? "" : "error"}`} role="status" style={{ margin: 0 }}>{msg.t}</p>}

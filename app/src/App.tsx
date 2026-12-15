@@ -14,6 +14,7 @@ import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Notificaciones } from "~/pantallas/Notificaciones";
 import { Credencial } from "~/pantallas/Credencial";
 import { EquipoHoy } from "~/pantallas/EquipoHoy";
+import { Expediente, MisContratos, Requisitos } from "~/pantallas/Requisitos";
 import { Ventas } from "~/pantallas/Ventas";
 import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
@@ -72,6 +73,9 @@ function Marco() {
         <Route path="/cuenta/eventos" element={<MisEventos />} />
         <Route path="/cuenta/ventas" element={<MisVentas />} />
         <Route path="/cuenta/honorarios" element={<MisHonorarios />} />
+        <Route path="/cuenta/requisitos" element={<Requisitos />} />
+        <Route path="/cuenta/expediente" element={<Expediente />} />
+        <Route path="/cuenta/contratos" element={<MisContratos />} />
         <Route path="/cuenta/perfil-profesional" element={<PerfilProfesional />} />
         <Route path="/comprar/:funcion" element={<Comprar />} />
         <Route path="/fan-zone" element={<FanZone />} />

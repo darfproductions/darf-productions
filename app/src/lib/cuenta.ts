@@ -1,3 +1,4 @@
+import type { Requisitos } from "@/lib/requisitos-rules";
 import QRCode from "qrcode";
 import type { CredencialMia } from "@/lib/credencial-rules";
 import { ligaGafete } from "@/lib/gafete-rules";
@@ -46,6 +47,9 @@ export type ResumenCuenta = {
   ventas: MySale[];
   comisiones: (ComisionRow & { production_id: string })[];
   honorarios: boolean;
+  /** 0174: lo que me falta para empezar en un taller u obra (null si no estoy en ninguna) y cuántos contratos tengo. */
+  requisitos: Requisitos | null;
+  contratos: number;
 };
 
 export async function leerResumen(uid: string): Promise<ResumenCuenta> {
@@ -57,6 +61,7 @@ export async function leerResumen(uid: string): Promise<ResumenCuenta> {
     supabase.rpc("mi_comision"),
     supabase.rpc("mis_honorarios_aplica"),
   ]);
+  const [req, con] = await Promise.all([supabase.rpc("mis_requisitos"), supabase.rpc("mis_contratos")]);
   return {
     perfil,
     foto: await fotoPerfil(perfil?.foto_path),
@@ -65,6 +70,8 @@ export async function leerResumen(uid: string): Promise<ResumenCuenta> {
     ventas: (ventas.data ?? []) as MySale[],
     comisiones: (comisiones.data ?? []) as (ComisionRow & { production_id: string })[],
     honorarios: hon.data === true,
+    requisitos: req.error || !req.data ? null : (req.data as Requisitos),
+    contratos: con.error ? 0 : ((con.data ?? []) as unknown[]).length,
   };
 }
 
