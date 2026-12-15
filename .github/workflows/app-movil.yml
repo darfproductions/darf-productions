@@ -7,6 +7,11 @@
 #   mensaje, o con el botón "Run workflow" (cuando este archivo esté en la rama principal).
 #   Necesita los secretos del repositorio: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID y ASC_KEY_P8 (app/README.md).
 #
+# · Google Play: con una etiqueta app-v…, un envío cuyo mensaje lleve [play], o el botón con "play" marcado, se
+#   compila el .aab firmado (artifact darf-play). Si existe el secreto PLAY_SERVICE_ACCOUNT_JSON, además se sube a
+#   la pista de prueba interna como borrador. Secretos: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+#   ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD (y GOOGLE_SERVICES_JSON para los avisos push).
+#
 # El repositorio es público: los minutos de GitHub Actions (también los de Mac) no tienen costo.
 name: App móvil (compilar)
 
@@ -20,6 +25,10 @@ on:
         description: "Subir la versión de iPhone a TestFlight"
         type: boolean
         default: true
+      play:
+        description: "Compilar la versión de Google Play (.aab firmado)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -73,6 +82,73 @@ jobs:
           name: darf-android
           path: app/android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+
+  play:
+    name: Android (Google Play)
+    if: startsWith(github.ref, 'refs/tags/app-v') || (github.event_name == 'workflow_dispatch' && inputs.play) || contains(github.event.head_commit.message, '[play]')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      DARF_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - name: Revisar los secretos de firma
+        working-directory: .
+        run: |
+          for s in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!s}" ]; then echo "::error::Falta el secreto $s (ver app/README.md → Google Play)."; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Firebase y llave de subida
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json; fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/darf-subida.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/darf-subida.jks" >> "$GITHUB_ENV"
+      - name: Compilar el .aab firmado
+        working-directory: app/android
+        run: ./gradlew bundleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: darf-play
+          path: app/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+      - name: Cuenta de servicio de Play
+        id: cuenta
+        run: |
+          if [ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]; then echo "si=1" >> "$GITHUB_OUTPUT"; else echo "Sin PLAY_SERVICE_ACCOUNT_JSON: el .aab queda en Artifacts para subirlo a mano."; fi
+      - name: Subir a Play (prueba interna, borrador)
+        if: steps.cuenta.outputs.si == '1'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.darfproductions.app
+          releaseFiles: app/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft
+      - name: Borrar la llave
+        if: always()
+        working-directory: .
+        run: rm -f "$RUNNER_TEMP/darf-subida.jks"
 
   ios:
     name: iPhone (TestFlight)

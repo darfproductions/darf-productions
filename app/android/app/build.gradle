@@ -7,7 +7,8 @@ android {
         applicationId "com.darfproductions.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
+        // En la nube, versionCode = número de corrida (siempre sube, como en iPhone). En local, 1.
+        versionCode((System.getenv("DARF_VERSION_CODE") ?: "1") as Integer)
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -16,8 +17,22 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Firma para Google Play (llave de subida). Solo existe en la nube: el CI decodifica el secreto
+    // ANDROID_KEYSTORE_BASE64 a un archivo y pasa las contraseñas por variables de entorno.
+    def llave = System.getenv("ANDROID_KEYSTORE_PATH")
+    signingConfigs {
+        if (llave) {
+            play {
+                storeFile file(llave)
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (llave) signingConfig signingConfigs.play
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

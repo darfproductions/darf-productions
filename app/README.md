@@ -89,15 +89,20 @@ El flujo `.github/workflows/app-movil.yml` compila en las computadoras de GitHub
   y el secreto generado con la llave de Apple.
 - ⚠️ **El secreto de Apple vence cada 6 meses** (el actual, alrededor del 21 de mayo de 2027). Hay un recordatorio
   programado para el 7 de mayo de 2027. Si vence, Apple deja de funcionar en la web y en Android (en iPhone no).
+- **Google Play:** con una etiqueta `app-v…`, un envío cuyo mensaje lleve `[play]` o el botón "Run workflow" con
+  "play" marcado, se compila el `.aab` firmado (Artifacts → `darf-play`). La firma usa la *llave de subida*
+  (Play App Signing guarda la llave final). Secretos: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Con el secreto `PLAY_SERVICE_ACCOUNT_JSON` (cuenta de servicio con
+  acceso a la app en Play Console) además se sube solo a **Prueba interna** como borrador. La primera versión se
+  sube a mano en Play Console.
+- **Avisos push:** el secreto `GOOGLE_SERVICES_JSON` (Firebase) activa los avisos en Android; en iPhone usan la
+  llave APNs del servidor (variables de Vercel).
 
 ## Pendientes antes de publicar
 
 1. **Probar el captcha en un iPhone.** En iOS la dirección de la app es `capacitor://app.darfproductions.com`; hay
    que confirmar que Turnstile la acepte (en Android es `https://app.darfproductions.com`, ya permitido en
    Cloudflare). Google no pasa por el captcha; correo y Apple sí.
-2. **Comprar dentro de la app** (mapa de asientos y orden) en lugar de abrir la web.
-3. **Boletos sin conexión:** guardar los QR en el teléfono.
-4. **Notificaciones push** (la web ya tiene `push.ts` y `apns.ts`).
-5. **Funciones del celular del diseño:** Wallet, widgets, aviso en pantalla de bloqueo el día de la función y el
-   cambio de ícono automático (Club de Fans → dorado, Casa DARF → holográfico; recursos en `public/marca/`).
-6. Cuentas de Apple Developer y Google Play, fichas de las tiendas y política de privacidad.
+2. **Avisos push del servidor:** la app ya registra el teléfono (`push_registrar`); falta el envío desde la web y
+   las llaves (APNs y Firebase).
+3. Cuenta de Google Play, fichas de las tiendas y revisión de Apple. Lista de pruebas: `PRUEBAS.md`.
