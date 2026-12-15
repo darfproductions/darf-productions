@@ -103,6 +103,8 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
   const { count: mesesHon } = await supabase.from("hon_mes_personas").select("periodo", { count: "exact", head: true });
   // 0161: Mis honorarios, para creativos y elenco de obras profesionales (o quien ya tenga pagos).
   const { data: honAplica } = await supabase.rpc("mis_honorarios_aplica");
+  // 0176: si soy empleado de la empresa, la tarjeta a "Mi trabajo en DARF".
+  const { count: soyEmpleado } = await supabase.from("empleados").select("id", { count: "exact", head: true }).eq("user_id", session.userId);
   // 0171: Mis tareas (las que me asignaron), con cuántas siguen pendientes.
   const [{ count: tareasMias }, { count: tareasPend }] = await Promise.all([
     supabase.from("tareas").select("id", { count: "exact", head: true }).contains("personas", [session.userId]),
@@ -602,6 +604,12 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
             <a href="/cuenta/honorarios" className="flex flex-col gap-1 rounded-2xl bg-telon p-6 hover:bg-telon-2">
               <span className="text-lg font-bold">Mis honorarios <Icono nombre="flecha-der" /></span>
               <span className="text-sm text-texto-2">Tu CLABE o si prefieres efectivo, y todo lo que DARF te ha pagado.</span>
+            </a>
+          )}
+          {(soyEmpleado ?? 0) > 0 && (
+            <a href="/cuenta/nomina" className="flex flex-col gap-1 rounded-2xl bg-telon p-6 hover:bg-telon-2">
+              <span className="text-lg font-bold">Mi trabajo en DARF <Icono nombre="flecha-der" /></span>
+              <span className="text-sm text-texto-2">Tu puesto, sueldo, comisiones, bonos, adelantos y descuentos.</span>
             </a>
           )}
           <a href="/cuenta/perfil-profesional" className="flex flex-col gap-1 rounded-2xl bg-telon p-6 hover:bg-telon-2">

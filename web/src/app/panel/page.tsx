@@ -48,11 +48,9 @@ export default async function PanelHome() {
   const home: Home = { funciones: [], ensayos: [], juntas: [], eventos: [], cambios: [], ...((homeData ?? {}) as Partial<Home>) };
   const nombreObra = new Map(obras.map((p) => [p.id, p.nombre]));
 
-  // Cumpleaños de la semana: Casa DARF (personas) ve todos; los demás, los de sus obras.
-  const activas = obras.filter((p) => p.estado !== "archivada");
-  const listas = casa(access, "casa.personas")
-    ? [await supabase.rpc("birthdays")]
-    : await Promise.all(activas.filter((p) => can(access, p.id, "obra.ver")).map((p) => supabase.rpc("birthdays", { pid: p.id })));
+  // Cumpleaños de la semana (0176): solo de quien comparte algún crédito contigo (Casa DARF, tu empresa, tus obras).
+  const misCumples = await supabase.rpc("mis_cumples");
+  const listas = [misCumples];
   const cumples = cumplesProximos(listas.flatMap((r) => (r.data ?? []) as Cumple[]), 7);
 
   const grupos = porObra(pendientes);
@@ -196,7 +194,7 @@ export default async function PanelHome() {
                   </li>
                 ))}
               </ul>
-              {casa(access, "casa.personas") && <Link href="/panel/cumpleanos" className="text-sm font-bold text-violeta-claro">Ver todos <Icono nombre="flecha-der" /></Link>}
+              <Link href="/panel/cumpleanos" className="text-sm font-bold text-violeta-claro">Ver todos <Icono nombre="flecha-der" /></Link>
             </Card>
           )}
         </div>

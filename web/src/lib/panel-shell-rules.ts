@@ -80,6 +80,7 @@ const EMPRESA: Record<string, { label: string; icono: IconoNombre }> = {
   personas: { label: "Personas", icono: "personas" },
   ventas: { label: "Ventas de todas las obras", icono: "boleto" },
   sitio: { label: "Sitio y marca", icono: "megafono" },
+  nomina: { label: "Empleados y nómina", icono: "credencial" },
   honorarios: { label: "Honorarios", icono: "tarjeta" },
   ajustes: { label: "Ajustes", icono: "engrane" },
 };

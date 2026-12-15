@@ -22,7 +22,7 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
   const q = typeof sp.q === "string" ? sp.q : "";
   const filtro = filtroValido(sp.filtro);
   const supabase = await createClient();
-  const [{ data: fichas }, { data: cuentas, error }, { data: sug }, casaRes, puestosRes, vaciasRes, equiposRes] = await Promise.all([
+  const [{ data: fichas }, { data: cuentas, error }, { data: sug }, casaRes, puestosRes, vaciasRes, equiposRes, empleadosRes] = await Promise.all([
     supabase.rpc("people_directory", { q: q || null }),
     supabase.rpc("admin_list_users", { q: q || null }),
     supabase.rpc("people_link_suggestions"),
@@ -33,6 +33,8 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
     access.isDirector ? supabase.rpc("cuentas_vacias") : Promise.resolve({ data: null }),
     // 0175: cuentas sin ficha con acceso a alguna obra con puesto de equipo.
     supabase.rpc("cuentas_en_equipos"),
+    // 0176: empleados de la empresa (Productions o Academy).
+    supabase.rpc("cuentas_empleados"),
   ]);
   const vaciasLista = (vaciasRes.data ?? []) as { id: string; email: string; nombre: string | null }[];
   const vacias = new Set(vaciasLista.map((v) => v.id));
@@ -45,7 +47,7 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
     .map((m) => [m.user_id, m.cargo ? [m.cargo] : m.roles.map((r) => nombrePuesto.get(r) ?? r)]));
   const equipos = new Set((equiposRes.data ?? []) as string[]);
   const filas = unirDirectorio((fichas ?? []) as FichaPersona[], cuentasLista, filtro, casa, vacias, equipos);
-  const listas = listasDirectorio(filas);
+  const listas = listasDirectorio(filas, new Set(((empleadosRes.data ?? []) as { user_id: string }[]).map((e) => e.user_id)));
   const filtros = FILTROS.filter((f) => f.id !== "vacias" || access.isDirector);
   const fichasLista = (fichas ?? []) as FichaPersona[];
   const sugerencias = (sug ?? []) as { person_id: string; persona: string; user_id: string; email: string; cuenta: string; motivo: string }[];

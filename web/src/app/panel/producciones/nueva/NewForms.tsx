@@ -4,6 +4,7 @@ import { FormSinBorrar } from "@/components/FormSinBorrar";
 import { useActionState, useState } from "react";
 import { Notice, button, input } from "@/components/panel/ui";
 import { productionIdFrom } from "@/lib/panel-nav";
+import { EMPRESAS } from "@/lib/empresa-rules";
 import { TIPOS_OBRA } from "@/lib/tipo-obra-rules";
 import { duplicateProduction, type NewState } from "./actions";
 import { crearProyecto } from "../obra-actions";
@@ -38,6 +39,17 @@ export function CreateForm() {
   return (
     <FormSinBorrar action={run} className="flex flex-col gap-4">
       <NameFields />
+      {/* 0176: cada obra o taller nuevo elige su empresa (su dinero va aparte). */}
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-semibold">Empresa</legend>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {EMPRESAS.map((e) => (
+            <label key={e.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/15 p-3 text-sm font-bold has-[:checked]:border-texto has-[:checked]:bg-telon-2">
+              <input type="radio" name="empresa" value={e.id} required /> {e.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-semibold">Tipo de producción <span className="font-normal text-texto-3">(se puede cambiar después en Ficha de la producción)</span></legend>
         <div className="grid gap-2 sm:grid-cols-2">

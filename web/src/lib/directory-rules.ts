@@ -96,7 +96,7 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
 export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "cuentas";
 export const LISTAS: { id: ListaDirectorio; titulo: string; ayuda: string }[] = [
   { id: "casa", titulo: "Casa DARF", ayuda: "Quienes tienen un puesto en Casa DARF. Los ve toda la empresa." },
-  { id: "empresa", titulo: "Empleados de DARF", ayuda: "Personal de la empresa con puesto, contrato y pagos." },
+  { id: "empresa", titulo: "Empleados de DARF", ayuda: "Personal de DARF Productions y DARF Academy (no de una obra). Se dan de alta en Empleados y nómina." },
   { id: "equipo", titulo: "Producción, staff y maestros", ayuda: "Equipos de alguna obra, taller o producción: creativos, producción, crew, técnicos y quien tiene acceso con un puesto." },
   { id: "elenco", titulo: "Elenco", ayuda: "Quienes han estado en el reparto o ensamble de alguna obra o taller." },
   { id: "cuentas", titulo: "Demás cuentas", ayuda: "Todas las demás cuentas: público, compradores de boletos y registros." },

@@ -1,5 +1,6 @@
 "use server";
 
+import { empresaValida } from "@/lib/empresa-rules";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { PAGINAS_BOLETERIA, TIPOS_OBRA, boleteriaPorDefecto, limpiarExtras, tipoDe } from "@/lib/tipo-obra-rules";
@@ -28,7 +29,10 @@ export async function crearProyecto(_p: ObraState, f: FormData): Promise<ObraSta
   const supabase = await createClient();
   // 0139: el tipo se elige al crear; la escuela empieza sin boletería por DARF (se cambia en Ficha).
   const tipo = tipoDe({ tipo: str(f, "tipo") });
-  const { error } = await supabase.from("productions").insert({ id, nombre, temporada: str(f, "temporada") || null, asistente_paso: 1, tipo, con_boleteria: boleteriaPorDefecto(tipo) });
+  // 0176: cada obra nueva elige su empresa.
+  const empresa = empresaValida(str(f, "empresa"));
+  if (!empresa) return { ok: false, message: "Elige si es de DARF Productions o de DARF Academy." };
+  const { error } = await supabase.from("productions").insert({ id, nombre, temporada: str(f, "temporada") || null, asistente_paso: 1, tipo, con_boleteria: boleteriaPorDefecto(tipo), empresa });
   if (error) return { ok: false, message: error.code === "23505" ? "Ya existe una obra con esa dirección web." : mensajeError(error) };
   revalidatePath("/panel", "layout");
   redirect(`/panel/producciones/${id}/asistente?paso=1`);
