@@ -16,6 +16,7 @@ import { Credencial } from "~/pantallas/Credencial";
 import { EquipoHoy } from "~/pantallas/EquipoHoy";
 import { Expediente, MisContratos, Requisitos } from "~/pantallas/Requisitos";
 import { AudicionEquipo, AudicionesEquipo } from "~/pantallas/AudicionEquipo";
+import { Taquilla } from "~/pantallas/Taquilla";
 import { Ventas } from "~/pantallas/Ventas";
 import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
@@ -90,6 +91,7 @@ function Marco() {
         <Route path="/equipo/puerta/:pid" element={<Puerta />} />
         <Route path="/equipo/ensayo/:rid" element={<PasarLista />} />
         <Route path="/equipo/ventas/:pid" element={<Ventas />} />
+        <Route path="/equipo/taquilla/:pid" element={<Taquilla />} />
         <Route path="/equipo/audiciones" element={<AudicionesEquipo />} />
         <Route path="/equipo/audicion/:aid" element={<AudicionEquipo />} />
         <Route path="/acceso" element={<Acceso />} />

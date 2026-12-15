@@ -385,7 +385,7 @@ function Asientos({ fid, pid, datos, hibrido, conTotal, max, listo, entrar, reca
 }
 
 // ── Mapa (filas o mapa libre), con zoom de dos dedos ─────────────────────────────────────────────────────────────
-function Mapa({ asientos, zonas, formas, taken, sel, alternar, sinPrecios }: {
+export function Mapa({ asientos, zonas, formas, taken, sel, alternar, sinPrecios }: {
   asientos: MapSeat[]; zonas: ZonaPrecio[]; formas: NonNullable<Awaited<ReturnType<typeof leerMapa>>>["formas"];
   taken: Set<string>; sel: Set<string>; alternar: (s: MapSeat) => void; sinPrecios: boolean;
 }) {

@@ -44,7 +44,7 @@ export function EquipoHoy() {
         {cargando && !datos && <div className="esqueleto" style={{ height: 200, borderRadius: 24 }} />}
         {error && <p className="aviso error">No pudimos cargar el día. Revisa tu conexión.</p>}
 
-        {datos && hoyF.map((f) => <TarjetaFuncion key={f.id} f={f} puerta={!!acceso && can(acceso, f.production_id, "puerta.validar")} />)}
+        {datos && hoyF.map((f) => <TarjetaFuncion key={f.id} f={f} puerta={!!acceso && can(acceso, f.production_id, "puerta.validar")} taquilla={!!acceso && can(acceso, f.production_id, "ventas.operar")} />)}
 
         {datos && datos.ensayos.length > 0 && (
           <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -95,10 +95,11 @@ export function EquipoHoy() {
             <h2 className="titulo-seccion">Ventas</h2>
             <div className="tarjeta lista">
               {datos.obras.filter((o) => can(acceso, o.id, "ventas.ver")).map((o) => (
-                <Link key={o.id} to={`/equipo/ventas/${o.id}`} className="fila">
-                  <span className="crece">{o.nombre}</span>
-                  <Icono nombre="derecha" tamano={16} />
-                </Link>
+                <div key={o.id} className="fila" style={{ gap: 8 }}>
+                  <Link to={`/equipo/ventas/${o.id}`} className="crece" style={{ color: "inherit", textDecoration: "none" }}>{o.nombre}</Link>
+                  {can(acceso, o.id, "ventas.operar") && <Link to={`/equipo/taquilla/${o.id}`} className="pildora" style={{ border: "1px solid var(--linea)", color: "var(--texto)", textDecoration: "none" }}>Taquilla</Link>}
+                  <Link to={`/equipo/ventas/${o.id}`} aria-label={`Ventas de ${o.nombre}`} style={{ color: "inherit" }}><Icono nombre="derecha" tamano={16} /></Link>
+                </div>
               ))}
             </div>
           </section>
@@ -141,7 +142,7 @@ export function EquipoHoy() {
   );
 }
 
-function TarjetaFuncion({ f, puerta }: { f: FuncionHoy; puerta: boolean }) {
+function TarjetaFuncion({ f, puerta, taquilla = false }: { f: FuncionHoy; puerta: boolean; taquilla?: boolean }) {
   return (
     <section className="tarjeta" style={{ padding: 18, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -154,6 +155,7 @@ function TarjetaFuncion({ f, puerta }: { f: FuncionHoy; puerta: boolean }) {
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         {puerta && <Link to={`/equipo/puerta/${f.production_id}`} className="boton principal" style={{ flex: 1 }}><Icono nombre="qr" tamano={18} /> Escanear puerta</Link>}
+        {taquilla && <Link to={`/equipo/taquilla/${f.production_id}`} className="boton acento" style={{ flex: 1 }}>Taquilla</Link>}
         <button className="boton contorno" style={{ flex: 1 }} onClick={() => abrirWeb(`/panel/producciones/${f.production_id}/boletos/hoy`)}>Día de función</button>
       </div>
     </section>
