@@ -45,6 +45,9 @@ import { MiCalendario } from "./MiCalendario";
 import { ExpedienteAviso } from "@/components/ExpedienteAviso";
 import { getMiDatosPagoFalta, getMiExpedienteFalta } from "@/lib/expediente-aviso";
 import { DatosPagoAviso } from "@/components/DatosPagoAviso";
+import { MisContratos } from "@/components/MisContratos";
+import { RequisitosAviso } from "@/components/RequisitosAviso";
+import { getMisContratos, getMisRequisitos, signPersonales } from "@/lib/personales";
 import { VoyAIr } from "@/components/tickets/VoyAIr";
 import { isoMx } from "@/lib/dates";
 import { Icono } from "@/components/Icono";
@@ -93,7 +96,9 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
   const supabase = await createClient();
   const sitio = await origenSitio();
   // 0160: aviso si a mi expediente le falta algo (solo equipo con créditos).
-  const [expFalta, pagoFalta] = await Promise.all([getMiExpedienteFalta(), getMiDatosPagoFalta()]);
+  // 0174: "Antes de empezar" (cuenta, expediente, identificación y datos de pago) y mis contratos.
+  const [expFalta, pagoFalta, requisitos, contratos] = await Promise.all([getMiExpedienteFalta(), getMiDatosPagoFalta(), getMisRequisitos(), getMisContratos()]);
+  const contratosUrls = await signPersonales(contratos.map((c) => c.archivo_path));
   // Honorarios (0150): si ya tengo algún mes pagado, la tarjeta a "Mis honorarios".
   const { count: mesesHon } = await supabase.from("hon_mes_personas").select("periodo", { count: "exact", head: true });
   // 0161: Mis honorarios, para creativos y elenco de obras profesionales (o quien ya tenga pagos).
@@ -338,8 +343,10 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
               {notis.length > 0 && <Link href="/cuenta/notificaciones" className="text-violeta-claro">Ver todas <Icono nombre="flecha-der" /></Link>}
             </span>
           </div>
-          <ExpedienteAviso faltan={expFalta} />
-          <DatosPagoAviso falta={pagoFalta} />
+          {/* "Antes de empezar" ya incluye el expediente y los datos de pago; los avisos sueltos quedan para quien no está en una obra activa. */}
+          <RequisitosAviso r={requisitos} />
+          {!requisitos && <ExpedienteAviso faltan={expFalta} />}
+          {!requisitos && <DatosPagoAviso falta={pagoFalta} />}
           {notis.length === 0 ? <p className="text-sm text-texto-2">No tienes notificaciones. Aquí te avisamos cuando se aprueben tus boletos, antes de tu función y cuando respondan tus solicitudes.</p> : (
             <ul className="flex flex-col divide-y divide-white/10 text-sm">
               {notis.map((n) => (
@@ -562,6 +569,7 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
             </section>
           )}
           <MiCalendario />
+          <MisContratos contratos={contratos} urls={contratosUrls} />
           <section aria-labelledby="perfil" className="flex flex-col gap-4 rounded-2xl bg-telon p-6">
             <h2 id="perfil" className="text-lg font-bold">Perfil</h2>
             <AvatarUpload uid={session.userId} url={fotoUrl} inicial={(session.profile?.nombre || session.email).slice(0, 1).toUpperCase()} />
