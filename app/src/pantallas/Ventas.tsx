@@ -248,14 +248,14 @@ export function Ventas() {
                         {o.vendedor ? ` · vendió ${o.vendedor}` : ""}
                       </p>
                       {operar && (
-                        <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 6 }}>
-                          <button className="boton" disabled={!wa} style={{ minHeight: 40, fontSize: 11, background: "#25d366", color: "#062b16" }}
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
+                          <button className="boton" disabled={!wa} style={{ gridColumn: "1 / -1", minHeight: 40, fontSize: 11, background: "#25d366", color: "#062b16" }}
                             onClick={() => { if (wa) { void abrir(wa); setHoja({ tipo: "contacto", o, resultado: "recordatorio" }); } }}>
                             <Icono nombre="whatsapp" tamano={16} />Recordar
                           </button>
-                          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => setHoja({ tipo: "contacto", o })}>Anotar</button>
-                          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => setHoja({ tipo: "limite", o })}>Fecha</button>
-                          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11 }} onClick={() => setHoja({ tipo: "liberar", o })}>Liberar</button>
+                          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "contacto", o })}>Anotar</button>
+                          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "limite", o })}>Fecha</button>
+                          <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "liberar", o })}>Liberar</button>
                         </div>
                       )}
                     </div>
