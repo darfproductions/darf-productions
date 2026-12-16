@@ -123,6 +123,16 @@ export function EquipoHoy() {
           </section>
         )}
 
+        {datos && acceso && (acceso.isDirector || datos.obras.some((o) => ["expedientes.ver", "ensayos.gestionar", "elenco.gestionar"].some((x) => can(acceso, o.id, x)))) && (
+          <div className="grupo">
+            <Link to="/equipo/atencion" className="fila">
+              <span className="ico-color" style={{ width: 32, height: 32, borderRadius: 10, background: "#e5445a" }}><Icono nombre="alerta" tamano={16} /></span>
+              <span className="crece">Llamadas de atención<span className="suave" style={{ display: "block", fontSize: 12 }}>Advertencias del elenco por obra</span></span>
+              <Icono nombre="derecha" tamano={16} />
+            </Link>
+          </div>
+        )}
+
         {eventos && eventos.length > 0 && (
           <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <h2 className="titulo-seccion">Eventos</h2>

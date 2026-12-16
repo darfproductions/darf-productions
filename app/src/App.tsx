@@ -15,6 +15,7 @@ import { Acceso, destinoTrasEntrar } from "~/pantallas/Acceso";
 import { Boletos, PasarBoletos } from "~/pantallas/Boletos";
 import { Ajustes, Ayuda, Cuenta } from "~/pantallas/Cuenta";
 import { LoMio } from "~/pantallas/LoMio";
+import { Atencion } from "~/pantallas/Atencion";
 import { MiObra, MiObraInicio } from "~/pantallas/MiObra";
 import { DiaFuncion, PuertaLocal } from "~/pantallas/DiaFuncion";
 import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
@@ -167,6 +168,8 @@ function Marco() {
         <Route path="/equipo/vip/:pid" element={<ListaVip />} />
         <Route path="/equipo/entregas/:pid" element={<Entregas />} />
         <Route path="/equipo/pagos" element={<PagosEquipo />} />
+        <Route path="/equipo/atencion" element={<Atencion />} />
+        <Route path="/equipo/atencion/:pid" element={<Atencion />} />
         <Route path="/equipo/eventos" element={<EventosEquipo />} />
         <Route path="/equipo/evento/:eid" element={<EventoEquipo />} />
         <Route path="/equipo/audiciones" element={<AudicionesEquipo />} />

@@ -8,7 +8,7 @@ import { crearAviso, crearJunta, crearNota, type Para, type Persona } from "~/li
 type Rol = { id: string; nombre: string };
 type Comun = { pid: string | null; gente: Persona[]; roles: Rol[]; listo: (mensaje: string) => void; cancelar: () => void };
 
-const chip = (activo: boolean) => ({
+export const chip = (activo: boolean) => ({
   height: 36, padding: "0 14px", borderRadius: 18, fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" as const,
   border: `1px solid ${activo ? "transparent" : "var(--vidrio-borde)"}`,
   background: activo ? "var(--texto)" : "var(--vidrio)", color: activo ? "var(--fondo)" : "var(--texto)",
@@ -49,7 +49,7 @@ function ElegirPara({ gente, roles, para, cambiar, conTodos }: { gente: Persona[
   );
 }
 
-function Formulario({ titulo, enviar, texto, cancelar, children }: { titulo: string; enviar: () => Promise<void>; texto: string; cancelar: () => void; children: React.ReactNode }) {
+export function Formulario({ titulo, enviar, texto, cancelar, children }: { titulo: string; enviar: () => Promise<void>; texto: string; cancelar: () => void; children: React.ReactNode }) {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
