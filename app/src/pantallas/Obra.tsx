@@ -98,7 +98,7 @@ export function Obra() {
   const ir = (sid: string) => document.getElementById(sid)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <main className="pantalla completa sin-barra" style={paleta ? (variables(paleta) as React.CSSProperties) : undefined}>
+    <main className={`pantalla completa sin-barra${esDeAcademy(obra) ? " de-academy" : ""}`} style={paleta ? (variables(paleta) as React.CSSProperties) : undefined}>
       <div aria-hidden="true" className="barra-estado" style={{ zIndex: 16, transition: "opacity .2s", opacity: bajo ? 1 : 0 }} />
       <section style={{ position: "relative", height: "calc(540px + var(--arriba))", overflow: "hidden", background: obra.color_fondo ?? "#0b0b0b" }}>
         {hero && <img ref={fotoHero} src={hero} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: "scale(1.08)", willChange: "transform" }} />}

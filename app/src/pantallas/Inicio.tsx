@@ -7,10 +7,13 @@ import { inscripcionAbierta } from "@/lib/audition-rules";
 import { useAcademy } from "~/lib/academy";
 import { ArteObra } from "~/componentes/ArteObra";
 import { Icono } from "~/componentes/Icono";
-import { imagen, leerCartelera, poster, type ObraPublica } from "~/lib/datos";
-import { hora, saludo } from "~/lib/formato";
+import { imagen, leerCartelera, type ObraPublica } from "~/lib/datos";
+import { elegir } from "@/lib/poster";
+import { useApariencia } from "~/lib/apariencia";
+import { useVelo } from "~/lib/velo";
+import { hora24, partesFecha, saludo } from "~/lib/formato";
 import { supabase } from "~/lib/supabase";
-import { textoSobre } from "~/lib/tema";
+import { ajustar, esClaro, mezclar, textoSobre } from "~/lib/tema";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import { useCarga } from "~/lib/usar";
 import { miBoleto } from "~/lib/widgets";
@@ -27,8 +30,16 @@ export function obrasPortada(destacada: ObraPublica | null, obras: ObraPublica[]
   return [...(destacada ? [destacada] : []), ...vivas].slice(0, 4);
 }
 
+/** Póster vertical para la portada (el limpio 3:4; si no, el 9:16). null = la obra no tiene póster: va su imagen de ambiente. */
+export function posterPortada(o: ObraPublica): string | null {
+  const e = elegir(o, "tarjeta-celular") ?? elegir(o, "voy");
+  return e ? imagen(e.path) : null;
+}
+
 /** La foto del carrusel se desvanece hacia abajo para fundirse con la pantalla, sin línea entre el hero y lo de abajo. */
 const FUNDIDO = "linear-gradient(180deg, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 100%)";
+/** El póster se ve completo arriba y se funde con el color de la obra donde empiezan el logo y los botones. */
+const FUNDIDO_POSTER = "linear-gradient(180deg, #000 0%, #000 72%, rgba(0,0,0,0.6) 86%, transparent 100%)";
 
 export function Inicio() {
   const { sesion } = useSesion();
@@ -44,7 +55,7 @@ export function Inicio() {
   const { datos: audicion } = useCarga(async () => {
     const { data } = await supabase.from("auditions").select("id, titulo, estado, inscripcion_cierra, productions(nombre)")
       .eq("estado", "abierta").eq("visibilidad", "publica").eq("permanente", false).order("created_at", { ascending: false }).limit(5);
-    return ((data ?? []) as unknown as { id: string; titulo: string; estado: string; inscripcion_cierra: string | null; productions: { nombre: string } | null }[]).find((a) => inscripcionAbierta(a)) ?? null;
+    return ((data ?? []) as unknown as { id: string; titulo: string; estado: string; inscripcion_cierra: string | null; productions: { nombre: string } | null }[]).filter((a) => inscripcionAbierta(a));
   }, []);
   const sinLeer = noLeidas ?? 0;
   const { visible: academy } = useAcademy();
@@ -53,6 +64,27 @@ export function Inicio() {
   const actual = portada[activa] ?? portada[0] ?? null;
   const fondo = actual?.color_fondo ?? "#0c1830";
   const acento = actual?.color_acento ?? "#d7a312";
+  const { modo } = useApariencia();
+  const dia = modo === "dia";
+  // Base de la pantalla: de noche, casi negro; de día, el fondo claro. La portada se funde hacia ella.
+  const base = dia ? "#f4f4f4" : "#070b16";
+  // Con póster (Showman) la portada crece para que se vea el póster completo y el logo; sin póster, el logo va más grande.
+  const hayPoster = portada.some((o) => posterPortada(o));
+  const alto = hayPoster ? "min(calc(100vw * 4 / 3 + 250px), 94dvh)" : "min(600px, 76dvh)";
+  // El velo de arriba toma el color de la obra mientras estás en la portada; al bajar, el del fondo.
+  const [arriba, setArriba] = useState(true);
+  useEffect(() => {
+    const al = () => setArriba(window.scrollY < window.innerHeight * 0.55);
+    al();
+    window.addEventListener("scroll", al, { passive: true });
+    return () => window.removeEventListener("scroll", al);
+  }, []);
+  useVelo(arriba ? fondo : dia ? null : base);
+  // Tarjeta de tu próxima función: del color de la obra en portada (oscurecido), no blanca ni gris.
+  const fondoTarjeta = mezclar(fondo, "#000000", 0.35);
+  const textoTarjeta = esClaro(fondoTarjeta) ? "#0b0b0b" : "#ffffff";
+  const etiquetaTarjeta = ajustar(acento, fondoTarjeta, 4.5);
+  const fecha = boleto ? partesFecha(boleto.inicia) : null;
 
   useEffect(() => {
     const el = carrusel.current;
@@ -63,22 +95,25 @@ export function Inicio() {
   }, [portada.length]);
 
   return (
-    <main className="pantalla completa" style={{ background: "#070b16", paddingBottom: "calc(var(--abajo) + 110px)" }}>
+    <main className="pantalla completa" style={{ background: base, paddingBottom: "calc(var(--abajo) + 110px)" }}>
       {/* El fondo de toda la pantalla toma el color de la obra que estás viendo. */}
-      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto 0", height: 1000, transition: "background 0.6s ease", pointerEvents: "none",
-        background: `radial-gradient(90% 60% at 30% 20%, color-mix(in srgb, ${acento} 28%, transparent), transparent 60%), radial-gradient(80% 60% at 90% 50%, color-mix(in srgb, ${fondo} 85%, transparent), transparent 70%), linear-gradient(180deg, ${fondo} 0%, #070b16 100%)` }} />
+      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto 0", height: dia ? `calc(${alto} + 120px)` : 1000, transition: "background 0.6s ease", pointerEvents: "none",
+        background: `radial-gradient(90% 60% at 30% 20%, color-mix(in srgb, ${acento} 28%, transparent), transparent 60%), radial-gradient(80% 60% at 90% 50%, color-mix(in srgb, ${fondo} 85%, transparent), transparent 70%), linear-gradient(180deg, ${fondo} 0%, ${fondo} ${dia ? 70 : 0}%, ${base} 100%)` }} />
 
-      <section style={{ position: "relative", height: "min(560px, 72dvh)" }}>
+      <section style={{ position: "relative", height: alto }}>
         <div ref={carrusel} style={{ position: "absolute", inset: 0, display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none" }}>
           {cargando && <div className="esqueleto" style={{ flex: "0 0 100%", borderRadius: 0 }} />}
           {portada.map((o) => {
-            const foto = imagen(o.ambiente_path) ?? poster(o, "destacada-celular");
+            const cartel = posterPortada(o);
+            const foto = cartel ?? imagen(o.ambiente_path);
             const logo = imagen(o.logo_path);
             const venta = o.on_sale && o.estadoPublico === "cartelera";
             const tv = textoVenta(o.modo_venta);
             return (
-              <div key={o.id} style={{ position: "relative", flex: "0 0 100%", scrollSnapAlign: "center", overflow: "hidden", color: o.color_texto ?? "#ffffff" }}>
-                {foto && <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", maskImage: FUNDIDO, WebkitMaskImage: FUNDIDO }} />}
+              <div key={o.id} className={esDeAcademy(o) ? "de-academy" : undefined} style={{ position: "relative", flex: "0 0 100%", scrollSnapAlign: "center", overflow: "hidden", color: o.color_texto ?? "#ffffff" }}>
+                {foto && (cartel
+                  ? <img src={foto} alt="" style={{ position: "absolute", top: 0, left: 0, width: "100%", aspectRatio: "3 / 4", objectFit: "cover", objectPosition: "center top", maskImage: FUNDIDO_POSTER, WebkitMaskImage: FUNDIDO_POSTER }} />
+                  : <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", maskImage: FUNDIDO, WebkitMaskImage: FUNDIDO }} />)}
                 {esDeAcademy(o) && <SelloAcademy style={{ top: "calc(var(--arriba) + 80px)", left: 20 }} />}
                 <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 16%, transparent 32%, transparent 46%, color-mix(in srgb, ${o.color_fondo ?? "#0a1226"} 55%, transparent) 72%, transparent 100%)` }} />
                 <div style={{ position: "absolute", left: 20, right: 20, bottom: 44, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
@@ -86,12 +121,12 @@ export function Inicio() {
                     {ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}{venta ? ` · ${tv.estado}` : ""}
                   </span>
                   {logo
-                    ? <img src={logo} alt={o.nombre} style={{ width: 260, height: 120, objectFit: "contain", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />
+                    ? <img src={logo} alt={o.nombre} style={{ width: cartel ? 250 : 320, maxWidth: "100%", height: cartel ? 104 : 170, objectFit: "contain", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />
                     : <span style={{ fontSize: 30, fontWeight: 900, textTransform: "uppercase" }}>{o.nombre}</span>}
                   <span style={{ fontSize: 14, fontWeight: 600, opacity: 0.9 }}>{[o.temporada, o.venue].filter(Boolean).join(" · ")}</span>
                   <div style={{ display: "flex", gap: 10, width: "100%" }}>
                     <Link to={`/obras/${o.id}${venta ? "#funciones" : ""}`} className="boton principal" style={{ flex: 1, minHeight: 52, borderRadius: 26, fontSize: 13 }}>{venta ? tv.boton : "Conocer la obra"}</Link>
-                    {venta && <Link to={`/obras/${o.id}`} className="boton vidrio" style={{ width: 124, minHeight: 52, borderRadius: 26, fontSize: 12, whiteSpace: "nowrap", color: "#ffffff" }}>Ver obra</Link>}
+                    {venta && <Link to={`/obras/${o.id}`} className="boton vidrio" style={{ width: 124, minHeight: 52, borderRadius: 26, fontSize: 12, whiteSpace: "nowrap", color: "#ffffff", background: "rgba(255,255,255,0.14)", borderColor: "rgba(255,255,255,0.22)", boxShadow: "inset 0 1px 0 rgba(255,255,255,0.2)" }}>Ver obra</Link>}
                   </div>
                 </div>
               </div>
@@ -120,22 +155,22 @@ export function Inicio() {
         </header>
       </section>
 
-      <div className="contenido" style={{ padding: "22px 20px 0", gap: 26, color: "#ffffff" }}>
+      <div className="contenido" style={{ padding: "22px 20px 0", gap: 26, color: dia ? "var(--texto)" : "#ffffff" }}>
         {new URLSearchParams(window.location.search).get("cuenta") === "eliminada" && (
           <p className="aviso" role="status" style={{ margin: 0 }}>Tu cuenta se eliminó. Gracias por haber sido parte de DARF.</p>
         )}
         {error && <p className="aviso error" style={{ margin: 0 }}>No pudimos cargar la cartelera. Revisa tu conexión e intenta de nuevo.</p>}
 
         {boleto && (
-          <Link to="/boletos" className="tarjeta presionable" style={{ borderRadius: 24, padding: 14, display: "flex", alignItems: "center", gap: 14, color: "#ffffff" }}>
+          <Link to="/boletos" className="presionable" style={{ borderRadius: 24, padding: 14, display: "flex", alignItems: "center", gap: 14, color: textoTarjeta, background: fondoTarjeta, border: "1px solid rgba(255,255,255,0.12)", boxShadow: `0 16px 36px color-mix(in srgb, ${fondo} 40%, transparent), inset 0 1px 0 rgba(255,255,255,0.14)`, transition: "background 0.6s ease" }}>
             <span style={{ width: 58, height: 58, borderRadius: 16, background: "#ffffff", color: "#0b0b0b", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-              <span style={{ fontSize: 10, fontWeight: 800, color: "#c73350" }}>{DIAS[new Date(boleto.inicia).getDay()]}</span>
-              <span style={{ fontSize: 22, fontWeight: 900, lineHeight: 1 }}>{new Date(boleto.inicia).getDate()}</span>
+              <span style={{ fontSize: 10, fontWeight: 800, color: "#c73350" }}>{fecha ? DIAS[fecha.semana] : ""}</span>
+              <span style={{ fontSize: 22, fontWeight: 900, lineHeight: 1 }}>{fecha?.dia}</span>
             </span>
             <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
-              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", color: "#d7bb5f" }}>TU PRÓXIMA FUNCIÓN</span>
+              <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", color: etiquetaTarjeta }}>TU PRÓXIMA FUNCIÓN</span>
               <span style={{ fontSize: 15, fontWeight: 800, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{boleto.obra} · {boleto.lugares} {boleto.lugares === 1 ? "boleto" : "boletos"}</span>
-              <span style={{ fontSize: 12, opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[hora(boleto.inicia), boleto.lugar].filter(Boolean).join(" · ")}</span>
+              <span style={{ fontSize: 12, opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{[hora24(boleto.inicia), boleto.lugar].filter(Boolean).join(" · ")}</span>
             </span>
             <span style={{ height: 36, padding: "0 14px", borderRadius: 18, background: "#ffffff", color: "#0b0b0b", fontSize: 11, fontWeight: 800, display: "flex", alignItems: "center" }}>QR</span>
           </Link>
@@ -149,7 +184,7 @@ export function Inicio() {
             </div>
             <div style={{ display: "flex", gap: 14, overflowX: "auto", margin: "0 -20px", padding: "0 20px 18px", scrollPaddingInline: 20, scrollSnapType: "x mandatory", scrollbarWidth: "none" }}>
               {otras.map((o) => (
-                <Link key={o.id} to={`/obras/${o.id}`} className="presionable" aria-label={o.nombre} style={{ position: "relative", width: 210, height: 290, flexShrink: 0, borderRadius: 26, overflow: "hidden", scrollSnapAlign: "start", background: o.color_fondo ?? "#1b1922", boxShadow: "0 18px 40px rgba(0,0,0,0.45)" }}>
+                <Link key={o.id} to={`/obras/${o.id}`} className="presionable" aria-label={o.nombre} style={{ position: "relative", width: 210, height: 290, flexShrink: 0, borderRadius: 26, overflow: "hidden", scrollSnapAlign: "start", background: o.color_fondo ?? "#1b1922", boxShadow: dia ? "0 12px 26px rgba(0,0,0,0.16)" : "0 18px 40px rgba(0,0,0,0.45)" }}>
                   <ArteObra obra={o} uso="tarjeta-celular" />
                   <span style={{ position: "absolute", left: 16, bottom: 16, fontSize: 11, fontWeight: 800, letterSpacing: "0.1em", color: o.color_texto ?? "#ffffff" }}>
                     {ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}{o.temporada ? ` · ${o.temporada}` : ""}
@@ -180,13 +215,16 @@ export function Inicio() {
           </span>
         </button>
 
-        {audicion && (
-          <Link to={`/audiciones/${audicion.id}`} className="tarjeta presionable" style={{ borderRadius: 22, padding: 16, display: "flex", alignItems: "center", gap: 14, color: "#ffffff" }}>
+        {audicion && audicion.length > 0 && (
+          // Lleva a la lista de audiciones; si solo hay una abierta, el texto dice de cuál es.
+          <Link to={audicion.length === 1 ? `/audiciones/${audicion[0].id}` : "/audiciones"} className="tarjeta presionable" style={{ borderRadius: 22, padding: 16, display: "flex", alignItems: "center", gap: 14, color: "var(--texto)" }}>
             <span className="ico-color" style={{ width: 44, height: 44, borderRadius: 14, background: "#7b2fbe" }}><Icono nombre="microfono" tamano={22} /></span>
             <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
-              <span style={{ fontSize: 15, fontWeight: 800 }}>Audiciones abiertas</span>
+              <span style={{ fontSize: 15, fontWeight: 800 }}>{audicion.length === 1 ? "Audiciones abiertas" : `${audicion.length} audiciones abiertas`}</span>
               <span style={{ fontSize: 12, opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {audicion.productions?.nombre ?? audicion.titulo}{audicion.inscripcion_cierra ? ` · cierra el ${new Date(audicion.inscripcion_cierra).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}` : ""}
+                {audicion.length === 1
+                  ? `${audicion[0].productions?.nombre ?? audicion[0].titulo}${audicion[0].inscripcion_cierra ? ` · cierra el ${new Date(audicion[0].inscripcion_cierra).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "America/Mexico_City" })}` : ""}`
+                  : audicion.map((a) => a.productions?.nombre ?? a.titulo).join(" · ")}
               </span>
             </span>
             <Icono nombre="derecha" tamano={18} grosor={2} />

@@ -47,7 +47,10 @@ import { Obra } from "~/pantallas/Obra";
 import { Obras } from "~/pantallas/Obras";
 
 // La barra de pestañas solo va en las cuatro pantallas principales; el detalle de una obra y el acceso la ocultan.
-const CON_BARRA = new Set(["/", "/obras", "/boletos", "/equipo", "/cuenta"]);
+// Las pestañas y los segmentos de Equipo (Hoy, Lo mío, Calendario): conservan la barra de abajo y cambian sin deslizar.
+const CON_BARRA = new Set(["/", "/obras", "/boletos", "/equipo", "/equipo/mio", "/equipo/calendario", "/cuenta"]);
+// Pantallas con su propio velo arriba (la página de obra) o a pantalla completa: no llevan el velo general.
+const SIN_VELO = /^\/obras\/[^/]+$/;
 // Pantallas que ya tienen su propio encabezado fijo o son de pantalla completa (escáner, compra, acceso): sin barra que reaparece.
 const SIN_BARRA_ARRIBA = /^\/(acceso|buscar|comprar|equipo\/puerta|equipo\/taquilla|equipo\/funcion\/[^/]+\/sin-internet|cuenta\/credencial)/;
 
@@ -171,7 +174,9 @@ function Marco() {
         <Route path="/acceso" element={<Acceso />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
-      {CON_BARRA.has(vista.pathname) ? <><div className="barra-estado" aria-hidden="true" /><Barra /></> : !SIN_BARRA_ARRIBA.test(vista.pathname) && <BarraArriba />}
+      {CON_BARRA.has(vista.pathname)
+        ? <><div className="barra-estado" aria-hidden="true" /><Barra /></>
+        : !SIN_BARRA_ARRIBA.test(vista.pathname) && <>{!SIN_VELO.test(vista.pathname) && <div className="barra-estado" aria-hidden="true" />}<BarraArriba /></>}
     </>
   );
 }

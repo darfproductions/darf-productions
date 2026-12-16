@@ -42,7 +42,7 @@ export function Academy() {
   const otros = (datos?.vigentes ?? []).filter((o) => o !== destacada);
 
   return (
-    <main className="pantalla sin-barra" style={{ background: c.fondo, color: c.texto }}>
+    <main className="pantalla sin-barra de-academy" style={{ background: c.fondo, color: c.texto }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto", height: 420, background: `radial-gradient(120% 80% at 10% 0%, ${ACADEMY.indigo}55, transparent 60%), radial-gradient(90% 70% at 100% 10%, ${ACADEMY.pulso}44, transparent 60%)`, pointerEvents: "none" }} />
       <div className="contenido" style={{ gap: 22 }}>
         <Volver a="/" className="circulo" etiqueta="Volver" style={{ background: c.tarjeta, borderColor: "transparent", color: c.texto }} />

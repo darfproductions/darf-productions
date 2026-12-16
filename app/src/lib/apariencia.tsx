@@ -34,7 +34,8 @@ export function AparienciaProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.dataset.modo = modo;
-    if (Capacitor.isNativePlatform()) StatusBar.setStyle({ style: modo === "dia" ? Style.Light : Style.Dark }).catch(() => {});
+    // Si una pantalla puso su propio velo (useVelo), ella decide el color de la hora.
+    if (Capacitor.isNativePlatform() && !document.documentElement.style.getPropertyValue("--velo")) StatusBar.setStyle({ style: modo === "dia" ? Style.Light : Style.Dark }).catch(() => {});
   }, [modo]);
 
   const elegir = useCallback((p: Preferencia) => {
