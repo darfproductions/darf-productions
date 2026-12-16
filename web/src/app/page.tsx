@@ -5,6 +5,8 @@ import { CuentaRegresiva } from "@/components/CuentaRegresiva";
 import { ProductionBanner } from "@/components/ProductionBanner";
 import { getPublicSiteBanner } from "@/lib/banner";
 import { EstadoObra } from "@/components/EstadoObra";
+import { SelloAcademy } from "@/components/academy/SelloAcademy";
+import { esDeAcademy } from "@/lib/academy-rules";
 import { ArtFill } from "@/components/PosterArt";
 import { ProductionCard } from "@/components/ProductionCard";
 import { ETIQUETA_ESTADO, type EstadoPublico } from "@/lib/home-rules";
@@ -88,7 +90,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   )}
                   {/* En celular las dos etiquetas no caben en una línea: se acomodan una debajo de la otra en vez de encimarse. */}
                   <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
-                    <EstadoObra estado={current.estadoPublico} texto={enCartelera ? "Ahora en cartelera" : proxima ? "Próximamente" : "Lo último que presentamos"} />
+                    <span className="flex flex-col items-start gap-2">
+                      {esDeAcademy(current) && <SelloAcademy />}
+                      <EstadoObra estado={current.estadoPublico} texto={enCartelera ? "Ahora en cartelera" : proxima ? "Próximamente" : "Lo último que presentamos"} />
+                    </span>
                     {current.temporada && <span className="chip chip-oro bg-sala/60 backdrop-blur">Temporada {current.temporada}</span>}
                   </div>
                 </div>

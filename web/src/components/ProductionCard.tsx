@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { SelloAcademy } from "@/components/academy/SelloAcademy";
+import { esDeAcademy } from "@/lib/academy-rules";
 import { EstadoObra } from "@/components/EstadoObra";
 import { ArtFill } from "@/components/PosterArt";
 import { getTheme, posterUrl, type PublicProduction } from "@/lib/productions";
@@ -26,7 +28,11 @@ export function ProductionCard({ p, sizes = "(min-width: 768px) 45vw, 100vw", ct
         <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none">
           {t ? <ArtFill theme={t} alt={p.nombre} sizes={sizes} imagen={ancha?.url} imagenMovil={movil?.url} /> : <span className="titular absolute inset-x-6 bottom-6 text-3xl">{p.nombre}</span>}
         </div>
-        <EstadoObra estado={p.estadoPublico} className="absolute left-4 top-4 md:left-5 md:top-5" />
+        {/* Obra de DARF Academy en la cartelera de Productions: su sello arriba a la izquierda. */}
+        <div className="absolute left-4 top-4 flex flex-col items-start gap-2 md:left-5 md:top-5">
+          {base !== "/academy" && esDeAcademy(p) && <SelloAcademy />}
+          <EstadoObra estado={p.estadoPublico} />
+        </div>
       </div>
       <div className="flex items-center justify-between gap-4 px-5 py-4 md:px-6 md:py-5">
         <span className="flex min-w-0 flex-col gap-1">
