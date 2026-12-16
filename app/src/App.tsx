@@ -23,6 +23,8 @@ import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Buscar } from "~/pantallas/Buscar";
 import { Academy } from "~/pantallas/Academy";
+import { leerAcademyConfig } from "~/lib/academy";
+import { esCasa } from "@/lib/panel-nav";
 import { Notificaciones, rutaEnApp } from "~/pantallas/Notificaciones";
 import { escucharPush, renovarPush } from "~/lib/push";
 import { Credencial } from "~/pantallas/Credencial";
@@ -103,9 +105,13 @@ function Marco() {
   // Ícono automático: Casa DARF (holográfico), DARF Academy (alumnos) o Club de Fans (dorado); la persona puede fijar otro en Ajustes.
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || !uid) return;
-    void Promise.all([supabase.rpc("is_fan_member"), supabase.rpc("credencial_mia"), supabase.rpc("credencial_academy_mia")]).then(([s, c, a]) =>
-      aplicarIcono(preferenciaIcono(), { socio: s.data === true, casa: (c.data as { franja?: string } | null)?.franja === "casa", academy: !a.error && !!a.data }));
-  }, [uid]);
+    // El de Academy solo cuando DARF Academy ya está publicada o la persona es de Casa DARF (igual que la web).
+    void Promise.all([supabase.rpc("is_fan_member"), supabase.rpc("credencial_mia"), supabase.rpc("credencial_academy_mia"), leerAcademyConfig().catch(() => null)]).then(([s, c, a, ac]) =>
+      aplicarIcono(preferenciaIcono(), {
+        socio: s.data === true, casa: (c.data as { franja?: string } | null)?.franja === "casa",
+        academy: !a.error && !!a.data && (!!ac?.publica || (!!acceso && esCasa(acceso))),
+      }));
+  }, [uid, acceso]);
 
   // Botón "atrás" de Android: regresa dentro de la app; en Inicio, sale.
   useEffect(() => {

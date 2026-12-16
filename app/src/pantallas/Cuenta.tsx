@@ -1,4 +1,4 @@
-import { leerCredencialAcademy } from "~/lib/academy";
+import { leerCredencialAcademy, useAcademy } from "~/lib/academy";
 import { useState } from "react";
 import { salir } from "~/lib/push";
 import { ActivarAvisos } from "~/pantallas/Notificaciones";
@@ -222,16 +222,19 @@ const ICONOS: { id: PreferenciaIcono; texto: string; ayuda: string }[] = [
 
 /** Ícono de la app (fase 6e): automático por estatus o el que la persona elija. */
 function ElegirIcono({ estatus: base }: { estatus: { socio: boolean; casa: boolean } }) {
-  const { datos: alumno } = useCarga(() => leerCredencialAcademy().catch(() => null), []);
-  const estatus = { ...base, academy: !!alumno };
+  // Mientras DARF Academy no esté publicada, su ícono solo lo ve Casa DARF.
+  const { visible: conAcademy } = useAcademy();
+  const { datos: alumno } = useCarga(() => (conAcademy ? leerCredencialAcademy().catch(() => null) : Promise.resolve(null)), [conAcademy]);
+  const estatus = { ...base, academy: conAcademy && !!alumno };
+  const iconos = conAcademy ? ICONOS : ICONOS.filter((i) => i.id !== "academy");
   const [pref, setPref] = useState<PreferenciaIcono>(preferenciaIcono());
   const auto = iconoPorEstatus(estatus);
   const elegir = (id: PreferenciaIcono) => { setPref(id); void elegirIcono(id, estatus); };
   return (
     <div className="tarjeta" style={{ marginTop: 10, padding: 14 }}>
       <span className="etiqueta">Ícono de la app</span>
-      <div role="radiogroup" aria-label="Ícono de la app" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 4, marginTop: 10 }}>
-        {ICONOS.map((i) => {
+      <div role="radiogroup" aria-label="Ícono de la app" style={{ display: "grid", gridTemplateColumns: `repeat(${iconos.length}, minmax(0, 1fr))`, gap: 4, marginTop: 10 }}>
+        {iconos.map((i) => {
           const img = i.id === "auto" ? auto : i.id;
           const activo = pref === i.id;
           return (
