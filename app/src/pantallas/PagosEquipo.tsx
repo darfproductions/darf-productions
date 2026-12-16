@@ -9,6 +9,7 @@ import { useCarga } from "~/lib/usar";
 import { Aviso, Vacio } from "~/pantallas/ListasFuncion";
 import { Marco, SolicitudCard, useAviso } from "~/pantallas/EquipoEspacio";
 import { useState } from "react";
+import { ResumenPagos } from "~/componentes/ResumenPagos";
 
 // Bandeja de pagos (0192): lo mismo que /panel/pagos en la web. bandeja_pagos() ya regresa solo lo que cada quien
 // puede ver. Los "Ya pagué" se aprueban aquí mismo (request_review); boletos llevan a Ventas; honorarios y nómina
@@ -55,13 +56,15 @@ export function PagosEquipo() {
   const { datos: b, error, cargando } = useCarga(leerBandeja, [v]);
   const { aviso, ocupado, correr } = useAviso();
 
-  if (!b) return <Marco etiqueta="Equipo" titulo="Pagos">{cargando ? <div className="esqueleto" style={{ height: 240, borderRadius: 20 }} /> : <Vacio texto={error ? "No se pudo cargar." : "No tienes pagos que revisar."} />}</Marco>;
+  if (!b) return <Marco etiqueta="Equipo" titulo="Pagos"><ResumenPagos ve={{ honorarios: false, nomina: false }} />{cargando ? <div className="esqueleto" style={{ height: 240, borderRadius: 20 }} /> : <Vacio texto={error ? "No se pudo cargar." : "No tienes pagos que revisar."} />}</Marco>;
   const vacio = pendientesBandeja(b) === 0;
   const honNoLlego = b.honorarios.filter((h) => h.no_llego_at);
   const obras = [...new Set(b.mensualidades.map((m) => m.obra))];
 
   return (
     <Marco etiqueta="Equipo" titulo="Pagos">
+      <ResumenPagos ve={b.ve} />
+      <h2 className="titulo-seccion" style={{ marginTop: 8 }}>Por revisar</h2>
       {vacio && <Vacio texto="Todo al día: no hay pagos por revisar." />}
 
       {b.mensualidades.length > 0 && (

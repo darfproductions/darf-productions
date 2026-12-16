@@ -17,6 +17,9 @@ import { useEquipo } from "~/lib/equipo-contexto";
 import { supabase } from "~/lib/supabase";
 import { abrir, abrirWeb } from "~/lib/usar";
 import { accionesVentas, leerVentas, porVerificar, resumenMeta, type DatosVentas } from "~/lib/ventas";
+import { progresoObra, sumarioObra, tablaObra } from "~/lib/ventas-resumen";
+import { ComoVa, Estadisticas, nombreFuncion, VentaPorZona } from "~/componentes/ResumenVentas";
+import { useCarga } from "~/lib/usar";
 
 // Ventas de una obra en el teléfono (fase 6b): aprobar órdenes con comprobante, cobrar apartados y confirmar
 // que los pagos llegaron a la cuenta. Lo demás (configuración, paquetes, canales, reportes) sigue en la web.
@@ -57,6 +60,13 @@ export function Ventas() {
   const [hoja, setHoja] = useState<Hoja | null>(null);
   const [obras, setObras] = useState<{ id: string; nombre: string }[]>([]);
   const [aviso, setAviso] = useState("");
+  // Orden de las listas: lo más nuevo arriba (como llegan) o lo más viejo arriba (lo que lleva más tiempo esperando).
+  const [nuevas, setNuevas] = useState(true);
+  // Resumen como en la web: números, cómo va cada función y la venta por zona.
+  const { datos: resumen } = useCarga(async () => {
+    const [s, p, t] = await Promise.all([sumarioObra(pid), progresoObra(pid), tablaObra(pid).catch(() => null)]);
+    return { s, p, t };
+  }, [pid]);
 
   const ver = !!acceso && can(acceso, pid, "ventas.ver");
   const operar = !!acceso && can(acceso, pid, "ventas.operar");
@@ -91,11 +101,13 @@ export function Ventas() {
     const ordenes = datos?.ordenes ?? [];
     const apartados = ordenes.filter((o) => o.estado === "apartado");
     // Órdenes: apartados que ya mandaron comprobante (listos para aprobar). Cobranza: los que aún no pagan.
-    const porAprobar = apartados.filter((o) => o.comprobante).sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const grupos = cobranza(apartados.filter((o) => !o.comprobante), hoy);
-    const pagos = ordenes.filter(porVerificar).sort((a, b) => (b.approved_at ?? b.created_at).localeCompare(a.approved_at ?? a.created_at));
+    const signo = nuevas ? -1 : 1;
+    const porFecha = (a: string, b: string) => signo * a.localeCompare(b);
+    const porAprobar = apartados.filter((o) => o.comprobante).sort((a, b) => porFecha(a.created_at, b.created_at));
+    const grupos = cobranza(apartados.filter((o) => !o.comprobante), hoy).map((g) => ({ ...g, ordenes: [...g.ordenes].sort((a, b) => porFecha(a.created_at, b.created_at)) }));
+    const pagos = ordenes.filter(porVerificar).sort((a, b) => porFecha(a.approved_at ?? a.created_at, b.approved_at ?? b.created_at));
     return { porAprobar, grupos, nCobranza: grupos.reduce((s, g) => s + g.ordenes.length, 0), pagos };
-  }, [datos, hoy]);
+  }, [datos, hoy, nuevas]);
 
   const meta = resumenMeta(datos?.tablero ?? null, hoy);
   const liga = `${env.siteUrl}/cuenta`;
@@ -154,11 +166,28 @@ export function Ventas() {
           </div>
         )}
 
+        {resumen?.s && <Estadisticas s={resumen.s} />}
+        {resumen?.p && <ComoVa p={resumen.p} />}
+        {resumen?.t && resumen.t.zonas.length > 0 && (
+          <VentaPorZona ordenes={resumen.t.ordenes} zonas={resumen.t.zonas}
+            funciones={datos ? [...datos.funciones].map(([id, nombre]) => ({ id, nombre })) : [...(resumen.p?.proximas ?? []), ...(resumen.p?.pasadas ?? [])].map((f) => ({ id: f.id, nombre: nombreFuncion(f.starts_at) }))} />
+        )}
+
+        {datos && <h2 className="titulo-seccion" style={{ marginTop: 6 }}>Órdenes y cobranza</h2>}
         {datos && (
           <div className="segmentos" role="tablist">
             <button role="tab" aria-selected={vista === "ordenes"} onClick={() => setVista("ordenes")}>Órdenes {listas.porAprobar.length}</button>
             <button role="tab" aria-selected={vista === "cobranza"} onClick={() => setVista("cobranza")}>Cobranza {listas.nCobranza}</button>
             {verifica && <button role="tab" aria-selected={vista === "pagos"} onClick={() => setVista("pagos")}>Pagos {listas.pagos.length}</button>}
+          </div>
+        )}
+        {datos && (
+          <div role="radiogroup" aria-label="Orden" style={{ display: "flex", alignItems: "center", gap: 6, marginTop: -6 }}>
+            <span className="suave" style={{ fontSize: 12, marginRight: 4 }}>Ordenar:</span>
+            {([[true, "Más nuevas"], [false, "Más viejas"]] as const).map(([v, t]) => (
+              <button key={t} role="radio" aria-checked={nuevas === v} className="pildora" onClick={() => setNuevas(v)}
+                style={{ cursor: "pointer", border: "1px solid var(--linea)", background: nuevas === v ? "var(--texto)" : "transparent", color: nuevas === v ? "var(--fondo)" : "var(--texto)", fontSize: 11 }}>{t}</button>
+            ))}
           </div>
         )}
 
