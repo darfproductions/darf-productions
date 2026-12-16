@@ -7,6 +7,7 @@ import { Icono } from "~/componentes/Icono";
 import { useApariencia } from "~/lib/apariencia";
 import { audicionesDe, useAcademy, type CredencialAcademy } from "~/lib/academy";
 import { leerCartelera, type ObraPublica } from "~/lib/datos";
+import { useVelo } from "~/lib/velo";
 import { useCarga } from "~/lib/usar";
 
 // DARF Academy (0187–0189) en la app: la casa "de día" de DARF. Mismo contenido que /academy de la web: lema,
@@ -41,6 +42,7 @@ export function Academy() {
   const destacada = datos ? academyDestacada(datos.vigentes, config?.destacada ?? null) : null;
   const otros = (datos?.vigentes ?? []).filter((o) => o !== destacada);
 
+  useVelo(c.fondo);
   return (
     <main className="pantalla sin-barra de-academy" style={{ background: c.fondo, color: c.texto }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto", height: 420, background: `radial-gradient(120% 80% at 10% 0%, ${ACADEMY.indigo}55, transparent 60%), radial-gradient(90% 70% at 100% 10%, ${ACADEMY.pulso}44, transparent 60%)`, pointerEvents: "none" }} />

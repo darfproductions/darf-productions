@@ -13,7 +13,7 @@ import { useApariencia } from "~/lib/apariencia";
 import { useVelo } from "~/lib/velo";
 import { hora24, partesFecha, saludo } from "~/lib/formato";
 import { supabase } from "~/lib/supabase";
-import { ajustar, esClaro, mezclar, textoSobre } from "~/lib/tema";
+import { ajustar, mezclar, textoSobre } from "~/lib/tema";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import { useCarga } from "~/lib/usar";
 import { miBoleto } from "~/lib/widgets";
@@ -39,7 +39,7 @@ export function posterPortada(o: ObraPublica): string | null {
 /** La foto del carrusel se desvanece hacia abajo para fundirse con la pantalla, sin línea entre el hero y lo de abajo. */
 const FUNDIDO = "linear-gradient(180deg, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 100%)";
 /** El póster se ve completo arriba y se funde con el color de la obra donde empiezan el logo y los botones. */
-const FUNDIDO_POSTER = "linear-gradient(180deg, #000 0%, #000 72%, rgba(0,0,0,0.6) 86%, transparent 100%)";
+const FUNDIDO_POSTER = "linear-gradient(180deg, transparent 0%, #000 7%, #000 72%, rgba(0,0,0,0.6) 86%, transparent 100%)";
 
 export function Inicio() {
   const { sesion } = useSesion();
@@ -80,9 +80,9 @@ export function Inicio() {
     return () => window.removeEventListener("scroll", al);
   }, []);
   useVelo(arriba ? fondo : dia ? null : base);
-  // Tarjeta de tu próxima función: del color de la obra en portada (oscurecido), no blanca ni gris.
-  const fondoTarjeta = mezclar(fondo, "#000000", 0.35);
-  const textoTarjeta = esClaro(fondoTarjeta) ? "#0b0b0b" : "#ffffff";
+  // Tarjeta de tu próxima función: vidrio (medio transparente) con un toque del color de la obra en portada.
+  const fondoTarjeta = dia ? "#f4f4f4" : mezclar(fondo, base, 0.6);
+  const textoTarjeta = dia ? "#0b0b0b" : "#ffffff";
   const etiquetaTarjeta = ajustar(acento, fondoTarjeta, 4.5);
   const fecha = boleto ? partesFecha(boleto.inicia) : null;
 
@@ -112,16 +112,16 @@ export function Inicio() {
             return (
               <div key={o.id} className={esDeAcademy(o) ? "de-academy" : undefined} style={{ position: "relative", flex: "0 0 100%", scrollSnapAlign: "center", overflow: "hidden", color: o.color_texto ?? "#ffffff" }}>
                 {foto && (cartel
-                  ? <img src={foto} alt="" style={{ position: "absolute", top: 0, left: 0, width: "100%", aspectRatio: "3 / 4", objectFit: "cover", objectPosition: "center top", maskImage: FUNDIDO_POSTER, WebkitMaskImage: FUNDIDO_POSTER }} />
+                  ? <img src={foto} alt="" style={{ position: "absolute", top: 34, left: 0, width: "100%", aspectRatio: "3 / 4", objectFit: "cover", objectPosition: "center top", maskImage: FUNDIDO_POSTER, WebkitMaskImage: FUNDIDO_POSTER }} />
                   : <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", maskImage: FUNDIDO, WebkitMaskImage: FUNDIDO }} />)}
-                {esDeAcademy(o) && <SelloAcademy style={{ top: "calc(var(--arriba) + 80px)", left: 20 }} />}
+                {esDeAcademy(o) && <SelloAcademy grande style={{ top: "calc(var(--arriba) + 80px)", left: 20 }} />}
                 <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 16%, transparent 32%, transparent 46%, color-mix(in srgb, ${o.color_fondo ?? "#0a1226"} 55%, transparent) 72%, transparent 100%)` }} />
-                <div style={{ position: "absolute", left: 20, right: 20, bottom: 44, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
+                <div style={{ position: "absolute", left: 20, right: 20, bottom: 78, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
                   <span className="pildora" style={{ padding: "7px 14px", background: o.color_acento ?? "#d7a312", color: textoSobre(o.color_acento ?? "#d7a312"), fontSize: 11, letterSpacing: "0.08em" }}>
                     {ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}{venta ? ` · ${tv.estado}` : ""}
                   </span>
                   {logo
-                    ? <img src={logo} alt={o.nombre} style={{ width: cartel ? 250 : 320, maxWidth: "100%", height: cartel ? 104 : 170, objectFit: "contain", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />
+                    ? <img src={logo} alt={o.nombre} style={{ width: cartel ? 250 : 360, maxWidth: "100%", height: cartel ? 96 : 220, objectFit: "contain", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />
                     : <span style={{ fontSize: 30, fontWeight: 900, textTransform: "uppercase" }}>{o.nombre}</span>}
                   <span style={{ fontSize: 14, fontWeight: 600, opacity: 0.9 }}>{[o.temporada, o.venue].filter(Boolean).join(" · ")}</span>
                   <div style={{ display: "flex", gap: 10, width: "100%" }}>
@@ -135,7 +135,7 @@ export function Inicio() {
         </div>
 
         {portada.length > 1 && (
-          <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 20, display: "flex", justifyContent: "center", gap: 6, pointerEvents: "none" }}>
+          <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 48, display: "flex", justifyContent: "center", gap: 6, pointerEvents: "none" }}>
             {portada.map((o, i) => <span key={o.id} style={{ width: i === activa ? 22 : 6, height: 6, borderRadius: 3, background: i === activa ? "#ffffff" : "rgba(255,255,255,0.4)", transition: "width 0.3s ease" }} />)}
           </div>
         )}
@@ -162,7 +162,7 @@ export function Inicio() {
         {error && <p className="aviso error" style={{ margin: 0 }}>No pudimos cargar la cartelera. Revisa tu conexión e intenta de nuevo.</p>}
 
         {boleto && (
-          <Link to="/boletos" className="presionable" style={{ borderRadius: 24, padding: 14, display: "flex", alignItems: "center", gap: 14, color: textoTarjeta, background: fondoTarjeta, border: "1px solid rgba(255,255,255,0.12)", boxShadow: `0 16px 36px color-mix(in srgb, ${fondo} 40%, transparent), inset 0 1px 0 rgba(255,255,255,0.14)`, transition: "background 0.6s ease" }}>
+          <Link to="/boletos" className="presionable" style={{ borderRadius: 24, padding: 14, display: "flex", alignItems: "center", gap: 14, color: textoTarjeta, background: dia ? "rgba(255,255,255,0.55)" : `color-mix(in srgb, ${fondo} 22%, rgba(255,255,255,0.08))`, backdropFilter: "blur(24px) saturate(1.6)", WebkitBackdropFilter: "blur(24px) saturate(1.6)", border: `1px solid ${dia ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.16)"}`, boxShadow: dia ? "0 10px 28px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)" : "0 16px 36px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.18)", transition: "background 0.6s ease" }}>
             <span style={{ width: 58, height: 58, borderRadius: 16, background: "#ffffff", color: "#0b0b0b", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <span style={{ fontSize: 10, fontWeight: 800, color: "#c73350" }}>{fecha ? DIAS[fecha.semana] : ""}</span>
               <span style={{ fontSize: 22, fontWeight: 900, lineHeight: 1 }}>{fecha?.dia}</span>

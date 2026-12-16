@@ -88,7 +88,7 @@ export function Ventas() {
   // Las otras obras donde puedo ver ventas, para cambiar de obra sin salir.
   useEffect(() => {
     if (!acceso) return;
-    let q = supabase.from("productions").select("id, nombre").neq("estado", "archivada").order("created_at", { ascending: false });
+    let q = supabase.from("productions").select("id, nombre").neq("estado", "archivada").order("created_at", { ascending: true });
     if (!acceso.isDirector) {
       const ids = Object.keys(acceso.byProduction).filter((id) => can(acceso, id, "ventas.ver"));
       q = q.in("id", ids.length ? ids : ["-"]);
@@ -193,7 +193,7 @@ export function Ventas() {
 
         {datos && vista === "ordenes" && (
           <>
-            {listas.porAprobar.length === 0 && <Vacio texto="No hay órdenes con comprobante por aprobar." />}
+            {listas.porAprobar.length === 0 && <Vacio texto="No hay órdenes por aprobar." />}
             {listas.porAprobar.map((o) => (
               <div key={o.id} className="tarjeta" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
                 <div style={{ display: "flex", gap: 12 }}>

@@ -54,7 +54,7 @@ import { Obras } from "~/pantallas/Obras";
 // Las pestañas y los segmentos de Equipo (Hoy, Lo mío, Calendario): conservan la barra de abajo y cambian sin deslizar.
 const CON_BARRA = new Set(["/", "/obras", "/boletos", "/equipo", "/equipo/mio", "/equipo/calendario", "/cuenta"]);
 // Pantallas con su propio velo arriba (la página de obra) o a pantalla completa: no llevan el velo general.
-const SIN_VELO = /^\/obras\/[^/]+$/;
+const SIN_VELO = /^\/(obras|academy)\/[^/]+$/;
 // Pantallas que ya tienen su propio encabezado fijo o son de pantalla completa (escáner, compra, acceso): sin barra que reaparece.
 const SIN_BARRA_ARRIBA = /^\/(acceso|buscar|comprar|equipo\/puerta|equipo\/taquilla|equipo\/funcion\/[^/]+\/sin-internet|cuenta\/credencial)/;
 

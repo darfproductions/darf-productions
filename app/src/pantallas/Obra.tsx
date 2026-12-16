@@ -107,7 +107,7 @@ export function Obra() {
           <Volver a="/obras" className="circulo vidrio" etiqueta="Volver" />
           <button className="circulo vidrio" onClick={compartir} aria-label="Compartir"><Icono nombre="compartir" tamano={20} /></button>
         </div>
-        {esDeAcademy(obra) && <SelloAcademy style={{ top: "calc(var(--arriba) + 72px)", left: 20 }} />}
+        {esDeAcademy(obra) && <SelloAcademy grande style={{ top: "calc(var(--arriba) + 72px)", left: 20 }} />}
         <div style={{ position: "absolute", left: 20, right: 20, bottom: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
           {logo
             ? <img src={logo} alt={obra.nombre} style={{ width: 300, maxWidth: "88%", height: 140, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />

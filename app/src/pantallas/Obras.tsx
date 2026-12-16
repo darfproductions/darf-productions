@@ -11,6 +11,7 @@ import { dinero } from "~/lib/formato";
 import { esClaro, textoSobre } from "~/lib/tema";
 import { textoVenta } from "~/lib/venta-texto";
 import { elegir } from "@/lib/poster";
+import { useVelo } from "~/lib/velo";
 import { useCarga } from "~/lib/usar";
 
 // Producciones (diseño "Escenario vivo"): filtro de vidrio, las obras vivas en tarjeta grande con su precio y el archivo
@@ -28,6 +29,9 @@ export function Obras() {
   const g = datos ? agrupar(datos.obras) : null;
   const vivas = !g ? [] : filtro === "todas" ? [...g.cartelera, ...g.proximamente] : filtro === "cartelera" ? g.cartelera : filtro === "pronto" ? g.proximamente : [];
   const archivo = !g || filtro === "cartelera" || filtro === "pronto" ? [] : g.archivo;
+
+  // Velo superior oscuro (con el morado de arriba), también en modo día: esta pantalla siempre es oscura.
+  useVelo("#1b0f24");
 
   return (
     <main className="pantalla" style={{ background: "#0b0b0b", color: "#ffffff" }}>

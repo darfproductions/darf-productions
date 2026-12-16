@@ -16,6 +16,7 @@ import { leerEventos, leerEventosCartelera, leerFanZone, leerSocio, type Anuncio
 import { nombreDe, useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 import { abrir, useCarga } from "~/lib/usar";
+import { useVelo } from "~/lib/velo";
 import { recordarRegreso } from "./Acceso";
 
 // Fan Zone y Club Fan nativos (igual que /fan-zone, /club-fan y /eventos en la web), siempre en la línea Oro:
@@ -42,6 +43,7 @@ const chip = (on: boolean): CSSProperties => ({
 const botonOro: CSSProperties = { background: `linear-gradient(135deg,#8a6b1f,${ORO},${ORO_CLARO})`, color: "#0b0b0b" };
 
 function Pantalla({ children }: { children: ReactNode }) {
+  useVelo(FONDO);
   return (
     <main className="pantalla sin-barra" style={{ ...TEMA, background: FONDO, color: "#ffffff", minHeight: "100dvh" }}>
       <div aria-hidden="true" style={{ position: "absolute", top: -260, left: "20%", width: 520, height: 700, background: "radial-gradient(closest-side, rgba(215,187,95,0.22), transparent)", pointerEvents: "none" }} />

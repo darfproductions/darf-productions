@@ -13,7 +13,7 @@ import { misPagos, pagosEmpresa, progresoObra, sumaProximas, sumarioObra, type T
 // (honorarios y nómina) y, si soy cabeza de honorarios o nómina, lo que paga la empresa. Como el tablero de la web.
 
 async function ventasDeMisObras(ids: string[] | null) {
-  let q = supabase.from("productions").select("id, nombre, estado").not("estado", "in", "(archivada,cancelada)").order("created_at", { ascending: false });
+  let q = supabase.from("productions").select("id, nombre, estado").not("estado", "in", "(archivada,cancelada)").order("created_at", { ascending: true });
   if (ids) q = q.in("id", ids.length ? ids : ["-"]);
   const obras = ((await q).data ?? []) as { id: string; nombre: string }[];
   const filas = await Promise.all(obras.map(async (o) => {

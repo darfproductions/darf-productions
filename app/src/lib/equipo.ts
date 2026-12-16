@@ -36,7 +36,7 @@ const hoyMx = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Mexico
 
 export async function leerHoy(a: PanelAccessData) {
   const obrasIds = a.isDirector ? null : myProductionIds(a);
-  let q = supabase.from("productions").select("id, nombre, estado, logo_path, color_fondo").neq("estado", "archivada").order("created_at", { ascending: false });
+  let q = supabase.from("productions").select("id, nombre, estado, logo_path, color_fondo").neq("estado", "archivada").order("created_at", { ascending: true });
   if (obrasIds) q = q.in("id", obrasIds.length ? obrasIds : ["-"]);
   const { data: obrasData } = await q;
   const obras = (obrasData ?? []) as ObraEquipo[];

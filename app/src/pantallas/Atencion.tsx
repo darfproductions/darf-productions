@@ -51,7 +51,7 @@ export function Atencion() {
   // Las obras donde llevo la disciplina (como Ventas: el Director, todas las activas).
   const { datos: obrasDisc } = useCarga(async () => {
     if (!acceso) return [];
-    let q = supabase.from("productions").select("id, nombre").not("estado", "in", "(archivada,cancelada)").order("created_at", { ascending: false });
+    let q = supabase.from("productions").select("id, nombre").not("estado", "in", "(archivada,cancelada)").order("created_at", { ascending: true });
     if (!acceso.isDirector) {
       const ids = Object.keys(acceso.byProduction).filter((id) => PERMISOS.some((p) => can(acceso, id, p)));
       q = q.in("id", ids.length ? ids : ["-"]);

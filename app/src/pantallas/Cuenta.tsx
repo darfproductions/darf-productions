@@ -213,7 +213,7 @@ export function Fila({ icono, texto, ayuda, cuenta, color, onClick }: { icono: N
 }
 
 const ICONOS: { id: PreferenciaIcono; texto: string; ayuda: string }[] = [
-  { id: "auto", texto: "Automático", ayuda: "Cambia solo según tu estatus" },
+  { id: "auto", texto: "Auto", ayuda: "Según tu estatus" },
   { id: "principal", texto: "Principal", ayuda: "Para todos" },
   { id: "dorado", texto: "Dorado", ayuda: "Club de Fans" },
   { id: "casa", texto: "Casa DARF", ayuda: "Holográfico" },
@@ -239,10 +239,10 @@ function ElegirIcono({ estatus: base }: { estatus: { socio: boolean; casa: boole
           const activo = pref === i.id;
           return (
             <button key={i.id} role="radio" aria-checked={activo} onClick={() => elegir(i.id)}
-              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "8px 2px", borderRadius: 14, cursor: "pointer", color: "var(--texto)",
+              style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "8px 2px", minWidth: 0, borderRadius: 14, cursor: "pointer", color: "var(--texto)",
                 background: activo ? "var(--linea-2, var(--linea))" : "transparent", border: `1px solid ${activo ? "var(--texto)" : "transparent"}` }}>
               <img src={`/iconos/${img}.png`} alt="" style={{ width: 50, height: 50, borderRadius: 12, opacity: i.id === "auto" ? 0.9 : 1 }} />
-              <b style={{ fontSize: 11 }}>{i.texto}</b>
+              <b style={{ fontSize: 11, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis" }}>{i.texto}</b>
               <span className="suave" style={{ fontSize: 10, lineHeight: 1.2, textAlign: "center" }}>{i.ayuda}</span>
             </button>
           );
