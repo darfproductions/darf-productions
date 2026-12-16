@@ -17,7 +17,7 @@ export function NotaBeneficio({ defaultValue }: { defaultValue: string }) {
       <span className="flex flex-wrap items-center gap-1.5 font-normal">
         <span className="text-xs text-texto-3">Rápidas:</span>
         {RAPIDAS.map((t) => (
-          <button key={t} type="button" onClick={() => setV(t)} className="rounded-full border border-white/20 px-2.5 py-1 text-xs hover:border-white/50">{t}</button>
+          <button key={t} type="button" onClick={() => setV(t)} className="rounded-full border border-linea-2 px-2.5 py-1 text-xs hover:border-white/50">{t}</button>
         ))}
       </span>
       <span className="text-xs font-normal text-texto-3">Sale junto al beneficio en la página, al comprar, en el boleto, el WhatsApp, Difusión y la Puerta.</span>

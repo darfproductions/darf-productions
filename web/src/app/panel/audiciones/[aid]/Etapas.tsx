@@ -24,11 +24,11 @@ export function Etapas({ aid, fase, conCallback, gestiona, evalua, armaCast = tr
   const donde = DONDE[fase];
   const verDonde = donde && (gestiona || (evalua && ["/evaluacion", "/votacion"].includes(donde.href)));
   return (
-    <section aria-label="Etapas de la audición" className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-telon p-4">
+    <section aria-label="Etapas de la audición" className="flex flex-col gap-3 rounded-[18px] border border-linea bg-telon p-4">
       <ol className="flex flex-wrap items-center gap-1.5 text-xs font-bold">
         {fases.map((f, k) => (
           <li key={f} aria-current={f === fase ? "step" : undefined}
-            className={`rounded-full px-3 py-1.5 ${f === fase ? "bg-texto text-sala" : k < i ? "bg-white/10 text-texto-2" : "border border-white/15 text-texto-3"}`}>
+            className={`rounded-full px-3 py-1.5 ${f === fase ? "bg-texto text-sala" : k < i ? "bg-white/10 text-texto-2" : "border border-linea-2 text-texto-3"}`}>
             {k < i && <><Icono nombre="check" /> </>}{FASE_LABEL[f]}
           </li>
         ))}
@@ -43,7 +43,7 @@ export function Etapas({ aid, fase, conCallback, gestiona, evalua, armaCast = tr
         {gestiona && ant && (
           <ActionForm inline action={moverFase} hidden={{ aid, dir: "anterior" }}
             confirm={fase === "ajuste" ? "¿Regresar a la votación? Se borra la propuesta y los cambios del cast." : "¿Regresar a la etapa anterior?"}
-            submit="Regresar" submitClass="rounded-full border border-white/25 px-3 py-2 text-xs font-bold disabled:opacity-60" />
+            submit="Regresar" submitClass="rounded-full border border-linea-2 px-3 py-2 text-xs font-bold disabled:opacity-60" />
         )}
         {fase === "enviado" && <span className="text-sm text-exito">Cast enviado: las respuestas llegan a Elenco y equipos.</span>}
       </div>

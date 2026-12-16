@@ -35,7 +35,7 @@ export default async function VentaFisica({ params }: PageProps<"/panel/producci
       <Card className="flex flex-col gap-3">
         <h2 className="titular text-xl">Lotes</h2>
         {lotes.length === 0 ? <p className="text-sm text-texto-3">Todavía no hay lotes.</p> : (
-          <ul className="flex flex-col divide-y divide-white/10">
+          <ul className="flex flex-col divide-y divide-linea">
             {lotes.map((l) => (
               <li key={l.id}>
                 <Link href={`/panel/producciones/${id}/boletos/venta-fisica/${l.id}`} className="flex flex-wrap items-center justify-between gap-2 py-3 hover:opacity-80">

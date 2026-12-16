@@ -13,7 +13,7 @@ import { publishPeriod, removeRubricItem, saveRubricItem, seedRubric, setAsisten
 
 export const metadata: Metadata = { title: "Evaluaciones" };
 
-const small = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const small = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 function Lista({ pid, tipo, titulo, ayuda, items, conDescripcion, edita }: {
   pid: string; tipo: "criterio" | "nivel"; titulo: string; ayuda: string; items: { id: string; nombre: string; descripcion?: string | null; compartido?: boolean }[]; conDescripcion?: boolean; edita: boolean;
@@ -65,7 +65,7 @@ async function InicioAsistente({ id, uid, activa }: { id: string; uid: string; a
       </Card>
       <Card className="flex flex-col gap-3">
         <h2 className="titular text-xl">Periodos</h2>
-        <ul className="flex flex-col divide-y divide-white/10">
+        <ul className="flex flex-col divide-y divide-linea">
           {periodos.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span><b>{p.nombre}</b> <span className={`text-xs ${p.publicado_at ? "text-exito" : "text-texto-3"}`}>{p.publicado_at ? "Publicado (ya no se proponen)" : "Abierto"}</span></span>
@@ -145,7 +145,7 @@ export default async function Evaluaciones({ params }: PageProps<"/panel/producc
           <p className="text-sm text-texto-2">Ej. Bimestre 1, Bimestre 2, Final. Cada maestro califica y <b>entrega</b> sus calificaciones; la coordinación y la Dirección de la obra las revisan, y la Dirección de la obra aprueba y publica: el alumno lo verá en su portal con su boleta en PDF.</p>
           {!publica && <p className="text-xs text-texto-3">Las boletas las aprueba y publica la Dirección de la obra.</p>}
         </div>
-        <ul className="flex flex-col divide-y divide-white/10">
+        <ul className="flex flex-col divide-y divide-linea">
           {periodos.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
               <span>

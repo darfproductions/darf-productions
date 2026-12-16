@@ -26,7 +26,7 @@ const pasa: Record<Filtro, (e: EstadoEntrega) => boolean> = {
   pendientes: cuentaComoPendiente, vencidos: (e) => e === "vencido", hoy: (e) => e === "hoy", entregados: (e) => e === "entregado", todos: () => true,
 };
 const TONO: Record<string, string> = { ok: "bg-exito/15 text-exito", alerta: "bg-aviso/15 text-aviso", error: "bg-pulso/20 text-pulso", neutro: "bg-white/10 text-texto-2" };
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 const cuando = (iso: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const sinAcentos = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
@@ -73,7 +73,7 @@ export default async function EntregasPage({ params, searchParams }: PageProps<"
           <nav aria-label="Función" className="flex flex-wrap gap-2 text-sm">
             {funciones.map((f) => (
               <Link key={f.id} href={`?funcion=${f.id}`} aria-current={elegida?.id === f.id ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 font-semibold ${elegida?.id === f.id ? "bg-texto text-sala" : "border border-white/20 hover:border-white/50"}`}>{formatPerformanceDate(f.starts_at)}</Link>
+                className={`rounded-full px-3 py-1.5 font-semibold ${elegida?.id === f.id ? "bg-texto text-sala" : "border border-linea-2 hover:border-white/50"}`}>{formatPerformanceDate(f.starts_at)}</Link>
             ))}
           </nav>
         )}
@@ -96,7 +96,7 @@ export default async function EntregasPage({ params, searchParams }: PageProps<"
             <nav aria-label="Filtro" className="flex flex-wrap gap-2 text-sm">
               {(Object.keys(FILTROS) as Filtro[]).map((fl) => (
                 <Link key={fl} href={liga({ ver: fl })} aria-current={filtro === fl ? "page" : undefined}
-                  className={`rounded-full px-3 py-1.5 font-semibold ${filtro === fl ? "bg-texto text-sala" : "border border-white/20 hover:border-white/50"}`}>
+                  className={`rounded-full px-3 py-1.5 font-semibold ${filtro === fl ? "bg-texto text-sala" : "border border-linea-2 hover:border-white/50"}`}>
                   {FILTROS[fl]} <span className="num">{cuenta(fl)}</span>
                 </Link>
               ))}
@@ -112,7 +112,7 @@ export default async function EntregasPage({ params, searchParams }: PageProps<"
           {filas.length === 0 ? (
             <p className="text-sm text-texto-3">{todas.length === 0 ? "Esta función no tiene beneficios pagados." : filtro === "pendientes" ? "No falta nada por entregar." : "No hay nada con este filtro."}</p>
           ) : (
-            <ul className="flex flex-col divide-y divide-white/10">
+            <ul className="flex flex-col divide-y divide-linea">
               {filas.map((f) => {
                 const est = ESTADOS_ENTREGA[f.estado];
                 const wa = f.estado !== "entregado" ? ligaWhatsApp(f.telefono, mensajeEntrega({ comprador: f.comprador, beneficio: f.beneficio, obra: (obra?.nombre as string) ?? "", lugar: f.lugar, limite: f.limite, entrega: f.entrega })) : null;

@@ -67,7 +67,7 @@ export default async function Cuotas({ params }: PageProps<"/panel/producciones/
   return (
     <div className="flex flex-col gap-4">
 
-      <Card className={`flex flex-wrap items-center justify-between gap-3 border ${cobra ? "border-[#14532d]" : "border-white/10"}`}>
+      <Card className={`flex flex-wrap items-center justify-between gap-3 border ${cobra ? "border-[#14532d]" : "border-linea"}`}>
         <div className="min-w-0 flex-1 basis-64">
           <p className="font-bold">Pagos de esta obra: <span className={cobra ? "text-[#bbf7d0]" : "text-texto-3"}>{cobra ? "encendidos" : "apagados"}</span></p>
           <p className="text-sm text-texto-2">{cobra
@@ -76,7 +76,7 @@ export default async function Cuotas({ params }: PageProps<"/panel/producciones/
         </div>
         {cuota && <ActionForm inline action={toggleCobro} hidden={{ ...h, on: cobra ? "0" : "1" }}
           confirm={cobra ? "¿Apagar los pagos de esta obra? Ya no se cobra nada ni salen adeudos." : "¿Encender los pagos de esta obra?"}
-          submit={cobra ? "Apagar pagos" : "Encender pagos"} submitClass={cobra ? "rounded-full border border-white/25 px-4 py-2 text-sm font-bold" : "rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala"} />}
+          submit={cobra ? "Apagar pagos" : "Encender pagos"} submitClass={cobra ? "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold" : "rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala"} />}
       </Card>
 
       {cobra && personas.length > 0 && (
@@ -86,18 +86,19 @@ export default async function Cuotas({ params }: PageProps<"/panel/producciones/
             <p className="text-sm text-texto-2">Como tu hoja: palomea lo que cada quien pagó, elige el método y guarda. Cada pago genera su recibo (a quien tiene cuenta le llega el aviso). Para pagos parciales, montos distintos o anular, entra a su expediente.</p>
           </div>
           <ActionForm action={savePagosTabla} hidden={h} submit="Guardar pagos marcados">
-            <div className="overflow-x-auto rounded-xl border border-white/10">
-              <table className="w-full min-w-[640px] text-sm">
+            {cols.length > 2 && <p className="text-xs text-texto-3 sm:hidden">Desliza la tabla a la izquierda para ver todos los meses.</p>}
+            <div className="overflow-x-auto rounded-xl border border-linea">
+              <table className="w-full text-sm">
                 <thead className="bg-sala text-left text-xs uppercase tracking-[0.1em] text-texto-3">
                   <tr>
-                    <th className="sticky left-0 bg-sala px-3 py-2">Integrante</th>
-                    {cols.map((c) => <th key={c.clave} className="px-2 py-2 text-center">{c.concepto === "inscripcion" ? "Insc." : corto(c.periodo)}</th>)}
+                    <th className="sticky left-0 z-10 w-36 bg-sala px-3 py-2 shadow-[1px_0_0_var(--color-linea)] sm:w-56">Integrante</th>
+                    {cols.map((c) => <th key={c.clave} className="min-w-14 px-2 py-2 text-center">{c.concepto === "inscripcion" ? "Insc." : corto(c.periodo)}</th>)}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-white/10">
+                <tbody className="divide-y divide-linea">
                   {personas.map((p) => (
                     <tr key={p.quien} className={p.baja ? "bg-white/5 text-texto-3" : ""}>
-                      <td className="sticky left-0 bg-telon px-3 py-2">
+                      <td className="sticky left-0 z-10 w-36 max-w-36 break-words bg-telon px-3 py-2 shadow-[1px_0_0_var(--color-linea)] sm:w-56 sm:max-w-56">
                         <Link href={p.href} className="font-semibold hover:underline">{p.nombre}</Link>
                         {p.baja && <span className="ml-1 text-[10px] font-bold">· baja</span>}
                         {p.sinCuenta && <span className="ml-1 text-[10px] text-texto-3">· sin cuenta</span>}
@@ -151,7 +152,7 @@ export default async function Cuotas({ params }: PageProps<"/panel/producciones/
             <thead className="text-left text-xs uppercase tracking-[0.12em] text-texto-3">
               <tr>{["Mes en que se cobró", "Inscripciones", "Mensualidades", "Total"].map((t) => <th key={t} className="px-4 py-2">{t}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-linea">
               {rec.meses.map((m) => (
                 <tr key={m.mes}><td className="px-4 py-2">{mayus(mesNombre(m.mes))}</td><td className="px-4 py-2">{pesos(m.inscripciones)}</td>
                   <td className="px-4 py-2">{pesos(m.mensualidades)}</td><td className="px-4 py-2 font-bold">{pesos(m.total)}</td></tr>

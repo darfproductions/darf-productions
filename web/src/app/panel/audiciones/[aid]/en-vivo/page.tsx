@@ -87,7 +87,7 @@ export default async function ModoAudicion({ params, searchParams }: PageProps<"
         <nav aria-label="Ver como" className="flex flex-wrap gap-2">
           {roles.length > 1 && roles.map((r) => (
             <Link key={r} href={`?como=${r}`} aria-current={r === como ? "page" : undefined}
-              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${r === como ? "border-texto bg-texto text-sala" : "border-white/20"}`}>{COMO[r]}</Link>
+              className={`rounded-full border px-3 py-1.5 text-xs font-bold ${r === como ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>{COMO[r]}</Link>
           ))}
         </nav>
         {(como === "juez" || como === "hostjuez") && <PantallaCompleta />}
@@ -101,7 +101,7 @@ export default async function ModoAudicion({ params, searchParams }: PageProps<"
           </p>
           <div className="flex flex-wrap gap-2">
             {gestiona && <Link href={`/panel/audiciones/${aid}/solicitudes`} className="rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala">Revisar solicitudes <Icono nombre="flecha-der" /></Link>}
-            {gestiona && <Link href={`/panel/audiciones/${aid}`} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Configuración</Link>}
+            {gestiona && <Link href={`/panel/audiciones/${aid}`} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Configuración</Link>}
           </div>
         </Card>
       )}
@@ -162,7 +162,7 @@ export default async function ModoAudicion({ params, searchParams }: PageProps<"
             {fila.cb && <Card className="border border-lila/40 p-4 text-sm md:p-4"><b>Callback:</b> {fila.cb}. Los llamados entran con su mismo QR y conservan su número.</Card>}
             <Card className="p-0 md:p-0">
               <p className="px-4 pt-4 text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Esperan</p>
-              <ul className="divide-y divide-white/10">
+              <ul className="divide-y divide-linea">
                 {fila.todos.filter((r) => r.checked_in_at && !r.finished_at && r.id !== fila!.enEscena && !["cancelado", "no_cumple"].includes(r.estado)).map((r) => (
                   <li key={r.id} className="flex items-center gap-3 px-4 py-2 text-sm">
                     <b className="w-10 text-lg">{r.numero ?? "—"}</b>
@@ -198,7 +198,7 @@ async function PanelHost({ aid, fase, permanente, actual, sigue, esperan }: { ai
         <p className="text-sm"><b>Sigue:</b> {sigue ? `${sigue.numero ? `Nº ${sigue.numero} · ` : ""}${sigue.nombre}` : "nadie en espera"} · <b>{esperan}</b> esperando · <b>{pendientes.length}</b> sin entrevista</p>
         <span className="flex gap-2">
           {actual && <Link href={`/panel/audiciones/${aid}/entrevista/${actual.id}`} className="rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala">Entrevista de {actual.nombre.split(" ")[0]} <Icono nombre="flecha-der" /></Link>}
-          <Link href={`/panel/audiciones/${aid}/entrevista`} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Lista de entrevistas</Link>
+          <Link href={`/panel/audiciones/${aid}/entrevista`} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Lista de entrevistas</Link>
         </span>
       </Card>
       {datosCierre && datosCierre.personajes.length > 0 && (

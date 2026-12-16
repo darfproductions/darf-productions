@@ -12,6 +12,7 @@ import { getProgram, PROGRAM_MODES, type ProgramMode } from "@/lib/program";
 import { origenSitio } from "@/lib/site-origin";
 import { addSponsor, removeSponsor, saveProgram, setProgramMode, setProgramPublished, setSponsorLogo } from "./actions";
 import { ProgramFileUpload } from "./ProgramFileUpload";
+import { VistaPrograma } from "./VistaPrograma";
 import { Icono } from "@/components/Icono";
 
 export const metadata: Metadata = { title: "Programa" };
@@ -35,6 +36,7 @@ export default async function Programa({ params }: PageProps<"/panel/produccione
   const modo: ProgramMode = page?.modo ?? "plantilla";
 
   return (
+    <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_372px] xl:items-start xl:gap-6">
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3">
         <h2 className="titular text-xl">Programa digital</h2>
@@ -46,7 +48,8 @@ export default async function Programa({ params }: PageProps<"/panel/produccione
           <span className={`rounded-full px-3 py-1 font-bold ${publicado ? "bg-green-500/20 text-green-300" : "bg-white/10 text-texto-2"}`}>
             {publicado ? "Publicado" : page ? "Oculto" : "Sin crear"}
           </span>
-          {page && <a href={`/programa/${id}`} target="_blank" rel="noreferrer" className="font-bold text-violeta-claro underline">Ver programa <Icono nombre="externo" /></a>}
+          {modo === "plantilla" && <a href={`/vista-previa/${id}/programa`} target="_blank" rel="noreferrer" className="rounded-full bg-texto px-3 py-1.5 font-bold text-sala xl:hidden">Vista previa <Icono nombre="externo" /></a>}
+          {publicado && <a href={`/programa/${id}`} target="_blank" rel="noreferrer" className="font-bold text-violeta-claro underline">Ver el publicado <Icono nombre="externo" /></a>}
           <ActionForm inline action={setProgramPublished} hidden={{ pid: id, publicar: publicado ? "no" : "si" }} submit={publicado ? "Ocultar" : "Publicar"} />
         </div>
       </Card>
@@ -114,7 +117,7 @@ export default async function Programa({ params }: PageProps<"/panel/produccione
               </span>
               <span className="flex flex-wrap items-center gap-2">
                 <ImageUpload compact productionId={id} kind="patrocinador" carpeta="programa" base={s.nombre} save={setSponsorLogo.bind(null, id, s.id)} label={s.logo_path ? "Cambiar logo" : "Subir logo"} />
-                <ActionForm inline action={removeSponsor} hidden={{ pid: id, id: s.id }} confirm={`¿Quitar a ${s.nombre}?`} submit="Quitar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold" />
+                <ActionForm inline action={removeSponsor} hidden={{ pid: id, id: s.id }} confirm={`¿Quitar a ${s.nombre}?`} submit="Quitar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />
               </span>
             </li>
           ))}
@@ -137,9 +140,11 @@ export default async function Programa({ params }: PageProps<"/panel/produccione
         <h2 className="titular text-xl">QR para la sala</h2>
         <p className="text-sm text-texto-2">Imprímelo en carteles o en el boleto. Abre: <span className="break-all text-texto">{link}</span></p>
         <img src={qr} alt="QR del programa" className="w-48 rounded-lg bg-white p-2" />
-        <a href={qr} download={`programa-${id}.png`} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Descargar QR</a>
+        <a href={qr} download={`programa-${id}.png`} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Descargar QR</a>
         {!publicado && <p className="text-xs text-texto-3">Mientras no lo publiques, el QR mostrará “no encontrado” al público.</p>}
       </Card>
+    </div>
+    {modo === "plantilla" && <VistaPrograma pid={id} />}
     </div>
   );
 }

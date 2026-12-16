@@ -17,7 +17,7 @@ import { funcionDePuerta } from "../../puerta/door-rules";
 export const metadata: Metadata = { title: "Hoy" };
 
 type Fila = { user_id: string; nombre: string; estado: string | null; aviso: string | null };
-const ghost = "inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const ghost = "inline-flex items-center gap-1.5 rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // 0127: Día de función → Hoy. Todo lo de la función del día (o la próxima) en una pantalla: horario, quién falta
 // de llegar a cada llamado, boletos vendidos y escaneados, y beneficios por entregar. Cada bloque liga a su página.
@@ -71,7 +71,7 @@ export default async function HoyPage({ params, searchParams }: PageProps<"/pane
           <nav aria-label="Función" className="flex flex-wrap gap-2 text-sm">
             {proximas.map((x) => (
               <Link key={x.id} href={`?funcion=${x.id}`} aria-current={x.id === f.id ? "page" : undefined}
-                className={`rounded-full px-3 py-1.5 font-semibold ${x.id === f.id ? "bg-texto text-sala" : "border border-white/20 hover:border-white/50"}`}>{formatPerformanceDate(x.starts_at)}</Link>
+                className={`rounded-full px-3 py-1.5 font-semibold ${x.id === f.id ? "bg-texto text-sala" : "border border-linea-2 hover:border-white/50"}`}>{formatPerformanceDate(x.starts_at)}</Link>
             ))}
           </nav>
         )}

@@ -44,22 +44,23 @@ describe("pestañas de la obra", () => {
 });
 
 describe("menú del panel (esqueleto nuevo, 0138)", () => {
-  it("taquilla: Hoy, Mis obras, Ventas y Sitio (eventos); un juez: Hoy y Mis obras; el Director, las siete (0149: Honorarios)", () => {
-    expect(globalSections(taquillaMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Ventas", "Sitio"]);
+  it("taquilla: Hoy, Mis obras, Ventas y Eventos; un juez: Hoy y Mis obras; el Director, las diez (0149: Honorarios; 0177: Empleados y nómina; 0187: DARF Academy)", () => {
+    expect(globalSections(taquillaMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Ventas", "Eventos y showcases"]);
     expect(globalSections(juezMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras"]);
-    expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Personas", "Ventas", "Sitio", "Honorarios", "Ajustes"]);
+    expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "DARF Academy", "Personas", "Ventas", "Eventos y showcases", "Sitio", "Empleados y nómina", "Honorarios", "Ajustes"]);
   });
   it("subpestañas según permisos", () => {
     const t = panelMenu(taquillaMM);
     expect(t.find((s) => s.id === "obras")?.subs.map((x) => x.label)).toEqual(["Producciones"]);
-    // 0084: taquilla aprueba pagos de eventos; los eventos viven en Sitio.
-    expect(t.find((s) => s.id === "sitio")?.subs.map((x) => x.label)).toEqual(["Eventos"]);
+    // 0084: taquilla aprueba pagos de eventos; los eventos tienen sección propia.
+    expect(t.find((s) => s.id === "eventos")?.subs.map((x) => x.label)).toEqual(["Eventos"]);
     // Sin el reporte general, Ventas es una sola página.
     expect(t.find((s) => s.id === "ventas")?.subs.map((x) => x.href)).toEqual(["/panel/ventas"]);
     expect(panelMenu(juezMM).find((s) => s.id === "obras")?.subs.map((x) => x.label)).toEqual(["Producciones", "Audiciones"]);
     expect(panelMenu(director).find((s) => s.id === "personas")?.subs.map((x) => x.label)).toEqual(["Directorio", "Cumpleaños", "Portal del equipo"]);
     expect(panelMenu(director).find((s) => s.id === "ventas")?.subs.map((x) => x.label)).toEqual(["Ventas", "Reporte general"]);
-    expect(panelMenu(director).find((s) => s.id === "sitio")?.subs.map((x) => x.label)).toEqual(["Sitio", "Club Fan", "Difusión DARF", "Contacto", "DARFY", "Eventos", "Showcases"]);
+    expect(panelMenu(director).find((s) => s.id === "sitio")?.subs.map((x) => x.label)).toEqual(["Sitio", "Club Fan", "Difusión DARF", "Contacto", "DARFY"]);
+    expect(panelMenu(director).find((s) => s.id === "eventos")?.subs.map((x) => x.label)).toEqual(["Eventos", "Showcases"]);
     expect(panelMenu(director).find((s) => s.id === "ajustes")?.subs.map((x) => x.label)).toEqual(["Casa DARF", "Roles y permisos", "Bitácora"]);
     expect(activeNav(panelMenu(director), "/panel/personas/equipo/portal").sub?.label).toBe("Portal del equipo");
   });
@@ -74,8 +75,8 @@ describe("menú del panel (esqueleto nuevo, 0138)", () => {
     expect(activeNav(m, "/panel/ventas").section?.id).toBe("ventas");
     expect(activeNav(m, "/panel/notificaciones").section?.id).toBe("hoy");
     expect(activeNav(m, "/panel/ajustes/sitio").section?.id).toBe("sitio");
-    expect(activeNav(m, "/panel/eventos").section?.id).toBe("sitio");
-    expect(activeNav(m, "/panel/showcases/medios").section?.id).toBe("sitio");
+    expect(activeNav(m, "/panel/eventos").section?.id).toBe("eventos");
+    expect(activeNav(m, "/panel/showcases/medios").section?.id).toBe("eventos");
     expect(activeNav(m, "/panel/contacto").section?.id).toBe("sitio");
     expect(activeNav(m, "/panel/ajustes/casa").section?.id).toBe("ajustes");
     expect(activeNav(m, "/panel/bitacora").showSubs).toBe(true);
@@ -168,7 +169,7 @@ describe("equipo propio de eventos (0084)", () => {
   it("entra al panel y ve Eventos solo con su papel", () => {
     expect(hasAnyAccess(puertaEv)).toBe(true);
     expect(hasEventoAccess(puertaEv)).toBe(true);
-    expect(panelMenu(puertaEv).find((s) => s.id === "sitio")?.subs.map((x) => x.label)).toEqual(["Eventos"]);
+    expect(panelMenu(puertaEv).find((s) => s.id === "eventos")?.subs.map((x) => x.label)).toEqual(["Eventos"]);
     expect(hasEventoAccess(taquilla)).toBe(true);
     expect(hasEventoAccess({ isDirector: false, byProduction: { showman: ["obra.ver"] } })).toBe(false);
   });
@@ -307,7 +308,8 @@ describe("Casa DARF (0102)", () => {
   it("Comunicación ve sitio, Difusión, DARFY, contacto y eventos DARF; no reportes ni Casa DARF", () => {
     const a = { ...base, casa: ["casa.sitio", "casa.eventos", "casa.club", "casa.contacto"] };
     expect(hasAnyAccess(a)).toBe(true);
-    expect(subs(a, "sitio")).toEqual(["/panel/ajustes/sitio", "/panel/ajustes/club", "/panel/ajustes/difusion", "/panel/contacto", "/panel/ajustes/darfy", "/panel/eventos"]);
+    expect(subs(a, "sitio")).toEqual(["/panel/ajustes/sitio", "/panel/ajustes/club", "/panel/ajustes/difusion", "/panel/contacto", "/panel/ajustes/darfy"]);
+    expect(subs(a, "eventos")).toEqual(["/panel/eventos"]);
     expect(subs(a, "personas")).toEqual([]);
     expect(subs(a, "ajustes")).toEqual([]);
     expect(panelMenu(a).some((s) => s.id === "ventas")).toBe(false);
@@ -321,10 +323,10 @@ describe("Casa DARF (0102)", () => {
     expect(canConfigAudition(a, { id: "o", production_id: "hsm" })).toBe(false);
     expect(subs(a, "personas")).toEqual(["/panel/personas", "/panel/cumpleanos"]);
   });
-  it("Showcases (0121) sale en Sitio solo con su permiso", () => {
-    expect(subs({ ...base, casa: ["casa.showcases"] }, "sitio")).toEqual(["/panel/showcases"]);
-    expect(subs({ ...base, casa: ["casa.sitio"] }, "sitio")).not.toContain("/panel/showcases");
-    expect(subs({ isDirector: true, byProduction: {} }, "sitio")).toContain("/panel/showcases");
+  it("Showcases (0121) sale en Eventos y showcases solo con su permiso", () => {
+    expect(subs({ ...base, casa: ["casa.showcases"] }, "eventos")).toEqual(["/panel/showcases"]);
+    expect(subs({ ...base, casa: ["casa.sitio"] }, "eventos")).not.toContain("/panel/showcases");
+    expect(subs({ isDirector: true, byProduction: {} }, "eventos")).toContain("/panel/showcases");
   });
   it("solo el Director ve Ajustes → Casa DARF", () => {
     expect(subs({ isDirector: true, byProduction: {} }, "ajustes")[0]).toBe("/panel/ajustes/casa");
@@ -337,6 +339,8 @@ describe("Honorarios (0149)", () => {
     const casaSinCabeza: PanelAccessData = { isDirector: false, byProduction: {}, casa: ["casa.sitio"] };
     const cabeza: PanelAccessData = { ...casaSinCabeza, cabeza: true };
     expect(panelMenu(casaSinCabeza).some((s) => s.id === "honorarios")).toBe(false);
-    expect(panelMenu(cabeza).find((s) => s.id === "honorarios")?.subs.map((x) => x.href)).toEqual(["/panel/honorarios/mes", "/panel/honorarios/ingresos", "/panel/honorarios/cierres", "/panel/honorarios/reserva", "/panel/honorarios", "/panel/honorarios/compartidos", "/panel/honorarios/bolsas"]);
+    expect(panelMenu(casaSinCabeza).some((s) => s.id === "nomina")).toBe(false);
+    expect(panelMenu({ ...casaSinCabeza, casa: ["casa.nomina"] }).find((s) => s.id === "nomina")?.href).toBe("/panel/nomina");
+    expect(panelMenu(cabeza).find((s) => s.id === "honorarios")?.subs.map((x) => x.href)).toEqual(["/panel/honorarios/mes", "/panel/honorarios/ingresos", "/panel/honorarios/pagos", "/panel/honorarios/cierres", "/panel/honorarios/reserva", "/panel/honorarios", "/panel/honorarios/compartidos", "/panel/honorarios/bolsas"]);
   });
 });

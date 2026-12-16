@@ -33,7 +33,7 @@ export default async function Solicitudes({ params, searchParams }: PageProps<"/
   const urls = await signDocs(lista.map((r) => r.archivo_path));
   const verFicha = can(access, id, "expedientes.ver") || can(access, id, "mensualidades.gestionar");
   const qs = (e: string, t: string | null) => `?estado=${e}${t ? `&tipo=${t}` : ""}`;
-  const chip = (activo: boolean) => `rounded-full border px-3 py-1.5 font-semibold ${activo ? "border-texto bg-texto text-sala" : "border-white/20 hover:border-white/50"}`;
+  const chip = (activo: boolean) => `rounded-full border px-3 py-1.5 font-semibold ${activo ? "border-texto bg-texto text-sala" : "border-linea-2 hover:border-white/50"}`;
 
   return (
     <div className="flex flex-col gap-4">

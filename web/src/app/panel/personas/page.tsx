@@ -4,8 +4,8 @@ import Link from "next/link";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { BuscarCuenta } from "@/components/panel/BuscarCuenta";
 import { ConfirmSubmit } from "@/components/panel/ConfirmSubmit";
-import { Card, Notice, PanelTitle, button, input } from "@/components/panel/ui";
-import { FILTROS, filtroValido, unirDirectorio, type CuentaUsuario, type FichaPersona } from "@/lib/directory-rules";
+import { Card, Notice, PanelTitle, button, input, recuadro } from "@/components/panel/ui";
+import { FILTROS, LISTAS, armarActivos, filtroValido, listasDirectorio, unirDirectorio, type CuentaUsuario, type FichaPersona, type FilaDirectorio } from "@/lib/directory-rules";
 import { requireCasa } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { linkAccount, mergePeople } from "../talento/actions";
@@ -22,15 +22,21 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
   const q = typeof sp.q === "string" ? sp.q : "";
   const filtro = filtroValido(sp.filtro);
   const supabase = await createClient();
-  const [{ data: fichas }, { data: cuentas, error }, { data: sug }, casaRes, puestosRes, vaciasRes] = await Promise.all([
+  const [{ data: fichas }, { data: cuentas, error }, { data: sug }, casaRes, puestosRes, vaciasRes, equiposRes, empleadosRes, activosRes] = await Promise.all([
     supabase.rpc("people_directory", { q: q || null }),
     supabase.rpc("admin_list_users", { q: q || null }),
     supabase.rpc("people_link_suggestions"),
-    // Puestos de Casa DARF (0102): solo el admin los ve.
-    access.isDirector ? supabase.rpc("casa_lista") : Promise.resolve({ data: null }),
-    access.isDirector ? supabase.from("panel_roles").select("id, nombre").eq("alcance", "casa") : Promise.resolve({ data: null }),
+    // Puestos de Casa DARF (0102). 0184: los ve todo quien entra al Directorio (antes solo el admin general y la lista salía en 0).
+    supabase.rpc("casa_lista"),
+    supabase.from("panel_roles").select("id, nombre").eq("alcance", "casa"),
     // Cuentas vacías (0111): solo el admin las ve y las borra.
     access.isDirector ? supabase.rpc("cuentas_vacias") : Promise.resolve({ data: null }),
+    // 0176: cuentas sin ficha con acceso a alguna obra con puesto de equipo.
+    supabase.rpc("cuentas_en_equipos"),
+    // 0177: empleados de la empresa (Productions o Academy).
+    supabase.rpc("cuentas_empleados"),
+    // 0185: lo que cada quien hace hoy en obras vigentes (elenco o equipo).
+    supabase.rpc("directorio_activos"),
   ]);
   const vaciasLista = (vaciasRes.data ?? []) as { id: string; email: string; nombre: string | null }[];
   const vacias = new Set(vaciasLista.map((v) => v.id));
@@ -41,7 +47,10 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
   // 0144: si tiene cargo específico, sale ese; si no, sus puestos.
   const casa = Object.fromEntries(((casaRes.data ?? []) as { user_id: string; roles: string[]; cargo: string | null }[])
     .map((m) => [m.user_id, m.cargo ? [m.cargo] : m.roles.map((r) => nombrePuesto.get(r) ?? r)]));
-  const filas = unirDirectorio((fichas ?? []) as FichaPersona[], cuentasLista, filtro, casa, vacias);
+  const equipos = new Set((equiposRes.data ?? []) as string[]);
+  const filas = unirDirectorio((fichas ?? []) as FichaPersona[], cuentasLista, filtro, casa, vacias, equipos);
+  const activos = activosRes.error ? undefined : armarActivos((activosRes.data ?? []) as { person_id: string | null; user_id: string | null; tipo: string }[]);
+  const listas = listasDirectorio(filas, new Set(((empleadosRes.data ?? []) as { user_id: string }[]).map((e) => e.user_id)), activos);
   const filtros = FILTROS.filter((f) => f.id !== "vacias" || access.isDirector);
   const fichasLista = (fichas ?? []) as FichaPersona[];
   const sugerencias = (sug ?? []) as { person_id: string; persona: string; user_id: string; email: string; cuenta: string; motivo: string }[];
@@ -79,75 +88,31 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
       </form>
       <nav aria-label="Filtro" className="flex flex-wrap gap-2 text-sm">
         {filtros.map((f) => (
-          <Link key={f.id} href={qs(f.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === f.id ? "border-texto" : "border-white/20"}`}>{f.label}</Link>
+          <Link key={f.id} href={qs(f.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === f.id ? "border-texto" : "border-linea-2"}`}>{f.label}</Link>
         ))}
       </nav>
 
-      {/* Dos listas: el equipo de DARF (con créditos en alguna obra) y las demás cuentas. */}
-      {([["equipo-darf", "Equipo DARF", "Personas con créditos en alguna obra.", filas.filter((p) => p.creditos > 0)],
-         ["usuarios", "Usuarios", "Cuentas registradas sin créditos en obras.", filas.filter((p) => !p.creditos)]] as const).map(([key, titulo, ayuda, lista]) => (
-        <section key={key} aria-labelledby={key} className="flex flex-col gap-2">
-          <h2 id={key} className="titular text-xl">{titulo} <span className="text-sm font-normal text-texto-3">({lista.length})</span></h2>
-          <p className="text-sm text-texto-3">{ayuda}</p>
-          <Card className="p-0 md:p-0">
-            <ul className="divide-y divide-white/10">
-              {lista.map((p) => (
-                <li key={p.key} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
-                  <span className="min-w-0 wrap-anywhere">
-                    <Link href={p.fichaHref} className="font-bold hover:text-violeta-claro">{p.nombre}</Link>
-                    {p.userId === access.session.userId && <span className="ml-2 text-xs text-texto-3">(tú)</span>}
-                    {p.email ? <span className="text-texto-3"> · {p.email}</span> : <span className="text-xs text-aviso"> · sin cuenta</span>}
-                    {p.casa.map((c) => (
-                      <span key={c} className="ml-2 inline-block rounded-full bg-[linear-gradient(90deg,#ffb8ec,#c9b2ff,#9fe2ff,#b9ffe0,#ffe6a8)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#1a1030]">Casa DARF · {c}</span>
-                    ))}
-                    <span className="block text-xs text-texto-3">{p.obras.join(", ") || "Sin créditos"}{p.creditos ? ` · ${p.creditos} créditos` : ""}</span>
-                  </span>
-                  <span className="flex min-w-0 flex-wrap items-center gap-2">
-                    {p.userId && p.rol && access.isDirector ? (
-                      <FormSinBorrar action={changeGlobalRole} className="flex items-center gap-2">
-                        <input type="hidden" name="id" value={p.userId} />
-                        <input type="hidden" name="q" value={q} />
-                        <select name="rol" defaultValue={p.rol} className={`${input} py-1.5 text-xs`} aria-label={`Rol general de ${p.nombre}`}>
-                          <option value="fan">Cuenta</option>
-                          <option value="admin">Admin (dueño)</option>
-                          {p.rol === "staff" && <option value="staff" disabled>Staff (antiguo)</option>}
-                        </select>
-                        <ConfirmSubmit message={`¿Cambiar el rol general de ${p.nombre}?`} className="rounded-full border border-white/25 px-3 py-1 text-xs font-bold">Guardar</ConfirmSubmit>
-                      </FormSinBorrar>
-                    ) : !p.userId && p.personId ? (
-                      <ActionForm inline action={linkAccount} hidden={{ id: p.personId }} submit="Ligar" submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold">
-                        <BuscarCuenta className="w-56 max-w-full" placeholder="Nombre o correo de su cuenta" />
-                      </ActionForm>
-                    ) : null}
-                    {/* 0105: la ficha quedó en la cuenta equivocada (alguien se registró dos veces): pasarla a la buena. */}
-                    {p.userId && p.personId && (
-                      <details className="relative">
-                        <summary className="cursor-pointer text-xs font-bold text-texto-3 hover:text-texto">Cambiar cuenta</summary>
-                        <div className="mt-2 flex flex-col gap-2 rounded-xl border border-white/15 bg-telon p-3 sm:absolute sm:right-0 sm:z-20 sm:w-80">
-                          <p className="text-xs text-texto-2">Pasa esta ficha y sus créditos a otra cuenta de la misma persona. La cuenta actual queda sin ficha.</p>
-                          <ActionForm action={linkAccount} hidden={{ id: p.personId }} confirm={`¿Pasar la ficha de ${p.nombre} y sus créditos a la cuenta elegida?`} submit="Cambiar" submitClass="rounded-full border border-white/25 px-3 py-1 text-xs font-bold self-start">
-                            <BuscarCuenta placeholder="Nombre o correo de la cuenta buena" />
-                          </ActionForm>
-                        </div>
-                      </details>
-                    )}
-                    {p.vacia && p.userId && (
-                      <FormSinBorrar action={borrarCuenta}>
-                        <input type="hidden" name="id" value={p.userId} />
-                        <input type="hidden" name="q" value={q} />
-                        <input type="hidden" name="filtro" value={filtro} />
-                        <ConfirmSubmit message={`¿Borrar la cuenta ${p.email ?? p.nombre}? Está vacía (sin ficha, obras ni compras). No se puede deshacer.`} className="rounded-full border border-[#ff8fa3]/50 px-3 py-1 text-xs font-bold text-[#ff8fa3]">Borrar</ConfirmSubmit>
-                      </FormSinBorrar>
-                    )}
-                    <Link href={p.fichaHref} className="text-xs font-bold text-violeta-claro">Ficha <Icono nombre="flecha-der" /></Link>
-                  </span>
-                </li>
-              ))}
-              {lista.length === 0 && <li className="px-4 py-3 text-texto-2">Sin resultados.</li>}
-            </ul>
-          </Card>
-        </section>
-      ))}
+      {/* 0176: listas desplegables por tipo de persona. Al buscar se abren las que tienen resultados. */}
+      <div className="flex flex-col gap-2.5">
+        {LISTAS.map((l) => {
+          const lista = listas[l.id];
+          return (
+            <details key={l.id} open={!!q && lista.length > 0} className={`group ${recuadro} overflow-hidden`}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3.5 hover:bg-telon-2/50 md:px-5">
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2"><b className="text-[15px]">{l.titulo}</b><span className="rounded-full bg-telon-2 px-2 py-px text-[11.5px] font-bold text-texto-2">{lista.length}</span></span>
+                  <span className="mt-0.5 block text-[12.5px] text-texto-3">{l.ayuda}</span>
+                </span>
+                <span className="grid size-8 shrink-0 place-items-center rounded-full border border-linea text-texto-3 transition group-open:rotate-180"><Icono nombre="chevron-abajo" /></span>
+              </summary>
+              <ul className="divide-y divide-linea border-t border-linea bg-sala/40">
+                {lista.map((p) => <FilaPersona key={p.key} p={p} yo={access.session.userId} esDirector={access.isDirector} q={q} filtro={filtro} />)}
+                {lista.length === 0 && <li className="px-4 py-3.5 text-sm text-texto-3 md:px-5">{l.id === "empresa" ? "Aún no hay empleados de la empresa dados de alta." : "Sin resultados."}</li>}
+              </ul>
+            </details>
+          );
+        })}
+      </div>
 
       {fichasLista.length > 1 && (
         <Card>
@@ -166,5 +131,60 @@ export default async function Directorio({ searchParams }: PageProps<"/panel/per
         </Card>
       )}
     </>
+  );
+}
+
+function FilaPersona({ p, yo, esDirector, q, filtro }: { p: FilaDirectorio; yo: string; esDirector: boolean; q: string; filtro: string }) {
+  return (
+    <li key={p.key} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm md:px-5">
+      <span className="min-w-0 wrap-anywhere">
+        <Link href={p.fichaHref} className="font-bold hover:text-violeta-claro">{p.nombre}</Link>
+        {p.userId === yo && <span className="ml-2 text-xs text-texto-3">(tú)</span>}
+        {p.email ? <span className="text-texto-3"> · {p.email}</span> : <span className="text-xs text-aviso"> · sin cuenta</span>}
+        {p.casa.map((c) => (
+          <span key={c} className="ml-2 inline-block rounded-full bg-[linear-gradient(90deg,#ffb8ec,#c9b2ff,#9fe2ff,#b9ffe0,#ffe6a8)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[#1a1030]">Casa DARF · {c}</span>
+        ))}
+        <span className="block text-xs text-texto-3">{p.obras.join(", ") || "Sin créditos"}{p.creditos ? ` · ${p.creditos} créditos` : ""}</span>
+      </span>
+      <span className="flex min-w-0 flex-wrap items-center gap-2">
+        {p.userId && p.rol && esDirector ? (
+          <FormSinBorrar action={changeGlobalRole} className="flex items-center gap-2">
+            <input type="hidden" name="id" value={p.userId} />
+            <input type="hidden" name="q" value={q} />
+            <select name="rol" defaultValue={p.rol} className={`${input} py-1.5 text-xs`} aria-label={`Rol general de ${p.nombre}`}>
+              <option value="fan">Cuenta</option>
+              <option value="admin">Admin (dueño)</option>
+              {p.rol === "staff" && <option value="staff" disabled>Staff (antiguo)</option>}
+            </select>
+            <ConfirmSubmit message={`¿Cambiar el rol general de ${p.nombre}?`} className="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold">Guardar</ConfirmSubmit>
+          </FormSinBorrar>
+        ) : !p.userId && p.personId ? (
+          <ActionForm inline action={linkAccount} hidden={{ id: p.personId }} submit="Ligar" submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold">
+            <BuscarCuenta className="w-56 max-w-full" placeholder="Nombre o correo de su cuenta" />
+          </ActionForm>
+        ) : null}
+        {/* 0105: la ficha quedó en la cuenta equivocada (alguien se registró dos veces): pasarla a la buena. */}
+        {p.userId && p.personId && (
+          <details className="relative">
+            <summary className="cursor-pointer text-xs font-bold text-texto-3 hover:text-texto">Cambiar cuenta</summary>
+            <div className="mt-2 flex flex-col gap-2 rounded-xl border border-linea-2 bg-telon p-3 sm:absolute sm:right-0 sm:z-20 sm:w-80">
+              <p className="text-xs text-texto-2">Pasa esta ficha y sus créditos a otra cuenta de la misma persona. La cuenta actual queda sin ficha.</p>
+              <ActionForm action={linkAccount} hidden={{ id: p.personId }} confirm={`¿Pasar la ficha de ${p.nombre} y sus créditos a la cuenta elegida?`} submit="Cambiar" submitClass="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold self-start">
+                <BuscarCuenta placeholder="Nombre o correo de la cuenta buena" />
+              </ActionForm>
+            </div>
+          </details>
+        )}
+        {p.vacia && p.userId && (
+          <FormSinBorrar action={borrarCuenta}>
+            <input type="hidden" name="id" value={p.userId} />
+            <input type="hidden" name="q" value={q} />
+            <input type="hidden" name="filtro" value={filtro} />
+            <ConfirmSubmit message={`¿Borrar la cuenta ${p.email ?? p.nombre}? Está vacía (sin ficha, obras ni compras). No se puede deshacer.`} className="rounded-full border border-[#ff8fa3]/50 px-3 py-1 text-xs font-bold text-[#ff8fa3]">Borrar</ConfirmSubmit>
+          </FormSinBorrar>
+        )}
+        <Link href={p.fichaHref} className="text-xs font-bold text-violeta-claro">Ficha <Icono nombre="flecha-der" /></Link>
+      </span>
+    </li>
   );
 }

@@ -40,7 +40,7 @@ export default async function ReporteGeneral({ searchParams }: PageProps<"/panel
       {ov.error && <p className="text-[#ff8fa3]">{ov.error.message}</p>}
       <div className="flex flex-wrap items-center gap-2 text-sm print:hidden">
         {[["", "Todas"], ["publicada", "Publicadas"], ["borrador", "Borradores"], ["archivada", "Archivadas"]].map(([v, l]) => (
-          <Link key={v} href={v ? `/panel/reportes?estado=${v}` : "/panel/reportes"} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === v ? "border-texto" : "border-white/20"}`}>{l}</Link>
+          <Link key={v} href={v ? `/panel/reportes?estado=${v}` : "/panel/reportes"} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === v ? "border-texto" : "border-linea-2"}`}>{l}</Link>
         ))}
         <span className="ml-auto"><PrintButton /></span>
       </div>
@@ -58,11 +58,11 @@ export default async function ReporteGeneral({ searchParams }: PageProps<"/panel
       <Card className="overflow-x-auto p-0 md:p-0">
         <table className="w-full min-w-[820px] text-left text-sm">
           <thead className="text-xs uppercase tracking-[0.12em] text-texto-3">
-            <tr className="border-b border-white/10">
+            <tr className="border-b border-linea">
               {["Obra", "Funciones", "Boletos", "Ocupación", "Asistencia", "Ingresos", "Taller", "Integrantes", "Audiciones"].map((h) => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/10">
+          <tbody className="divide-y divide-linea">
             {rows.map((r) => {
               const oc = ocupacion(r.boletos, r.asientos, r.funciones, r.capacidad);
               const as = pct(r.asistieron, r.boletos);
@@ -93,7 +93,7 @@ export default async function ReporteGeneral({ searchParams }: PageProps<"/panel
       <Card>
         <h2 className="titular mb-3 text-xl">Ranking de vendedores (todas las obras)</h2>
         {vendedores.length ? (
-          <ol className="flex flex-col divide-y divide-white/10 text-sm">
+          <ol className="flex flex-col divide-y divide-linea text-sm">
             {vendedores.map((v, i) => (
               <li key={v.codigo} className="flex flex-wrap justify-between gap-2 py-2">
                 <span className="flex items-center gap-2"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black ${podio(i)}`}>{i + 1}</span><span><b>{v.nombre}</b> <span className="text-texto-3">· {v.codigo} · {v.tipo === "externo" ? "externo" : "cuenta"} · {v.obras} {v.obras === 1 ? "obra" : "obras"}</span></span></span>

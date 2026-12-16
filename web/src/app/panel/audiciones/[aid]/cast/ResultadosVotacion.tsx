@@ -11,7 +11,7 @@ export type Resultados = {
   }[];
 };
 
-const c = "border-b border-white/10 px-2 py-1.5 text-left align-top";
+const c = "border-b border-linea px-2 py-1.5 text-left align-top";
 
 export function ResultadosVotacion({ r }: { r: Resultados }) {
   return (
@@ -24,24 +24,25 @@ export function ResultadosVotacion({ r }: { r: Resultados }) {
         {r.roles.map((p) => {
           const max = p.ranking[0]?.votos ?? 0;
           return (
-            <article key={p.id} className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-telon p-4">
+            <article key={p.id} className="flex flex-col gap-2 rounded-[18px] border border-linea bg-telon p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-black">{p.personaje}</h3>
-                <span className="text-xs text-texto-3">{p.quedo.length ? `En el cast: ${p.quedo.join(", ")}` : "Sin nadie en el cast"}</span>
+                <span className="min-w-0 text-xs text-texto-3">{p.quedo.length ? `En el cast: ${p.quedo.join(", ")}` : "Sin nadie en el cast"}</span>
               </div>
               {p.nota && <p className="rounded-lg bg-aviso/10 px-2 py-1.5 text-xs text-aviso">{p.nota}</p>}
               {p.ranking.length === 0 ? <p className="text-sm text-texto-3">Nadie votó por alguien en este personaje{p.abstenciones ? ` (${p.abstenciones} ${p.abstenciones === 1 ? "abstención" : "abstenciones"})` : ""}.</p> : (
-                <table className="w-full border-collapse text-sm">
+                <table className="w-full table-fixed border-collapse text-sm">
+                  <colgroup><col /><col className="w-[4.5rem] sm:w-28" /><col className="w-12" /><col className="w-14" /></colgroup>
                   <thead className="text-xs text-texto-3">
-                    <tr><th className={c}>Aspirante</th><th className={c}>Votos</th><th className={c}>Opción 1</th><th className={c}>Promedio</th></tr>
+                    <tr><th className={c}>Aspirante</th><th className={`${c} whitespace-nowrap`}>Votos</th><th className={`${c} whitespace-nowrap`} title="Veces que fue la opción 1 de un juez">Op. 1</th><th className={`${c} whitespace-nowrap`} title="Promedio">Prom.</th></tr>
                   </thead>
                   <tbody>
                     {p.ranking.map((k) => (
                       <tr key={k.id} className={k.votos === max ? "font-bold" : ""}>
-                        <td className={c}>{k.numero ? `Nº ${k.numero} · ` : ""}{k.nombre}{k.votos === max && p.ranking.filter((x) => x.votos === max).length > 1 ? <span className="ml-1 rounded-full bg-aviso/15 px-1.5 text-[10px] text-aviso">empate</span> : null}</td>
+                        <td className={`${c} break-words`}>{k.numero ? `Nº ${k.numero} · ` : ""}{k.nombre}{k.votos === max && p.ranking.filter((x) => x.votos === max).length > 1 ? <span className="ml-1 inline-block rounded-full bg-aviso/15 px-1.5 text-[10px] text-aviso">empate</span> : null}</td>
                         <td className={c}>
                           <span className="flex items-center gap-2">{k.votos}
-                            <span className="h-1.5 w-16 overflow-hidden rounded-full bg-white/10" aria-hidden="true"><span className="block h-full rounded-full bg-lila" style={{ width: `${(k.votos / Math.max(1, max)) * 100}%` }} /></span>
+                            <span className="h-1.5 w-full max-w-16 min-w-6 overflow-hidden rounded-full bg-white/10" aria-hidden="true"><span className="block h-full rounded-full bg-lila" style={{ width: `${(k.votos / Math.max(1, max)) * 100}%` }} /></span>
                           </span>
                         </td>
                         <td className={c}>{k.op1 || "—"}</td>

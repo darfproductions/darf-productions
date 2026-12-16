@@ -75,7 +75,7 @@ export default async function ApplicantPage({ params }: PageProps<"/panel/audici
             <li key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-sala px-3 py-2 text-sm">
               <a href={v.url} target="_blank" rel="noreferrer" className="font-bold text-violeta-claro underline">{v.titulo} <Icono nombre="externo" /></a>
               <span className="flex items-center gap-2 text-xs text-texto-3">{FUENTE[videoSource(v.url) ?? "otro"]}
-                <ActionForm inline action={removeItem} hidden={{ ...h, tabla: "audition_videos", id: v.id }} confirm="¿Quitar este video de la ficha? (el video sigue en YouTube o Drive)" submit="Quitar" submitClass="rounded-full border border-white/25 px-2.5 py-1 text-xs font-bold" />
+                <ActionForm inline action={removeItem} hidden={{ ...h, tabla: "audition_videos", id: v.id }} confirm="¿Quitar este video de la ficha? (el video sigue en YouTube o Drive)" submit="Quitar" submitClass="rounded-full border border-linea-2 px-2.5 py-1 text-xs font-bold" />
               </span>
             </li>
           ))}

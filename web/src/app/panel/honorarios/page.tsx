@@ -60,7 +60,7 @@ export default async function HonorariosInicio() {
             const bolsaOk = Math.abs(suma - 100) < 0.005;
             return (
               <li key={o.production_id}>
-                <Link href={`/panel/honorarios/obras/${o.production_id}`} className={`flex h-full flex-col gap-1 rounded-xl border border-white/10 p-4 hover:border-white/30 ${o.activa ? "" : "opacity-60"}`}>
+                <Link href={`/panel/honorarios/obras/${o.production_id}`} className={`flex h-full flex-col gap-1 rounded-xl border border-linea p-4 hover:border-linea-2 ${o.activa ? "" : "opacity-60"}`}>
                   <span className="flex items-center justify-between gap-2"><b>{o.nombre}</b><Icono nombre="flecha-der" /></span>
                   <span className="text-xs text-texto-3">{o.mensual ? (o.cobra && o.cobroDesde ? `Mensualidad ${pesos(o.mensualidad)} de ${mesTxt(o.cobroDesde)} a ${o.cobroHasta ? mesTxt(o.cobroHasta) : "sin fin"} · y cierre` : "Con mensualidad (todavía no cobra) · y cierre") : "Solo al cierre de temporada"}{o.activa ? "" : " · cerrada"}</span>
                   {r ? (

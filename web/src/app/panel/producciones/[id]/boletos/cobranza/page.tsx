@@ -49,7 +49,7 @@ export default async function Cobranza({ params, searchParams }: PageProps<"/pan
       <SelectorFuncion base={`${base}/cobranza`} funciones={funciones.filter((f) => !f.cancelada_at)} actual={funcion} />
       <div className="grid gap-3 sm:grid-cols-3">
         <Dato titulo="Apartados por cobrar" valor={apartados.length} nota={`${apartados.reduce((s, o) => s + o.lugares, 0)} lugares`} tono={apartados.length ? "aviso" : "bien"} />
-        <Dato titulo="Dinero por cobrar" valor={pesos(apartados.reduce((s, o) => s + o.total, 0))} nota={plan.config?.fecha_limite_pago ? `Fecha límite general: ${fechaLarga(plan.config.fecha_limite_pago)}` : "Sin fecha límite general (ponla en Configuración)"} />
+        <Dato titulo="Dinero por cobrar" valor={pesos(apartados.reduce((s, o) => s + o.total, 0))} nota="Cada apartado tiene su fecha límite (el plazo se cambia en Configuración)" />
         <Dato titulo="Sin contactar" valor={sinContacto} nota="Apartados a los que nadie les ha escrito" tono={sinContacto ? "mal" : undefined} />
       </div>
 
@@ -58,7 +58,7 @@ export default async function Cobranza({ params, searchParams }: PageProps<"/pan
       {grupos.map((g) => (
         <Card key={g.grupo} className="p-0 md:p-0">
           <h2 className={`px-5 pt-5 text-lg font-black ${TONO[g.grupo]}`}>{GRUPO_COBRANZA[g.grupo]} <span className="text-sm font-bold text-texto-3">· {g.ordenes.length}</span></h2>
-          <ul className="mt-2 divide-y divide-white/10">
+          <ul className="mt-2 divide-y divide-linea">
             {g.ordenes.map((o) => {
               const clave = g.grupo === "hoy" || g.grupo === "vencido" ? "ultimo_aviso" : "recordatorio";
               const texto = llenarPlantilla(textoPlantilla(clave, plan.plantillas), {

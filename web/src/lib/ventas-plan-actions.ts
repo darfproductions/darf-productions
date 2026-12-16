@@ -39,7 +39,6 @@ export async function guardarConfig(_p: PlanState, f: FormData): Promise<PlanSta
   const row = {
     production_id: pid,
     whatsapp: wa || null,
-    fecha_limite_pago: fecha(f, "fecha_limite_pago"),
     meta_lugares: ent(f, "meta_lugares"),
     meta_dinero: num(f, "meta_dinero"),
     meta_dinero_desde: fecha(f, "meta_dinero_desde"),

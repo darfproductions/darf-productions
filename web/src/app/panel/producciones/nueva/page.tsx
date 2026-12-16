@@ -13,7 +13,7 @@ export default async function NewProduction() {
   return (
     <>
       <BackLink href="/panel/producciones">Producciones</BackLink>
-      <PanelTitle eyebrow="Director" title="Nueva producción">
+      <PanelTitle eyebrow="Obras y talleres" title="Nueva obra o taller">
         La obra nace en borrador: nadie del público la ve hasta que se publique con su kit completo.
       </PanelTitle>
       <Card>

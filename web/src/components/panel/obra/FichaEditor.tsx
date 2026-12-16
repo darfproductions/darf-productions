@@ -6,7 +6,7 @@ import { mesAInput, textoMeses } from "@/lib/produccion-nueva-rules";
 import { NOMBRE_PAGINA, TIPOS_OBRA, TIPO_LABEL, conBoleteria, paginasDelTipo, tipoDe } from "@/lib/tipo-obra-rules";
 import { agregarHito, agregarLugar, borrarHito, borrarLugar, guardarFicha } from "@/app/panel/producciones/obra-actions";
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 const lbl = "flex flex-col gap-1.5 text-sm font-semibold";
 export const TIPOS_LUGAR = [
   { valor: "teatro", label: "Teatro / sede" }, { valor: "ensayo", label: "Sala de ensayo" },
@@ -52,7 +52,7 @@ export function FichaForm({ pid, f, submit = "Guardar ficha" }: { pid: string; f
         <p className="text-xs text-texto-3">Enciende y apaga secciones del panel de esta obra. No borra nada: lo que no aplica queda en la pestaña Más.</p>
         <div className="grid gap-2 sm:grid-cols-2">
           {TIPOS_OBRA.map((t) => (
-            <label key={t.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-white/15 p-3 has-[:checked]:border-texto has-[:checked]:bg-telon-2">
+            <label key={t.id} className="flex cursor-pointer items-start gap-2 rounded-lg border border-linea-2 p-3 has-[:checked]:border-texto has-[:checked]:bg-telon-2">
               <input type="radio" name="tipo" value={t.id} defaultChecked={tipoDe(f) === t.id} className="mt-1" />
               <span className="text-sm"><b>{t.label}</b><span className="block text-xs text-texto-2">{t.que}</span></span>
             </label>
@@ -64,11 +64,11 @@ export function FichaForm({ pid, f, submit = "Guardar ficha" }: { pid: string; f
         </label>
         {/* 0155: lo que el tipo manda a "No aplica" y esta obra sí usa. */}
         {paginasDelTipo(tipoDe(f)).length > 0 && (
-          <div className="flex flex-col gap-1.5 border-t border-white/10 pt-2">
+          <div className="flex flex-col gap-1.5 border-t border-linea pt-2">
             <p className="text-sm font-semibold">Secciones que sí usa esta obra <span className="text-xs font-normal text-texto-3">(normalmente no aplican a {TIPO_LABEL[tipoDe(f)]}; encendidas vuelven a su lugar)</span></p>
             <div className="flex flex-wrap gap-2">
               {paginasDelTipo(tipoDe(f)).map((id) => (
-                <label key={id} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold has-[:checked]:border-texto has-[:checked]:bg-telon-2">
+                <label key={id} className="flex cursor-pointer items-center gap-1.5 rounded-full border border-linea-2 px-3 py-1.5 text-xs font-semibold has-[:checked]:border-texto has-[:checked]:bg-telon-2">
                   <input type="checkbox" name="extra" value={id} defaultChecked={(f.secciones_extra ?? []).includes(id)} /> {NOMBRE_PAGINA[id] ?? id}
                 </label>
               ))}

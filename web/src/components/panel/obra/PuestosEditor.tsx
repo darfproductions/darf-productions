@@ -10,7 +10,7 @@ type Puesto = {
   id: string; puesto: string; area: string; roles: string[]; email: string | null; telefono: string | null; user_id: string | null;
   invite_id: string | null; people: { nombre: string } | null;
 };
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 export async function cargarPuestos(pid: string) {
   const { data } = await (await createClient()).from("production_puestos")
@@ -76,7 +76,7 @@ export async function PuestosEditor({ pid, obra }: { pid: string; obra: string }
           })}
           {puestos.length === 0 && <li className="text-sm text-texto-3">Aún no hay puestos.</li>}
         </ul>
-        <details className="rounded-lg border border-white/10 p-3">
+        <details className="rounded-lg border border-linea p-3">
           <summary className="cursor-pointer text-sm font-bold text-violeta-claro">+ Agregar otro puesto</summary>
           <div className="mt-3"><PuestoForm pid={pid} obra={obra} roles={opciones} submit="Agregar puesto" /></div>
         </details>

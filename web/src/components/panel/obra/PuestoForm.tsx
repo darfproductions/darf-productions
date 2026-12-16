@@ -20,7 +20,7 @@ export function PuestoForm({ pid, obra, roles, p, submit = "Guardar" }: { pid: s
   const [state, run, pending] = useActionState<ObraState, FormData>(guardarPuesto, null);
   const [marcados, setMarcados] = useState<string[]>(p?.roles ?? []);
   const [modo, setModo] = useState<Modo>(p?.conCuenta ? "cuenta" : p?.nombre || p?.correo ? "invitar" : "cuenta");
-  const opcion = "flex cursor-pointer items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs font-bold has-[:checked]:border-lila has-[:checked]:bg-lila/15";
+  const opcion = "flex cursor-pointer items-center gap-2 rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold has-[:checked]:border-lila has-[:checked]:bg-lila/15";
   return (
     <FormSinBorrar action={run} onSubmit={(e) => setMarcados(new FormData(e.currentTarget).getAll("role").map(String))} className="flex flex-col gap-3">
       <input type="hidden" name="pid" value={pid} />

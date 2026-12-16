@@ -32,7 +32,7 @@ function Roles({ roles, checked = [] }: { roles: Role[]; checked?: string[] }) {
     <fieldset className="flex flex-wrap gap-2 text-sm">
       <legend className="mb-1.5 font-semibold">Puesto</legend>
       {roles.map((r) => (
-        <label key={r.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 has-[:checked]:border-white">
+        <label key={r.id} className="flex cursor-pointer items-center gap-2 rounded-full border border-linea-2 px-3 py-1.5 has-[:checked]:border-white">
           <input type="checkbox" name="rol" value={r.id} defaultChecked={checked.includes(r.id)} /> {r.nombre}
         </label>
       ))}
@@ -144,9 +144,9 @@ export default async function CasaDarf({ searchParams }: PageProps<"/panel/ajust
             <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
               <span className="num text-xs font-bold text-texto-3">{i + 1}</span>
               <FormSinBorrar action={moverMiembro}><input type="hidden" name="uid" value={m.user_id} /><input type="hidden" name="dir" value="arriba" />
-                <button disabled={i === 0} aria-label={`Subir a ${m.nombre}`} className="rounded-full border border-white/20 p-1.5 hover:border-white/60 disabled:opacity-30"><Icono nombre="flecha-arriba" /></button></FormSinBorrar>
+                <button disabled={i === 0} aria-label={`Subir a ${m.nombre}`} className="rounded-full border border-linea-2 p-1.5 hover:border-white/60 disabled:opacity-30"><Icono nombre="flecha-arriba" /></button></FormSinBorrar>
               <FormSinBorrar action={moverMiembro}><input type="hidden" name="uid" value={m.user_id} /><input type="hidden" name="dir" value="abajo" />
-                <button disabled={i === grupo.length - 1} aria-label={`Bajar a ${m.nombre}`} className="rounded-full border border-white/20 p-1.5 hover:border-white/60 disabled:opacity-30"><Icono nombre="flecha-abajo" /></button></FormSinBorrar>
+                <button disabled={i === grupo.length - 1} aria-label={`Bajar a ${m.nombre}`} className="rounded-full border border-linea-2 p-1.5 hover:border-white/60 disabled:opacity-30"><Icono nombre="flecha-abajo" /></button></FormSinBorrar>
             </div>
             <details className="min-w-0 flex-1">
               <summary className="cursor-pointer">

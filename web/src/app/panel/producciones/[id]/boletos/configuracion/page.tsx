@@ -8,13 +8,15 @@ import { requirePanel } from "@/lib/permissions";
 import { planVenta } from "@/lib/ventas-plan";
 import { guardarCanal, guardarConfig, guardarMetaSemana, iniciarCanales, quitarMetaSemana } from "@/lib/ventas-plan-actions";
 import { fechaLarga } from "@/lib/ventas-plan-rules";
+import { createClient } from "@/lib/supabase/server";
+import { ApartadosAjustes } from "../ApartadosAjustes";
 
 export const metadata: Metadata = { title: "Plan y metas" };
 
 const campo = `${input} py-2 text-sm`;
 
 // Plan de ventas de la obra (0173): todo lo que antes estaba fijo se configura aquí, por obra (Showman, Encanto,
-// Grease…): WhatsApp de producción, fecha límite de pago, metas de lugares y dinero, metas por semana y por canal,
+// Grease…): plazo para pagar apartados (0179), WhatsApp de producción, metas de lugares y dinero, metas por semana y por canal,
 // tope de cortesías, aportación a escuelas, metas de vendedores, cuentas de depósito y zonas VIP.
 export default async function PlanVenta({ params }: PageProps<"/panel/producciones/[id]/boletos/configuracion">) {
   const { id } = await params;
@@ -24,18 +26,19 @@ export default async function PlanVenta({ params }: PageProps<"/panel/produccion
   const plan = await planVenta(id);
   if (plan.falta) return <FaltaScript />;
   const c = plan.config;
+  const { data: obra } = await (await createClient()).from("productions").select("apartados_vencen, apartados_horas").eq("id", id).maybeSingle();
   const h = { pid: id };
 
   return (
     <>
       {!edita && <p className="text-sm text-texto-2">Solo quien tiene el permiso “Configurar la venta” puede cambiar esto. Tú lo puedes ver.</p>}
+      <ApartadosAjustes pid={id} vencen={obra?.apartados_vencen !== false} horas={obra?.apartados_horas ?? 24} edita={edita} />
       <Card>
         <h2 className="titular mb-3 text-xl">Plan y metas</h2>
         <fieldset disabled={!edita}>
           <ActionForm action={guardarConfig} hidden={h} submit="Guardar plan">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <label className={etiqueta}>WhatsApp de producción<input name="whatsapp" inputMode="tel" defaultValue={c?.whatsapp ?? ""} className={campo} placeholder="10 dígitos" /></label>
-              <label className={etiqueta}>Fecha límite para pagar apartados<input name="fecha_limite_pago" type="date" defaultValue={c?.fecha_limite_pago ?? ""} className={campo} /></label>
               <label className={etiqueta}>Meta de lugares (toda la temporada)<input name="meta_lugares" type="number" min={0} defaultValue={c?.meta_lugares ?? ""} className={campo} /></label>
               <label className={etiqueta}>Meta de dinero<input name="meta_dinero" inputMode="decimal" defaultValue={c?.meta_dinero ?? ""} className={campo} placeholder="Ej. 150000" /></label>
               <label className={etiqueta}>Contar el dinero desde<input name="meta_dinero_desde" type="date" defaultValue={c?.meta_dinero_desde ?? ""} className={campo} /></label>
@@ -46,7 +49,6 @@ export default async function PlanVenta({ params }: PageProps<"/panel/produccion
               <label className={etiqueta}>Cuentas de depósito (una por renglón)<textarea name="cuentas" rows={3} defaultValue={(c?.cuentas ?? []).join("\n")} className={campo} placeholder="Ej. BBVA DARF terminación 1234" /></label>
               <label className={etiqueta}>Zonas VIP (separadas por coma)<input name="zonas_vip" defaultValue={(c?.zonas_vip ?? ["VIP"]).join(", ")} className={campo} /></label>
             </div>
-            {c?.fecha_limite_pago && <p className="text-xs text-texto-3">Los apartados se cobran hasta el {fechaLarga(c.fecha_limite_pago)} (cada orden puede tener la suya en Cobranza).</p>}
           </ActionForm>
         </fieldset>
       </Card>
@@ -56,7 +58,7 @@ export default async function PlanVenta({ params }: PageProps<"/panel/produccion
         <p className="mb-3 text-xs text-texto-3">Cuántos lugares ocupados (pagados, apartados y cortesías, todas las funciones) debe haber en cada corte. La alerta es el número debajo del cual el Resumen se pone en rojo.</p>
         <ul className="mb-3 flex flex-col gap-1.5 text-sm">
           {plan.metas.map((m) => (
-            <li key={m.fecha} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-1.5">
+            <li key={m.fecha} className="flex flex-wrap items-center justify-between gap-2 border-b border-linea pb-1.5">
               <span><b>{fechaLarga(m.fecha)}</b>: {m.meta} lugares{m.alerta ? ` · alerta abajo de ${m.alerta}` : ""}</span>
               {edita && <ActionForm inline action={quitarMetaSemana} hidden={{ ...h, fecha: m.fecha }} submit="Quitar" submitClass={chico} confirm="¿Quitar este corte?" />}
             </li>
@@ -93,7 +95,7 @@ export default async function PlanVenta({ params }: PageProps<"/panel/produccion
           ))}
         </ul>
         {edita && (
-          <div className="mt-3 border-t border-white/10 pt-3">
+          <div className="mt-3 border-t border-linea pt-3">
             <ActionForm inline action={guardarCanal} hidden={h} submit="Agregar canal" submitClass={chico}>
               <input name="nombre" required placeholder="Nuevo canal" aria-label="Nombre del canal nuevo" maxLength={60} className={`${campo} w-48`} />
               <input name="meta" type="number" min={0} placeholder="Meta" aria-label="Meta del canal nuevo" className={`${campo} w-24`} />

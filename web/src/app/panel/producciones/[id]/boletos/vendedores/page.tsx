@@ -20,7 +20,7 @@ import { deshacerPago, pagarComision } from "./actions";
 
 export const metadata: Metadata = { title: "Vendedores" };
 
-const small = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const small = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 // Vendedores de la obra: el elenco vende solo; aquí se activa a otras cuentas o externos.
 export default async function Vendedores({ params }: PageProps<"/panel/producciones/[id]/boletos/vendedores">) {
@@ -76,7 +76,7 @@ export default async function Vendedores({ params }: PageProps<"/panel/produccio
           desactivar a alguien, activar a otra cuenta o crear un vendedor externo. Cada quien ve sus ventas en Mi cuenta.
         </p>
         {error && <p className="text-sm text-[#ff8fa3]">{error.message}</p>}
-        <ul className="flex flex-col divide-y divide-white/10 text-sm">
+        <ul className="flex flex-col divide-y divide-linea text-sm">
           {rows.map((r) => (
             <li key={r.seller_id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <span>
@@ -130,7 +130,7 @@ export default async function Vendedores({ params }: PageProps<"/panel/produccio
           {corte ? " La venta ya cerró: estos son los montos finales." : ""}
         </p>
         {gestiona ? (
-          <div className="rounded-xl border border-white/10 p-3">
+          <div className="rounded-xl border border-linea p-3">
             <h3 className="mb-3 text-sm font-bold">Tabla de la obra</h3>
             <TramosComision pid={id} tramos={tramosObra} precio={precioEjemplo} submit="Guardar comisiones" />
           </div>
@@ -138,7 +138,7 @@ export default async function Vendedores({ params }: PageProps<"/panel/produccio
           <p className="text-sm">{tramosObra.length ? tramosObra.map(textoTramo).join(" · ") : "Esta obra no tiene comisiones."}</p>
         )}
         {gestiona && hayComision && rows.length > 0 && (
-          <ul className="flex flex-col divide-y divide-white/10 text-sm">
+          <ul className="flex flex-col divide-y divide-linea text-sm">
             {rows.map((r) => {
               const c = comisiones.get(r.seller_id);
               const propios = propiosDe(r.seller_id);

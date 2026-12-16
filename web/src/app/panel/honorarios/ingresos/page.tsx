@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Ingresos" };
 
 const pesos = (n: number) => `$${Number(n).toLocaleString("es-MX")}`;
 const mesCorto = (p: string) => mayus(new Date(`${p.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString("es-MX", { month: "short", timeZone: "UTC" }));
-const chico = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chico = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Honorarios · Ingresos (Diego 2026-11-20): atajo para ver, en cada taller con mensualidad, quién ya pagó y quién debe
 // (el mismo cálculo de la pestaña Adeudos de la obra), con ligas a su tabla de cuotas y a sus adeudos.
@@ -57,7 +57,7 @@ export default async function Ingresos() {
                     <p className="text-sm font-bold">Deben</p>
                     <ul className="flex flex-col text-sm">
                       {deben.map((f) => (
-                        <li key={f.user_id} className="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 py-1.5">
+                        <li key={f.user_id} className="flex flex-wrap items-center justify-between gap-2 border-b border-linea py-1.5">
                           <Link href={f.href} className="font-semibold hover:underline">{f.nombre}{f.sinCuenta && <span className="ml-1 text-xs font-normal text-texto-3">(sin cuenta)</span>}</Link>
                           <span className="text-texto-2">
                             {f.adeudo.meses.map((m) => `${mesCorto(m.periodo)}${m.vencido ? "" : " (aún a tiempo)"}`).join(", ")}{f.adeudo.inscripcion ? `${f.adeudo.meses.length ? " · " : ""}inscripción` : ""} · <b className="text-texto">{pesos(f.adeudo.total)}</b>

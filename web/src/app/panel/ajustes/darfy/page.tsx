@@ -18,7 +18,7 @@ const CATEGORIAS = [
   ["pagos", "Pagos"], ["lugar", "Lugar"], ["general", "General"],
 ] as const;
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(iso));
-const chip = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const chip = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 function FaqFields({ f, pregunta }: { f?: Faq; pregunta?: string }) {
   return (
@@ -67,7 +67,7 @@ export default async function DarfyAjustes({ searchParams }: PageProps<"/panel/a
 
   return (
     <>
-      <PanelTitle eyebrow="Sitio" title="DARFY">
+      <PanelTitle eyebrow="Sitio y marca" title="DARFY">
         Las preguntas frecuentes que contesta el asistente de la página. Las obras, funciones, precios y audiciones las toma solo de lo publicado.
         Si DARFY no sabe algo, ofrece WhatsApp o dejar datos (llegan a Contacto).
       </PanelTitle>
@@ -75,7 +75,7 @@ export default async function DarfyAjustes({ searchParams }: PageProps<"/panel/a
       <Card className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">Preguntas sin respuesta {pendientes.length > 0 && <span className="text-texto-3">({pendientes.length})</span>}</h2>
         {pendientes.length === 0 && <p className="text-sm text-texto-3">Por ahora DARFY ha sabido contestar todo.</p>}
-        <ul className="flex flex-col divide-y divide-white/10">
+        <ul className="flex flex-col divide-y divide-linea">
           {pendientes.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
               <span className="flex-1">{p.pregunta} <span className="text-texto-3">· {fecha(p.created_at)}</span></span>

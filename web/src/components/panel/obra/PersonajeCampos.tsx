@@ -4,7 +4,7 @@ import { useState } from "react";
 import { input } from "@/components/panel/ui";
 import { GENEROS, HABILIDADES, NIVELES, TESITURAS, type Categoria, type PersonajeFicha } from "@/lib/produccion-nueva-rules";
 
-const chip = "flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold has-[:checked]:border-lila has-[:checked]:bg-lila/15 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lila";
+const chip = "flex cursor-pointer items-center gap-1.5 rounded-full border border-linea-2 px-3 py-1.5 text-xs font-semibold has-[:checked]:border-lila has-[:checked]:bg-lila/15 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lila";
 const etiqueta = "flex flex-col gap-1.5 text-sm font-semibold";
 
 // Campos de un personaje o grupo de ensamble (0135). Sin canto, no se pide tesitura; en ensamble, cuántas personas.

@@ -29,7 +29,7 @@ export function CambiosPanel({ pid, cambios, publicar }: { pid: string; cambios:
           <p className="text-sm text-texto-3">No hay cambios pendientes: la página pública está al día.</p>
         ) : (
           <>
-            <ul className="flex flex-col divide-y divide-white/10 rounded-lg bg-sala">
+            <ul className="flex flex-col divide-y divide-linea rounded-lg bg-sala">
               {cambios.map((c) => (
                 <li key={c.seccion} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <span className="flex flex-col gap-1">

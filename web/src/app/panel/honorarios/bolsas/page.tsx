@@ -42,7 +42,7 @@ export default async function Bolsas() {
               <thead><tr className="text-left text-xs uppercase tracking-[0.1em] text-texto-3"><th className="py-2">Persona</th>{mensuales.map(({ o }) => <th key={o.production_id} className="text-right">{o.nombre}</th>)}</tr></thead>
               <tbody>
                 {personasNeto.map((p) => (
-                  <tr key={p} className="border-t border-white/10">
+                  <tr key={p} className="border-t border-linea">
                     <td className="py-1.5">{nombreDe(p)}</td>
                     {mensuales.map(({ o, r }) => {
                       const v = (r!.creativoPct * enBolsa(p, bolsaCreativa(o.production_id)) + (r!.compartida ? r!.compartidaPct * enBolsa(p, bolsaCompartida(r!.compartida)) : 0)) / 100;

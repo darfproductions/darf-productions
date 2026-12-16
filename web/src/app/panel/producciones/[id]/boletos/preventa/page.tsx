@@ -18,7 +18,7 @@ import { TAMANO_PREVENTA, type FormatoPreventa } from "@/lib/difusion-preventa-r
 
 export const metadata: Metadata = { title: "Preventa privada" };
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 type Fila = { id: string; codigo: string; nombre: string; max_personas: number | null; activo: boolean; created_at: string; personas: number; boletos: number; vendido: number };
 
 // Preventa privada (0123): códigos con liga para invitar; quien la usa compra antes que el Club Fan.

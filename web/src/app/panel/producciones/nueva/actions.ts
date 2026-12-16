@@ -40,6 +40,9 @@ export async function duplicateProduction(_p: NewState, f: FormData): Promise<Ne
     copiar_permisos: f.get("permisos") === "on",
   });
   if (error) return { ok: false, message: error.message };
+  // 0177: la copia queda en la misma empresa que la original.
+  const { data: orig } = await supabase.from("productions").select("empresa").eq("id", src).maybeSingle();
+  if (orig?.empresa && orig.empresa !== "productions") await supabase.from("productions").update({ empresa: orig.empresa }).eq("id", id);
   revalidatePath("/panel", "layout");
   redirect(`/panel/producciones/${id}/pagina`);
 }

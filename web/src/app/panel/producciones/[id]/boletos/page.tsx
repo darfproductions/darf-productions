@@ -123,7 +123,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
           <h2 className="titular text-xl">Órdenes</h2>
           <div className="flex flex-wrap gap-2 text-xs">
             {[["", "Todas"], ["pendiente", "Por aprobar"], ["aprobado", "Aprobadas"], ["rechazado", "Canceladas y vencidas"]].map(([v, l]) => (
-              <Link key={v} href={q("estado", v)} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === v ? "border-texto" : "border-white/20"}`}>{l}</Link>
+              <Link key={v} href={q("estado", v)} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === v ? "border-texto" : "border-linea-2"}`}>{l}</Link>
             ))}
           </div>
         </div>
@@ -132,7 +132,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
           {funcion && <input type="hidden" name="funcion" value={funcion} />}
           {estado && <input type="hidden" name="estado" value={estado} />}
           <input name="q" defaultValue={buscar} aria-label="Buscar por nombre o teléfono" placeholder="Buscar por nombre o teléfono" className="min-w-0 flex-1 rounded-lg bg-sala px-3 py-2 text-sm sm:max-w-xs" />
-          <button className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/50">Buscar</button>
+          <button className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50">Buscar</button>
           {buscar && <Link href={q("q", "")} className="self-center text-xs font-bold text-violeta-claro">Quitar búsqueda</Link>}
         </form>
         <form className="mt-2 flex flex-wrap items-center gap-2 px-5" role="search" aria-label="Buscar por código de venta">
@@ -141,10 +141,10 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
             <input name="codigo" defaultValue={restoCodigo(codigo)} aria-label="Código de venta (lo que va después de DARF-)" placeholder="A1B2C3"
               autoCapitalize="characters" autoComplete="off" spellCheck={false} className="min-w-0 flex-1 bg-transparent py-2 pr-3 font-mono uppercase" />
           </label>
-          <button className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/50">Buscar código</button>
+          <button className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50">Buscar código</button>
         </form>
         {codigo && <p className="mt-3 px-5 text-sm text-texto-2">Orden <b className="font-mono">{codigo}</b> · <Link href={`/panel/producciones/${id}/boletos`} className="font-bold text-violeta-claro">Ver todas</Link></p>}
-        <ul className="mt-3 divide-y divide-white/10">
+        <ul className="mt-3 divide-y divide-linea">
           {ordenes.map((o) => (
             <li key={o.id} className="flex flex-col gap-2 px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-2">

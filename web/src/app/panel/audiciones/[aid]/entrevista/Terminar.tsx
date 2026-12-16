@@ -45,7 +45,7 @@ export function Terminar({ aid, fase, faltan, personajes, personas }: {
   const cambiar = (id: string) => setLlamados((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <section aria-label="Terminar audiciones" className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-telon p-5">
+    <section aria-label="Terminar audiciones" className="flex flex-col gap-4 rounded-[18px] border border-linea bg-telon p-5">
       <div>
         <h2 className="titular text-xl">{enCallback ? "Terminar el callback" : "Terminar audiciones"}</h2>
         <p className="text-sm text-texto-2">{faltan ? `${faltan === 1 ? "Falta 1 persona" : `Faltan ${faltan} personas`} por pasar (de quienes ya llegaron).` : "Ya pasaron todos los que llegaron."} Cuando terminen, elige qué sigue.</p>
@@ -93,7 +93,7 @@ export function Terminar({ aid, fase, faltan, personajes, personas }: {
             <div className="flex flex-wrap gap-2">
               {([["hoy", "Hoy mismo"], ["otra_fecha", "Otra fecha"]] as const).map(([v, l]) => (
                 <button key={v} type="button" onClick={() => setCuando(v)} aria-pressed={cuando === v}
-                  className={`rounded-full border px-4 py-2 text-sm font-bold ${cuando === v ? "border-texto bg-texto text-sala" : "border-white/25"}`}>{l}</button>
+                  className={`rounded-full border px-4 py-2 text-sm font-bold ${cuando === v ? "border-texto bg-texto text-sala" : "border-linea-2"}`}>{l}</button>
               ))}
             </div>
             {cuando === "otra_fecha" && (
@@ -109,7 +109,7 @@ export function Terminar({ aid, fase, faltan, personajes, personas }: {
             <button type="button" disabled={pending} onClick={llamar} className="rounded-full bg-texto px-5 py-3 text-sm font-bold text-sala disabled:opacity-60">
               {pending ? "Un momento…" : `Llamar a callback (${llamados.size})`}
             </button>
-            <button type="button" disabled={pending} onClick={() => setPaso("inicio")} className="rounded-full border border-white/25 px-4 py-3 text-sm font-bold">Regresar</button>
+            <button type="button" disabled={pending} onClick={() => setPaso("inicio")} className="rounded-full border border-linea-2 px-4 py-3 text-sm font-bold">Regresar</button>
           </div>
         </div>
       )}

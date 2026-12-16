@@ -17,7 +17,7 @@ export function PantallaCompleta() {
   if (!puede) return null;
   return (
     <button type="button" onClick={() => (activa ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)}
-      className="rounded-full border border-white/25 px-4 py-2 text-xs font-bold hover:border-white/60">
+      className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/60">
       {activa ? "Salir de pantalla completa" : "Pantalla completa"}
     </button>
   );

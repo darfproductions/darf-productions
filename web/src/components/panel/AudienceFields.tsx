@@ -12,7 +12,7 @@ export function AudienceFields({ gente, pregunta = "¿Para quién es?" }: { gent
       <label className="flex items-center gap-2"><input type="radio" name="audiencia" value="personas" /> Solo estas personas:</label>
       <div className="ml-6 flex flex-wrap gap-2">
         {gente.map((g) => (
-          <label key={g.user_id} className="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs has-[:checked]:border-white">
+          <label key={g.user_id} className="flex items-center gap-2 rounded-full border border-linea-2 px-3 py-1 text-xs has-[:checked]:border-white">
             <input type="checkbox" name="personas" value={g.user_id} /> {g.nombre}
           </label>
         ))}

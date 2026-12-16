@@ -12,7 +12,7 @@ import { disenarMapa, type SeatMapResult } from "../actions";
 type Zona = { id: string; nombre: string };
 type Sel = { tipo: "bloque" | "forma"; id: string } | null;
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-50";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-50";
 const solid = "rounded-full bg-texto px-5 py-2.5 text-sm font-bold text-sala disabled:opacity-50";
 const lbl = "flex flex-col gap-1 text-xs font-semibold";
 
@@ -243,7 +243,7 @@ export function MapaEditor({ pid, inicial, zonas, colorOf, asientosActuales, con
           <div role="tablist" aria-label="Modo del editor" className="flex flex-wrap gap-2">
             {([["mover", "Mover y acomodar"], ["zonas", "Zonas y asientos"]] as const).map(([m, t]) => (
               <button key={m} type="button" role="tab" aria-selected={modo === m} onClick={() => { setModo(m); setMarcados(new Set()); }}
-                className={`rounded-full px-4 py-2 text-sm font-bold ${modo === m ? "bg-texto text-sala" : "border border-white/25"}`}>{t}</button>
+                className={`rounded-full px-4 py-2 text-sm font-bold ${modo === m ? "bg-texto text-sala" : "border border-linea-2"}`}>{t}</button>
             ))}
           </div>
           {modo === "zonas" && (
@@ -277,7 +277,7 @@ export function MapaEditor({ pid, inicial, zonas, colorOf, asientosActuales, con
             <button type="button" onClick={() => agregar("elipse")} className={ghost}>+ Redondo</button>
             <button type="button" onClick={() => setVista(encuadre(d, asientos, 60))} className={ghost}>Encuadrar</button>
           </div>
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-sala">
+          <div className="overflow-hidden rounded-2xl border border-linea bg-sala">
             <svg ref={svg} viewBox={`${vista.x} ${vista.y} ${vista.w} ${vista.h}`} className="block h-[60vh] w-full touch-none select-none"
               onPointerMove={mover} onPointerUp={soltar} onPointerCancel={soltar} onPointerDown={fondo} role="application" aria-label="Lienzo del mapa">
               {d.formas.map((f) => <FormaSvg key={f.id} f={f} activa={fig?.id === f.id} onPointerDown={empezar("forma", f.id)} />)}
@@ -415,13 +415,13 @@ export function MapaEditor({ pid, inicial, zonas, colorOf, asientosActuales, con
             <p className="text-texto-2">Toca un bloque o el escenario para cambiarlo. Arrástralo para moverlo.</p>
           )}
           {(bloque || fig) && (
-            <div className="flex flex-wrap gap-2 border-t border-white/10 pt-3">
+            <div className="flex flex-wrap gap-2 border-t border-linea pt-3">
               <button type="button" onClick={duplicar} className={ghost}>Duplicar</button>
               <button type="button" onClick={borrar} className={ghost}>Borrar</button>
             </div>
           )}
           {d.bloques.length > 0 && (
-            <div className="border-t border-white/10 pt-3">
+            <div className="border-t border-linea pt-3">
               <p className="mb-1 text-xs font-semibold text-texto-3">Bloques (en orden de numeración)</p>
               <ul className="flex flex-col gap-1">
                 {d.bloques.map((b) => (

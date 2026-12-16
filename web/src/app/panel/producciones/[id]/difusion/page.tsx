@@ -14,7 +14,7 @@ import { requirePanel } from "@/lib/permissions";
 
 export const metadata: Metadata = { title: "Difusión" };
 
-const pill = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50";
+const pill = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50";
 
 // Difusión (0111): diseños listos para redes (post 4:5 e historia 9:16) con los colores, el logo y la imagen
 // de ambiente de la obra, en el mismo estilo de la tarjeta del elenco.

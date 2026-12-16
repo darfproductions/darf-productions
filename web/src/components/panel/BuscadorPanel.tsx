@@ -23,8 +23,11 @@ export function BuscadorPanel({ atajos }: { atajos: Atajo[] }) {
     const tecla = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setAbierto(true); }
     };
+    // El botón "Buscar" de la barra del celular lo abre con este aviso.
+    const abrir = () => setAbierto(true);
     window.addEventListener("keydown", tecla);
-    return () => window.removeEventListener("keydown", tecla);
+    window.addEventListener("panel:buscar", abrir);
+    return () => { window.removeEventListener("keydown", tecla); window.removeEventListener("panel:buscar", abrir); };
   }, []);
 
   const locales = buscarAtajos(atajos, q);

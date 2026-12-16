@@ -76,13 +76,13 @@ export default async function Dinero({ params, searchParams }: PageProps<"/panel
       <nav aria-label="Qué pagos ver" className="flex flex-wrap gap-2 text-xs">
         {FILTROS.map(([v, l]) => {
           const p = new URLSearchParams({ ...(funcion && { funcion }), ...(v && { ver: v }) }).toString();
-          return <Link key={v} href={`${base}/dinero${p ? `?${p}` : ""}`} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === v ? "border-texto" : "border-white/20"}`}>{l}</Link>;
+          return <Link key={v} href={`${base}/dinero${p ? `?${p}` : ""}`} className={`rounded-full border px-3 py-1.5 font-semibold ${filtro === v ? "border-texto" : "border-linea-2"}`}>{l}</Link>;
         })}
         <a href={`${base}/exportar${funcion ? `?funcion=${funcion}` : ""}`} className="ml-auto self-center font-bold text-violeta-claro">Descargar órdenes (Excel)</a>
       </nav>
 
       <Card className="p-0 md:p-0">
-        <ul className="divide-y divide-white/10">
+        <ul className="divide-y divide-linea">
           {lista.map((o) => (
             <li key={o.id} className="flex flex-col gap-2 px-5 py-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
@@ -129,7 +129,7 @@ export default async function Dinero({ params, searchParams }: PageProps<"/panel
                 {dias.map((d) => {
                   const m = porDia.get(d)!;
                   return (
-                    <tr key={d} className="border-t border-white/10">
+                    <tr key={d} className="border-t border-linea">
                       <td className="py-1.5 pr-3">{fechaCorta(d)}</td>
                       {metodos.map((k) => <td key={k} className="py-1.5 pr-3 text-right">{m.get(k) ? pesos(m.get(k)!) : ""}</td>)}
                       <td className="py-1.5 text-right font-bold">{pesos([...m.values()].reduce((s, v) => s + v, 0))}</td>

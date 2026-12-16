@@ -18,3 +18,15 @@ export function DatoPagoPersona({ d }: { d: DatoPago | undefined }) {
     </span>
   );
 }
+
+// 0175: junto a un pago marcado, cómo se pagó y si falta que la persona lo confirme (efectivo) o avisó que no le llegó.
+export function EstadoPagoPersona({ metodo, pagado, recibido, noLlego }: { metodo: "transferencia" | "efectivo" | null; pagado: boolean; recibido: boolean; noLlego: string | null }) {
+  if (!pagado) return null;
+  return (
+    <>
+      {metodo && <span className="text-texto-3">{metodo === "efectivo" ? "En efectivo" : "Por transferencia"}</span>}
+      {noLlego !== null && !recibido && <span className="max-w-56 text-right font-bold text-[#ff8fa3]">Dice que no le llegó{noLlego ? `: “${noLlego}”` : ""}</span>}
+      {metodo === "efectivo" && !recibido && noLlego === null && <span className="font-bold text-aviso">Falta que confirme que lo recibió</span>}
+    </>
+  );
+}

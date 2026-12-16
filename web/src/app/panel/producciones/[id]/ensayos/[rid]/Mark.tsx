@@ -26,7 +26,7 @@ export function Mark({ pid, rid, uid, actual }: { pid: string; rid: string; uid:
     <span className="flex flex-wrap gap-1.5">
       {Object.entries(ASISTENCIA).map(([k, v]) => (
         <button key={k} type="button" disabled={pending} onClick={() => marcar(k)}
-          className={`rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-60 ${actual === k ? v.cls : "border border-white/20 text-texto-2 hover:border-white/50"}`}>
+          className={`rounded-full px-3 py-1.5 text-xs font-bold disabled:opacity-60 ${actual === k ? v.cls : "border border-linea-2 text-texto-2 hover:border-white/50"}`}>
           {v.label}
         </button>
       ))}

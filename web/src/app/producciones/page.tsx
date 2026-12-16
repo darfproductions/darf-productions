@@ -5,6 +5,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { ProductionCard } from "@/components/ProductionCard";
 import { agrupar, ETIQUETA_ESTADO, type EstadoPublico } from "@/lib/home-rules";
 import { getHomeData } from "@/lib/productions";
+import { getAcademyPublica } from "@/lib/academy";
 import { Icono } from "@/components/Icono";
 
 export const metadata: Metadata = { title: "Producciones" };
@@ -15,7 +16,7 @@ const FILTROS: (EstadoPublico | "todas")[] = ["todas", "cartelera", "proximament
 // escena en grande, lo que viene y el archivo, con filtros.
 export default async function ProduccionesPage({ searchParams }: PageProps<"/producciones">) {
   const sp = await searchParams;
-  const { productions, featured } = await getHomeData();
+  const [{ productions, featured, academy }, academyPublica] = await Promise.all([getHomeData(), getAcademyPublica()]);
   const g = agrupar(productions);
   // La obra destacada en el panel (la misma de la portada) va en grande; las demás, en tarjetas.
   const destacada = g.cartelera.find((p) => p.id === featured?.production.id) ?? g.cartelera[0];
@@ -47,6 +48,12 @@ export default async function ProduccionesPage({ searchParams }: PageProps<"/pro
         }
       >
         Elige una producción para ver sus funciones, zonas y precios, y comprar tus boletos.
+        {/* DARF Academy (0187): la liga sale cuando Academy ya está abierta al público. */}
+        {academyPublica && academy.length > 0 && (
+          <Link href="/academy" className="mt-3 flex w-fit items-center gap-2 font-bold text-[#FFB27A] hover:underline">
+            Ver funciones de DARF Academy <Icono nombre="flecha-der" />
+          </Link>
+        )}
       </PageHeading>
 
       <div className="mx-auto flex max-w-[1440px] flex-col gap-20 px-5 md:gap-24 md:px-16">

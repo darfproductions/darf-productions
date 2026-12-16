@@ -253,8 +253,8 @@ begin
   select telefono into tel from profiles where id = uid;
   select * into f from person_files where user_id = uid;
 
-  if coalesce(btrim(correo), '') = '' then cuenta_falta := cuenta_falta || 'Correo'; end if;
-  if coalesce(length(regexp_replace(coalesce(tel, ''), '\D', '', 'g')), 0) < 10 then cuenta_falta := cuenta_falta || 'WhatsApp'; end if;
+  if coalesce(btrim(correo), '') = '' then cuenta_falta := cuenta_falta || 'Correo'::text; end if;
+  if coalesce(length(regexp_replace(coalesce(tel, ''), '\D', '', 'g')), 0) < 10 then cuenta_falta := cuenta_falta || 'WhatsApp'::text; end if;
   pasos := pasos || jsonb_build_object('clave', 'cuenta', 'titulo', 'Tu cuenta', 'completo', cardinality(cuenta_falta) = 0, 'falta', cuenta_falta);
 
   exp_falta := expediente_falta(uid);

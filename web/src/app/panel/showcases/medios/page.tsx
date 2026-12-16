@@ -10,7 +10,7 @@ import { agregarFoto, agregarVideo, borrarMedia } from "../actions";
 
 export const metadata: Metadata = { title: "Showcases · Fotos y videos" };
 
-const ghost = "rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold hover:border-white/50 disabled:opacity-60";
 
 function Lista({ items }: { items: ShowcaseMedia[] }) {
   if (!items.length) return <p className="text-sm text-texto-3">Todavía no hay fotos ni videos aquí.</p>;

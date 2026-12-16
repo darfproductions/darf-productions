@@ -359,7 +359,7 @@ export function tabActiva(grupos: GrupoTabs[], sub: string): { grupo: GrupoObra 
 export type Section = { href: string; label: string };
 
 export type NavSection = {
-  id: "hoy" | "obras" | "personas" | "ventas" | "sitio" | "honorarios" | "ajustes";
+  id: "hoy" | "obras" | "academy" | "personas" | "ventas" | "eventos" | "sitio" | "nomina" | "honorarios" | "ajustes";
   label: string;
   /** A dónde lleva la sección (su primera subpestaña). */
   href: string;
@@ -397,6 +397,10 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
   if (hasAuditionAccess(a)) obras.push({ href: "/panel/audiciones", label: "Audiciones" });
   if (obras.length) out.push({ id: "obras", label: "Mis obras", href: obras[0].href, subs: obras, match: ["/panel/producciones", "/panel/audiciones"] });
   // Personas y Ajustes: cada subpestaña con su permiso de Casa DARF (0102).
+  // DARF Academy (0187): solo Casa DARF mientras se construye.
+  if (esCasa(a)) {
+    out.push({ id: "academy", label: "DARF Academy", href: "/panel/academy", subs: [{ href: "/panel/academy", label: "DARF Academy" }], match: ["/panel/academy"] });
+  }
   const personas: Section[] = [
     ...(casa(a, "casa.personas") ? [{ href: "/panel/personas", label: "Directorio" }, { href: "/panel/cumpleanos", label: "Cumpleaños" }] : []),
     // 0105: el equipo de la empresa es Casa DARF (Ajustes); aquí queda su portal (avisos, material, juntas).
@@ -413,7 +417,17 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
     const ventas: Section[] = [{ href: "/panel/ventas", label: "Ventas" }, ...(casa(a, "casa.reportes") ? [{ href: "/panel/reportes", label: "Reporte general" }] : [])];
     out.push({ id: "ventas", label: "Ventas", href: "/panel/ventas", subs: ventas, match: ["/panel/ventas", "/panel/reportes"] });
   }
-  // Sitio: lo que ve y pregunta el público de DARF, más los eventos y los showcases.
+  // Eventos y showcases: sección propia para encontrarlos sin pensar (antes vivían dentro de Sitio).
+  const eventos: Section[] = [
+    // Eventos (0081/0084): Director, Fan Zone, puerta o taquilla de una obra, o equipo de un evento.
+    ...(hasEventoAccess(a) ? [{ href: "/panel/eventos", label: "Eventos" }] : []),
+    // Showcases (0121): planes, página y solicitudes de DARF Showcase Shows.
+    ...(casa(a, "casa.showcases") ? [{ href: "/panel/showcases", label: "Showcases" }] : []),
+  ];
+  if (eventos.length) {
+    out.push({ id: "eventos", label: "Eventos y showcases", href: eventos[0].href, subs: eventos, match: ["/panel/eventos", "/panel/showcases"] });
+  }
+  // Sitio: lo que ve y pregunta el público de DARF.
   const sitio: Section[] = [
     ...(casa(a, "casa.sitio") ? [{ href: "/panel/ajustes/sitio", label: "Sitio" }] : []),
     // 0112: base de socios del Club Fan.
@@ -421,19 +435,20 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
     // Guías para redes de DARF (cómo unirte al Club Fan, cómo crear tu cuenta).
     ...(casa(a, "casa.sitio") || casa(a, "casa.club") ? [{ href: "/panel/ajustes/difusion", label: "Difusión DARF" }] : []),
     ...(casa(a, "casa.contacto") ? [{ href: "/panel/contacto", label: "Contacto" }, { href: "/panel/ajustes/darfy", label: "DARFY" }] : []),
-    // Eventos (0081/0084): Director, Fan Zone, puerta o taquilla de una obra, o equipo de un evento.
-    ...(hasEventoAccess(a) ? [{ href: "/panel/eventos", label: "Eventos" }] : []),
-    // Showcases (0121): planes, página y solicitudes de DARF Showcase Shows.
-    ...(casa(a, "casa.showcases") ? [{ href: "/panel/showcases", label: "Showcases" }] : []),
   ];
   if (sitio.length) {
     out.push({ id: "sitio", label: "Sitio", href: sitio[0].href, subs: sitio,
-      match: ["/panel/ajustes/sitio", "/panel/ajustes/club", "/panel/ajustes/difusion", "/panel/ajustes/darfy", "/panel/contacto", "/panel/eventos", "/panel/showcases"] });
+      match: ["/panel/ajustes/sitio", "/panel/ajustes/club", "/panel/ajustes/difusion", "/panel/ajustes/darfy", "/panel/contacto"] });
+  }
+  // Empleados y nómina (0177): personal de la empresa, Productions y Academy.
+  if (casa(a, "casa.nomina")) {
+    out.push({ id: "nomina", label: "Empleados y nómina", href: "/panel/nomina", subs: [{ href: "/panel/nomina", label: "Empleados y nómina" }], match: ["/panel/nomina"] });
   }
   // Honorarios (0149): solo las cabezas de DARF.
   if (a.isDirector || a.cabeza) {
     const hon: Section[] = [
-      { href: "/panel/honorarios/mes", label: "El mes" }, { href: "/panel/honorarios/ingresos", label: "Ingresos" }, { href: "/panel/honorarios/cierres", label: "Cierres de temporada" },
+      { href: "/panel/honorarios/mes", label: "El mes" }, { href: "/panel/honorarios/ingresos", label: "Ingresos" }, { href: "/panel/honorarios/pagos", label: "Lo que paga DARF" },
+      { href: "/panel/honorarios/cierres", label: "Cierres de temporada" },
       { href: "/panel/honorarios/reserva", label: "Reserva" }, { href: "/panel/honorarios", label: "Obras y reglas" },
       { href: "/panel/honorarios/compartidos", label: "Compartidos" }, { href: "/panel/honorarios/bolsas", label: "Bolsas y porcentajes" },
     ];

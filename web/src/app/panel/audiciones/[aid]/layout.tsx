@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { ESTADO_CONVOCATORIA, MODALIDAD } from "@/lib/audition-rules";
 import { requireAudition } from "@/lib/panel-auditions";
 import { createClient } from "@/lib/supabase/server";
 import { Etapas } from "./Etapas";
-import { Icono } from "@/components/Icono";
+import { BackLink } from "@/components/panel/ui";
 import { TabsBar } from "@/components/panel/PanelNav";
 import { OcultarEn } from "@/components/panel/OcultarEn";
 
@@ -37,9 +36,9 @@ export default async function AuditionLayout({ children, params }: LayoutProps<"
   return (
     <div className="flex flex-col gap-4">
       <div className="print:hidden">
-        <Link href={back} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> {a.productions?.nombre ? `Audiciones de ${a.productions.nombre}` : "Audiciones"}</Link>
-        <p className="mt-2 text-xs font-bold uppercase tracking-[0.2em] text-texto-3">{a.productions?.nombre ?? (a.permanente ? "Registro permanente" : "Convocatoria general")}{a.plantilla && !a.permanente ? ` · ${a.plantilla}` : ""}{a.modalidad !== "presencial" ? ` · ${MODALIDAD[a.modalidad]}` : ""}{a.solo_invitados ? " · por invitación" : ""}</p>
-        <p className="text-xl font-bold">{a.titulo} <span className="ml-2 text-sm font-normal text-texto-3">{ESTADO_CONVOCATORIA[a.estado]}</span></p>
+        <BackLink href={back}>{a.productions?.nombre ? `Audiciones de ${a.productions.nombre}` : "Audiciones"}</BackLink>
+        <p className="eyebrow mt-3">{a.productions?.nombre ?? (a.permanente ? "Registro permanente" : "Convocatoria general")}{a.plantilla && !a.permanente ? ` · ${a.plantilla}` : ""}{a.modalidad !== "presencial" ? ` · ${MODALIDAD[a.modalidad]}` : ""}{a.solo_invitados ? " · por invitación" : ""}</p>
+        <h1 className="titular mt-1 text-2xl md:text-3xl">{a.titulo} <span className="ml-1 align-middle text-sm font-normal normal-case tracking-normal text-texto-3">{ESTADO_CONVOCATORIA[a.estado]}</span></h1>
       </div>
       {votacion && <div className="contents print:hidden"><OcultarEn ruta={`${root}/en-vivo`}><Etapas aid={aid} fase={a.fase} conCallback={a.con_callback} gestiona={g} evalua={may("audiciones.evaluar")} armaCast={armaCast} /></OcultarEn></div>}
       <div className="contents print:hidden"><TabsBar label="Audición" links={links.map((l) => ({ href: `${root}${l.href}`, label: l.label }))} /></div>

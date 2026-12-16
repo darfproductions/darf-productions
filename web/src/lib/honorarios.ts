@@ -122,7 +122,11 @@ export const vigentesEn = (a: HonAsignacion[], fecha: string) => a.filter((x) =>
 export type PagoMes = { tabla: "cuenta" | "ficha"; id: string; production_id: string; alumno: string; nombre: string; periodo: string; fecha_pago: string; monto: number; recargo: number; perdonado: boolean };
 export type MesCerrado = { periodo: string; fondo_aplicado: boolean; total_pagado: number; reserva_mes: number; resultado: MesResultado; cerrado_por: string | null; cerrado_at: string };
 
-export type PersonaCerrada = { person_id: string; nombre: string; pago: number; bruto: number; partes: Parte[]; pagado_at: string | null; comprobante_path: string | null; recibido_at: string | null };
+export type PersonaCerrada = {
+  person_id: string; nombre: string; pago: number; bruto: number; partes: Parte[]; pagado_at: string | null; comprobante_path: string | null; recibido_at: string | null;
+  /** 0175 (opcionales mientras la base no la tenga). */
+  metodo?: "transferencia" | "efectivo" | null; no_llego_at?: string | null; no_llego_nota?: string | null;
+};
 
 /** "AAAA-MM" → primer día ("AAAA-MM-01"). */
 export const primerDia = (mes: string) => `${mes}-01`;
@@ -141,7 +145,7 @@ export async function getMes(mes: string) {
     supabase.from("hon_fondo_aprobaciones").select("user_id, aprobado_at").eq("periodo", periodo),
     supabase.rpc("hon_cabezas"),
     supabase.from("hon_meses").select("*").eq("periodo", periodo).maybeSingle(),
-    supabase.from("hon_mes_personas").select("person_id, nombre, pago, bruto, partes, pagado_at, comprobante_path, recibido_at").eq("periodo", periodo),
+    supabase.from("hon_mes_personas").select("*").eq("periodo", periodo),
     supabase.rpc("hon_fondo_aprobado", { p_periodo: periodo }),
   ]);
   const pagos = ((pagosRes.data ?? []) as PagoMes[]).map((p) => ({ ...p, monto: Number(p.monto), recargo: Number(p.recargo) }));
@@ -231,7 +235,7 @@ export async function getCierre(id: string) {
     supabase.from("hon_cierres").select("*").eq("id", id).maybeSingle(),
     supabase.from("hon_cierre_partidas").select("id, tipo, concepto, monto").eq("cierre_id", id).order("created_at"),
     getHonorarios(),
-    supabase.from("hon_cierre_personas").select("cierre_id, person_id, nombre, pago, bruto, partes, pagado_at, comprobante_path, recibido_at, folio").eq("cierre_id", id),
+    supabase.from("hon_cierre_personas").select("*").eq("cierre_id", id),
   ]);
   if (!c) return null;
   const cierre = c as CierreFila;

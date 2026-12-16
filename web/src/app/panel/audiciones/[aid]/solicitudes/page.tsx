@@ -122,7 +122,7 @@ export default async function Applications({ params, searchParams }: PageProps<"
           <h2 className="font-bold">{todas.filter(enRevision).length} {todas.filter(enRevision).length === 1 ? "solicitud en revisión" : "solicitudes en revisión"}</h2>
           <p className="text-sm text-texto-2">Revisa cada una: <b>Aprobar</b> la pasa a la lista de quienes audicionan; <b>Regresar</b> le avisa lo que tiene que corregir (con tu nota) y puede editarla aunque la inscripción ya haya cerrado.</p>
           <div className="flex flex-wrap items-center gap-2">
-            <Link href={q("estado", "inscrito")} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold">Ver las que están en revisión</Link>
+            <Link href={q("estado", "inscrito")} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Ver las que están en revisión</Link>
             {completasPorAprobar > 0 && (
               <ActionForm inline action={aprobarCompletas} hidden={{ aid }} confirm={`¿Aprobar ${completasPorAprobar} ${completasPorAprobar === 1 ? "solicitud que está completa" : "solicitudes que están completas"}? Pasan a la lista del día y les llega el aviso.`}
                 submit={`Aprobar las completas (${completasPorAprobar})`} submitClass="rounded-full bg-texto px-4 py-2 text-sm font-bold text-sala" />
@@ -144,13 +144,13 @@ export default async function Applications({ params, searchParams }: PageProps<"
         </Card>
       )}
       <div className="flex flex-wrap gap-2 text-xs">
-        <Link href={q("estado", "")} className={`rounded-full border px-3 py-1.5 font-semibold ${!estado ? "border-texto" : "border-white/20"}`}>Todas ({todas.length})</Link>
+        <Link href={q("estado", "")} className={`rounded-full border px-3 py-1.5 font-semibold ${!estado ? "border-texto" : "border-linea-2"}`}>Todas ({todas.length})</Link>
         {Object.entries(ESTADO_SOLICITUD).map(([k, v]) => conteo(k) > 0 && (
-          <Link key={k} href={q("estado", k)} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === k ? "border-texto" : "border-white/20"}`}>{v.label} ({conteo(k)})</Link>
+          <Link key={k} href={q("estado", k)} className={`rounded-full border px-3 py-1.5 font-semibold ${estado === k ? "border-texto" : "border-linea-2"}`}>{v.label} ({conteo(k)})</Link>
         ))}
         {(roles.data ?? []).length > 0 && <span className="mx-1 text-texto-3">·</span>}
         {(roles.data ?? []).map((r) => (
-          <Link key={r.id} href={q("rol", rol === r.id ? "" : r.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${rol === r.id ? "border-texto" : "border-white/20"}`}>{r.nombre}</Link>
+          <Link key={r.id} href={q("rol", rol === r.id ? "" : r.id)} className={`rounded-full border px-3 py-1.5 font-semibold ${rol === r.id ? "border-texto" : "border-linea-2"}`}>{r.nombre}</Link>
         ))}
       </div>
       {preguntaGrupo && <HorarioGrupo aid={aid} grupos={gruposHorario} horarios={horarios} conNumeros={todas.some((a) => a.numero !== null)} />}
@@ -159,8 +159,8 @@ export default async function Applications({ params, searchParams }: PageProps<"
       )}
       <div className="flex items-center justify-end gap-2 text-xs">
         <span className="text-texto-3">Ver como</span>
-        <Link href={q("vista", "")} className={`rounded-full border px-3 py-1.5 font-semibold ${vista === "tabla" ? "border-texto" : "border-white/20"}`}>Tabla</Link>
-        <Link href={q("vista", "tarjetas")} className={`rounded-full border px-3 py-1.5 font-semibold ${vista === "tarjetas" ? "border-texto" : "border-white/20"}`}>Tarjetas</Link>
+        <Link href={q("vista", "")} className={`rounded-full border px-3 py-1.5 font-semibold ${vista === "tabla" ? "border-texto" : "border-linea-2"}`}>Tabla</Link>
+        <Link href={q("vista", "tarjetas")} className={`rounded-full border px-3 py-1.5 font-semibold ${vista === "tarjetas" ? "border-texto" : "border-linea-2"}`}>Tarjetas</Link>
       </div>
       {vista === "tabla" && <div className="hidden md:block"><TablaSolicitudes aid={aid} filas={filas} columnas={columnas} /></div>}
       <ul className={`grid gap-3 lg:grid-cols-2 ${vista === "tabla" ? "md:hidden" : ""}`}>
@@ -181,7 +181,7 @@ export default async function Applications({ params, searchParams }: PageProps<"
                     ? <p className="text-aviso">Menor · tutor: {a.tutor_nombre} · <a href={`tel:${a.tutor_telefono}`} className="underline">{a.tutor_telefono}</a>{a.tutor_email ? ` · ${a.tutor_email}` : ""}</p>
                     : <p className="text-aviso">Menor · autorización por la escuela u organización</p>)}
                   {horarios.length > 0 && (!aud.elegir_horario || !a.audition_slots) && !a.checked_in_at && (
-                    <ActionForm inline action={setSlot} hidden={{ aid, app: a.id }} submit="Asignar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">
+                    <ActionForm inline action={setSlot} hidden={{ aid, app: a.id }} submit="Asignar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">
                       <select name="slot" defaultValue={a.slot_id ?? ""} className={`${input} py-1.5 text-xs`} aria-label="Horario">
                         <option value="">Sin horario</option>
                         {horarios.map((hs) => <option key={hs.id} value={hs.id}>{formatSlot(hs.inicia)}</option>)}
@@ -230,7 +230,7 @@ export default async function Applications({ params, searchParams }: PageProps<"
                     <a href={ligaWhatsApp(telWa(a), mensajeAprobada(a.nombre, titulo, `${sitio}/cuenta`))!} target="_blank" rel="noreferrer"
                       className="self-start text-xs font-bold text-[#25d366]">Avisarle por WhatsApp que fue aprobada <Icono nombre="externo" /></a>
                   )}
-                  <ActionForm inline action={setApplicationEstado} hidden={{ aid, app: a.id }} submit="Guardar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">
+                  <ActionForm inline action={setApplicationEstado} hidden={{ aid, app: a.id }} submit="Guardar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">
                     <select name="estado" defaultValue={a.estado} className={`${input} py-1.5 text-xs`} aria-label="Decisión">
                       {[...new Set([a.estado, ...DECISIONES])].map((e) => <option key={e} value={e}>{ESTADO_SOLICITUD[e]?.label ?? e}</option>)}
                     </select>

@@ -20,7 +20,7 @@ function ObrasCheck({ obras, marcadas }: { obras: HonObra[]; marcadas: string[] 
     <fieldset className="flex flex-wrap gap-2">
       <legend className="mb-1 text-sm font-semibold">Entre qué obras</legend>
       {obras.map((o) => (
-        <label key={o.production_id} className="flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-sm">
+        <label key={o.production_id} className="flex items-center gap-2 rounded-full border border-linea-2 px-3 py-1.5 text-sm">
           <input type="checkbox" name="obras" value={o.production_id} defaultChecked={marcadas.includes(o.production_id)} /> {o.nombre}{o.activa ? "" : " (cerrada)"}
         </label>
       ))}

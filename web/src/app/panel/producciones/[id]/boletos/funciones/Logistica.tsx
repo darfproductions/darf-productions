@@ -3,7 +3,7 @@ import { Card, input } from "@/components/panel/ui";
 import { ACCESO_TARDIO_OMISION, GRUPOS_LLAMADO, LOGISTICA_OMISION, aQuienLlama, type Llamado, type Logistica } from "@/lib/logistica-rules";
 import { deleteLlamado, saveLlamado, saveLogistica } from "./actions";
 
-const ghost = "rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60";
+const ghost = "rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50 disabled:opacity-60";
 const lbl = "flex flex-col gap-1.5 text-sm font-semibold";
 const antes = (m: number) => [Math.floor(m / 60) ? `${Math.floor(m / 60)} h` : null, m % 60 ? `${m % 60} min` : null].filter(Boolean).join(" ") || "a la hora";
 
@@ -70,7 +70,7 @@ export function LlamadosObra({ pid, llamados }: { pid: string; llamados: Llamado
         <p className="text-sm text-texto-2">A qué hora llega cada quien antes de la función. Cada función crea sus llamados solos y salen en Ensayos y en el portal de cada quien: se checan con el gafete, cuentan retardos y faltas, y se puede pedir llegada tarde. Si mueves la función, se mueven; los que ya tienen asistencia o moviste a mano se quedan.</p>
       </div>
       {llamados.length > 0 && (
-        <ul className="flex flex-col divide-y divide-white/10">
+        <ul className="flex flex-col divide-y divide-linea">
           {llamados.map((l, i) => (
             <li key={l.id} className="py-2">
               <details className="group">

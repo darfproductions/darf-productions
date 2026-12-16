@@ -58,14 +58,14 @@ export function TablaSolicitudes({ aid, filas, columnas }: { aid: string; filas:
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-telon-2 p-3 text-sm">
         <span className="font-semibold">{sel.size ? `${sel.size} ${sel.size === 1 ? "seleccionada" : "seleccionadas"}` : "Palomea solicitudes para actuar en lote"}</span>
         <button type="button" disabled={pending || !sel.size} onClick={() => accion("aprobar")} className="rounded-full bg-[#22c55e] px-3 py-1.5 text-xs font-bold text-[#052e16] disabled:opacity-40">Aprobar</button>
-        <button type="button" disabled={pending || !sel.size} onClick={() => accion("completar")} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold disabled:opacity-40">Pedir que completen</button>
+        <button type="button" disabled={pending || !sel.size} onClick={() => accion("completar")} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold disabled:opacity-40">Pedir que completen</button>
         <span className="flex min-w-0 flex-1 items-center gap-2">
           <input className={`${input} min-w-0 flex-1 py-1.5 text-xs`} value={nota} onChange={(e) => setNota(e.target.value)} maxLength={500} placeholder="Nota para regresar (ej. Falta la foto de cuerpo completo)" aria-label="Nota para regresar" />
           <button type="button" disabled={pending || !sel.size} onClick={() => accion("regresar")} className="rounded-full border border-aviso/60 px-3 py-1.5 text-xs font-bold text-aviso disabled:opacity-40">Regresar con nota</button>
         </span>
         {msg && <span role="status" className={`w-full text-xs font-semibold ${msg.ok ? "text-exito" : "text-aviso"}`}>{msg.texto}</span>}
       </div>
-      <div className="overflow-x-auto rounded-xl border border-white/10">
+      <div className="overflow-x-auto rounded-xl border border-linea">
         <table className="w-full text-sm">
           <thead className="bg-telon-2 text-left text-xs uppercase tracking-wide text-texto-3">
             <tr>
@@ -81,7 +81,7 @@ export function TablaSolicitudes({ aid, filas, columnas }: { aid: string; filas:
           </thead>
           <tbody>
             {lista.map((f) => (
-              <tr key={f.id} className={`border-t border-white/10 ${sel.has(f.id) ? "bg-lila/10" : "hover:bg-white/5"}`}>
+              <tr key={f.id} className={`border-t border-linea ${sel.has(f.id) ? "bg-lila/10" : "hover:bg-white/5"}`}>
                 <td className="px-2 py-2"><input type="checkbox" checked={sel.has(f.id)} onChange={() => toggle(f.id)} aria-label={`Seleccionar a ${f.nombre}`} /></td>
                 {cols.map((c) => (
                   <td key={c.k} className="px-2 py-2 align-top">

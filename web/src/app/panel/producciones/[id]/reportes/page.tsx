@@ -98,7 +98,7 @@ export default async function Reportes({ params }: PageProps<"/panel/produccione
           </div>
           <div>
             <h3 className="mb-2 font-bold">Por función</h3>
-            <ul className="flex flex-col divide-y divide-white/10 text-sm">
+            <ul className="flex flex-col divide-y divide-linea text-sm">
               {funciones.map((f) => {
                 const v = s.porFuncion.get(f.id);
                 return (
@@ -116,7 +116,7 @@ export default async function Reportes({ params }: PageProps<"/panel/produccione
           <div>
             <h3 className="mb-2 font-bold">Códigos de descuento usados</h3>
             {descuentos.length ? (
-              <ul className="flex flex-col divide-y divide-white/10 text-sm">
+              <ul className="flex flex-col divide-y divide-linea text-sm">
                 {descuentos.map((d) => (
                   <li key={d.codigo} className="flex flex-wrap justify-between gap-2 py-2">
                     <b>{d.codigo}</b>
@@ -129,7 +129,7 @@ export default async function Reportes({ params }: PageProps<"/panel/produccione
           <div>
             <h3 className="mb-2 font-bold">Ranking de vendedores</h3>
             {vendedores.length ? (
-              <ol className="flex flex-col divide-y divide-white/10 text-sm">
+              <ol className="flex flex-col divide-y divide-linea text-sm">
                 {vendedores.map((v, i) => (
                   <li key={v.seller_id} className="flex flex-wrap justify-between gap-2 py-2">
                     <span className="flex items-center gap-2"><span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-black ${podio(i)}`}>{i + 1}</span><span><b>{v.nombre}</b> <span className="text-texto-3">· {TIPO_VENDEDOR[v.tipo]} · {v.codigo}</span></span></span>
@@ -151,7 +151,7 @@ export default async function Reportes({ params }: PageProps<"/panel/produccione
             <Stat k="Inscripciones" v={pesos(rec.inscripciones)} />
           </div>
           {rec.meses.length > 0 && (
-            <ul className="flex flex-col divide-y divide-white/10 text-sm">
+            <ul className="flex flex-col divide-y divide-linea text-sm">
               {rec.meses.map((m) => (
                 <li key={m.mes} className="flex justify-between gap-2 py-2">
                   <span>{mayus(mesNombre(m.mes))}</span>
@@ -175,7 +175,7 @@ export default async function Reportes({ params }: PageProps<"/panel/produccione
           </div>
           <h3 className="font-bold">Por debajo de 80 %</h3>
           {bajas.length ? (
-            <ul className="flex flex-col divide-y divide-white/10 text-sm">
+            <ul className="flex flex-col divide-y divide-linea text-sm">
               {bajas.map((b) => (
                 <li key={b.user_id} className="flex justify-between gap-2 py-2">
                   <span>{nombres.get(b.user_id) ?? "Integrante"}</span>

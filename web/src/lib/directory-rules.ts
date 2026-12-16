@@ -1,7 +1,7 @@
 // Directorio de Personas (Bloque 2): une Talento (fichas de persona, 0042) y Usuarios (cuentas, 0031)
 // en una sola lista. Funciones puras: directory-rules.test.ts.
 
-export type FichaPersona = { id: string; profile_id: string | null; nombre: string; email: string | null; obras: string[]; creditos: number };
+export type FichaPersona = { id: string; profile_id: string | null; nombre: string; email: string | null; obras: string[]; creditos: number; equipo?: boolean; elenco?: boolean };
 export type CuentaUsuario = { id: string; email: string; nombre: string | null; rol: "fan" | "staff" | "admin" };
 
 export type FiltroDirectorio = "todos" | "elenco" | "equipo" | "sin-cuenta" | "vacias";
@@ -28,6 +28,10 @@ export type FilaDirectorio = {
   fichaHref: string;
   /** Cuenta vacía que se puede borrar (0111). */
   vacia: boolean;
+  /** 0176: créditos de equipo (creativo, producción, crew, técnico) o acceso a una obra con puesto de equipo. */
+  equipo: boolean;
+  /** 0176: créditos de reparto o ensamble. */
+  elenco: boolean;
 };
 
 const norm = (t: string) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -38,7 +42,7 @@ export function filtroValido(v: unknown): FiltroDirectorio {
 
 /** Una fila por persona: la ficha y su cuenta juntas; las cuentas sin ficha también aparecen.
  *  `casa`: puestos de Casa DARF por cuenta (solo los ve el admin). `vacias`: cuentas que se pueden borrar. */
-export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[], filtro: FiltroDirectorio = "todos", casa: Record<string, string[]> = {}, vacias: Set<string> = new Set()): FilaDirectorio[] {
+export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[], filtro: FiltroDirectorio = "todos", casa: Record<string, string[]> = {}, vacias: Set<string> = new Set(), equipos: Set<string> = new Set()): FilaDirectorio[] {
   const porCuenta = new Map(cuentas.map((c) => [c.id, c]));
   const usadas = new Set<string>();
   const filas: FilaDirectorio[] = fichas.map((f) => {
@@ -56,6 +60,8 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
       creditos: f.creditos,
       fichaHref: f.profile_id ? `/panel/talento/${f.profile_id}` : `/panel/talento/p/${f.id}`,
       vacia: false,
+      equipo: !!f.equipo || (!!f.profile_id && equipos.has(f.profile_id)),
+      elenco: !!f.elenco,
     };
   });
   for (const c of cuentas) {
@@ -72,6 +78,8 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
       creditos: 0,
       fichaHref: `/panel/talento/${c.id}`,
       vacia: vacias.has(c.id),
+      equipo: equipos.has(c.id),
+      elenco: false,
     });
   }
   return filas
@@ -83,4 +91,51 @@ export function unirDirectorio(fichas: FichaPersona[], cuentas: CuentaUsuario[],
       return true;
     })
     .sort((a, b) => norm(a.nombre).localeCompare(norm(b.nombre)));
+}
+
+export type ListaDirectorio = "casa" | "empresa" | "equipo" | "elenco" | "inactivos" | "cuentas";
+export const LISTAS: { id: ListaDirectorio; titulo: string; ayuda: string }[] = [
+  { id: "casa", titulo: "Casa DARF", ayuda: "Quienes tienen un puesto en Casa DARF. Los ve toda la empresa." },
+  { id: "empresa", titulo: "Empleados de DARF", ayuda: "Personal de DARF Productions y DARF Academy (no de una obra). Se dan de alta en Empleados y nómina." },
+  { id: "equipo", titulo: "Producción, staff y maestros", ayuda: "Quienes hoy están en el equipo de una obra o taller vigente: creativos, producción, crew, técnicos y quien tiene un puesto." },
+  { id: "elenco", titulo: "Elenco", ayuda: "Quienes hoy están en el reparto o ensamble de una obra o taller vigente." },
+  { id: "inactivos", titulo: "Inactivos", ayuda: "Estuvieron en alguna obra pero ahora no están en nada. Sus créditos se conservan; si entran a una obra nueva, salen solos en su lista." },
+  { id: "cuentas", titulo: "Demás cuentas", ayuda: "Todas las demás cuentas: público, compradores de boletos y registros." },
+];
+
+/** Lo que cada quien hace hoy en obras vigentes (0185), por ficha y por cuenta. */
+export type Activos = { equipo: { personas: Set<string>; cuentas: Set<string> }; elenco: { personas: Set<string>; cuentas: Set<string> } };
+
+/** Arma `Activos` con lo que regresa directorio_activos. */
+export function armarActivos(xs: { person_id: string | null; user_id: string | null; tipo: string }[]): Activos {
+  const r: Activos = { equipo: { personas: new Set(), cuentas: new Set() }, elenco: { personas: new Set(), cuentas: new Set() } };
+  for (const x of xs) {
+    const g = x.tipo === "elenco" ? r.elenco : r.equipo;
+    if (x.person_id) g.personas.add(x.person_id);
+    if (x.user_id) g.cuentas.add(x.user_id);
+  }
+  return r;
+}
+
+/** Reparte el directorio en listas. 0185: cada quien sale en la lista de lo que hace HOY en obras vigentes (si hace
+ *  dos cosas, en las dos). Quien estuvo en obras pero hoy no está en nada (ni Casa DARF ni empleado) va a "Inactivos".
+ *  "Demás cuentas": quienes nunca han estado en una obra. Sin `activos` (si falla la consulta) se usa el historial. */
+export function listasDirectorio(filas: FilaDirectorio[], empleados: Set<string> = new Set(), activos?: Activos): Record<ListaDirectorio, FilaDirectorio[]> {
+  const r: Record<ListaDirectorio, FilaDirectorio[]> = { casa: [], empresa: [], equipo: [], elenco: [], inactivos: [], cuentas: [] };
+  const en = (g: Activos["equipo"], f: FilaDirectorio) => (!!f.personId && g.personas.has(f.personId)) || (!!f.userId && g.cuentas.has(f.userId));
+  for (const f of filas) {
+    const enCasa = f.casa.length > 0;
+    const enEmpresa = !!f.userId && empleados.has(f.userId);
+    const equipoHoy = activos ? en(activos.equipo, f) : f.equipo;
+    const elencoHoy = activos ? en(activos.elenco, f) : f.elenco;
+    const historial = f.equipo || f.elenco;
+    if (enCasa) r.casa.push(f);
+    if (enEmpresa) r.empresa.push(f);
+    if (equipoHoy) r.equipo.push(f);
+    if (elencoHoy) r.elenco.push(f);
+    const algoHoy = enCasa || enEmpresa || equipoHoy || elencoHoy;
+    if (!algoHoy && historial) r.inactivos.push(f);
+    if (!algoHoy && !historial) r.cuentas.push(f);
+  }
+  return r;
 }

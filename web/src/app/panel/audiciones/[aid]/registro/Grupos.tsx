@@ -49,14 +49,14 @@ export function GruposTurno({ aid, personas, abierto = false, titulo = "Pasan en
         <div className="mt-3 flex flex-col gap-3">
           <p className="text-sm text-texto-2">Cada quien conserva su número y los jueces califican a cada uno por separado; con un solo <b>SIGUIENTE</b> entra todo el grupo.</p>
           {armados.length > 0 && (
-            <div className="flex flex-col gap-2 rounded-xl border border-white/15 p-3">
+            <div className="flex flex-col gap-2 rounded-xl border border-linea-2 p-3">
               <p className="text-sm font-bold">Grupos armados ({armados.length}) <span className="font-normal text-texto-3">pasan en el mismo turno</span></p>
               <ul className="flex flex-col gap-2">
                 {armados.map((g) => (
                   <li key={g[0].grupo} className="flex flex-col gap-2 rounded-lg bg-sala px-3 py-2 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <b>Turno {g[0].numero ?? "—"} · {g.length} personas</b>
-                      <button type="button" disabled={pending} onClick={() => separarTodos(g)} className="rounded-full border border-white/25 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-50">Separar todo el grupo</button>
+                      <button type="button" disabled={pending} onClick={() => separarTodos(g)} className="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-50">Separar todo el grupo</button>
                     </div>
                     <ul className="flex flex-col gap-1">
                       {g.map((x) => (
@@ -83,7 +83,7 @@ export function GruposTurno({ aid, personas, abierto = false, titulo = "Pasan en
                     </span>
                     <span className="flex gap-1.5">
                       <button type="button" disabled={pending} onClick={() => juntar(g.ids)} className="rounded-full bg-texto px-3 py-1.5 text-xs font-bold text-sala disabled:opacity-50">Juntar</button>
-                      <button type="button" onClick={() => setDescartados((s) => new Set(s).add(g.ids.join("|")))} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">No</button>
+                      <button type="button" onClick={() => setDescartados((s) => new Set(s).add(g.ids.join("|")))} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">No</button>
                     </span>
                   </li>
                 ))}
@@ -121,7 +121,7 @@ export function Separar({ aid, app, nombre }: { aid: string; app: string; nombre
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <button type="button" disabled={pending} className="rounded-full border border-white/25 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-60"
+    <button type="button" disabled={pending} className="rounded-full border border-linea-2 px-3 py-1 text-xs font-bold hover:border-white/60 disabled:opacity-60"
       onClick={() => start(async () => {
         if (!confirm(`¿Sacar a ${nombre} de su grupo? Pasará en su propio turno.`)) return;
         const r = await separarTurno(aid, app);

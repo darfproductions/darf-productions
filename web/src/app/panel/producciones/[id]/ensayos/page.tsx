@@ -67,11 +67,11 @@ export default async function Ensayos({ params, searchParams }: PageProps<"/pane
       </span>
       <span className="flex items-center gap-2">
         {r.sin_asistencia
-          ? <Link href={`/panel/producciones/${id}/ensayos/${r.id}`} className="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold">Ver</Link>
+          ? <Link href={`/panel/producciones/${id}/ensayos/${r.id}`} className="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold">Ver</Link>
           : <Link href={`/panel/producciones/${id}/ensayos/${r.id}`} className="rounded-full bg-texto px-3 py-1.5 text-xs font-bold text-sala">Asistencia</Link>}
         <ActionForm inline action={setRehearsalEstado} hidden={{ ...h, id: r.id, estado: r.estado === "cancelado" ? "programado" : "cancelado" }}
           confirm={r.estado === "cancelado" ? "¿Reactivar este ensayo?" : "¿Cancelar este ensayo? Los citados lo verán cancelado."}
-          submit={r.estado === "cancelado" ? "Reactivar" : "Cancelar"} submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold" />
+          submit={r.estado === "cancelado" ? "Reactivar" : "Cancelar"} submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />
         {r.serie_id && r.estado !== "cancelado" && r.inicia >= ahora && (
           <ActionForm inline action={cancelSeries} hidden={{ ...h, serie: r.serie_id, desde: r.inicia }}
             confirm="¿Cancelar este ensayo y todos los siguientes de la serie?" submit="Cancelar serie" submitClass="rounded-full border border-[#ff8fa3]/50 px-3 py-1.5 text-xs font-bold text-[#ff8fa3]" />
@@ -103,10 +103,10 @@ export default async function Ensayos({ params, searchParams }: PageProps<"/pane
                 <textarea className={`${input} min-h-16 sm:col-span-2`} name="notas" placeholder="Notas: qué traer, escenas que se verán…" />
               </div>
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="sin_asistencia" className="mt-1" /> <span><b>No se toma asistencia</b> <span className="text-xs text-texto-3">(sale en Mi cuenta y en los calendarios, pero nadie pasa lista ni cuenta faltas)</span></span></label>
-              <fieldset className="flex flex-col gap-2 rounded-xl border border-white/10 p-3 text-sm">
+              <fieldset className="flex flex-col gap-2 rounded-xl border border-linea p-3 text-sm">
                 <label className="flex items-center gap-2 font-semibold"><input type="checkbox" name="repetir" /> Repetir (se crean solos)</label>
                 <div className="flex flex-wrap gap-2">
-                  {DIAS.map((d, i) => <label key={d} className="flex items-center gap-1 rounded-full border border-white/20 px-2.5 py-1 text-xs has-[:checked]:border-white"><input type="checkbox" name="dias" value={i} /> {d}</label>)}
+                  {DIAS.map((d, i) => <label key={d} className="flex items-center gap-1 rounded-full border border-linea-2 px-2.5 py-1 text-xs has-[:checked]:border-white"><input type="checkbox" name="dias" value={i} /> {d}</label>)}
                 </div>
                 <label className="flex flex-wrap items-center gap-2 text-xs font-semibold">Desde la fecha de arriba hasta el <input className={`${input} py-1.5`} type="date" name="hasta" /></label>
                 <p className="text-xs text-texto-3">Ejemplo: todos los sábados de 9:00 a 14:00 del 1 de noviembre al 28 de febrero. Máximo 120 ensayos por serie.</p>
@@ -120,7 +120,7 @@ export default async function Ensayos({ params, searchParams }: PageProps<"/pane
                 <label className="flex items-center gap-2"><input type="radio" name="convocatoria" value="personas" /> Solo estas personas:</label>
                 <div className="ml-6 flex flex-wrap gap-2">
                   {gente.map((g) => (
-                    <label key={g.user_id} className="flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-xs has-[:checked]:border-white">
+                    <label key={g.user_id} className="flex items-center gap-2 rounded-full border border-linea-2 px-3 py-1 text-xs has-[:checked]:border-white">
                       <input type="checkbox" name="personas" value={g.user_id} /> {g.nombre}
                     </label>
                   ))}
@@ -147,7 +147,7 @@ export default async function Ensayos({ params, searchParams }: PageProps<"/pane
             <thead className="text-left text-xs uppercase tracking-[0.12em] text-texto-3">
               <tr>{["Persona", "Asistencia", "Presente", "Retardos", "Faltas", "Justificadas"].map((t) => <th key={t} className="px-4 py-2">{t}</th>)}</tr>
             </thead>
-            <tbody className="divide-y divide-white/10">
+            <tbody className="divide-y divide-linea">
               {[...gente, ...equipo.filter((x) => !gente.some((g) => g.user_id === x.user_id) && sumDe(x.user_id))].map((g) => {
                 const s = sumDe(g.user_id) ?? { presentes: 0, retardos: 0, faltas: 0, justificadas: 0 };
                 const pct = porcentaje(s);

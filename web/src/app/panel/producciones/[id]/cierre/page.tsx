@@ -23,7 +23,7 @@ function Reactivar({ id }: { id: string }) {
     <Card className="print:hidden">
       <h2 className="titular mb-2 text-xl">Reactivar producción</h2>
       <p className="mb-3 text-sm text-texto-2">Vuelve a poner la obra como publicada (Próximamente) y regresan todas las pestañas del panel. No reactiva la venta ni a los integrantes; eso se hace a mano.</p>
-      <ActionForm action={reopenSeason} hidden={{ pid: id }} confirm="¿Reactivar esta producción?" submit="Reactivar producción" submitClass="rounded-full border border-white/30 px-4 py-2 text-sm font-bold" />
+      <ActionForm action={reopenSeason} hidden={{ pid: id }} confirm="¿Reactivar esta producción?" submit="Reactivar producción" submitClass="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold" />
     </Card>
   );
 }
@@ -72,7 +72,7 @@ export default async function Cierre({ params }: PageProps<"/panel/producciones/
     <div className="flex flex-col gap-4">
       <Card className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p className="text-sm text-texto-2">Los números de la temporada (y el resumen que quedará si cierras hoy, para imprimir) están en Reportes.</p>
-        <Link href={`/panel/producciones/${id}/reportes#temporada`} className="rounded-full border border-white/25 px-4 py-2 text-sm font-bold hover:border-white/50">Ver en Reportes</Link>
+        <Link href={`/panel/producciones/${id}/reportes#temporada`} className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold hover:border-white/50">Ver en Reportes</Link>
       </Card>
 
       {revisar && (

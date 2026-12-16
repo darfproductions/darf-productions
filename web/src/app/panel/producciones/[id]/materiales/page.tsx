@@ -46,7 +46,7 @@ export default async function Materiales({ params }: PageProps<"/panel/produccio
                     {m.descripcion && <span className="block text-xs text-texto-2">{m.descripcion}</span>}
                     <span className="block text-xs text-texto-3">Para: {audienceLabel(m, nombres)}</span>
                   </span>
-                  {gestiona && <ActionForm inline action={removeMaterial} hidden={{ pid: id, id: m.id }} confirm={`¿Quitar “${m.titulo}”?${m.archivo_path ? " Se borra el archivo." : ""}`} submit="Quitar" submitClass="rounded-full border border-white/25 px-3 py-1.5 text-xs font-bold" />}
+                  {gestiona && <ActionForm inline action={removeMaterial} hidden={{ pid: id, id: m.id }} confirm={`¿Quitar “${m.titulo}”?${m.archivo_path ? " Se borra el archivo." : ""}`} submit="Quitar" submitClass="rounded-full border border-linea-2 px-3 py-1.5 text-xs font-bold" />}
                 </li>
               );
             })}

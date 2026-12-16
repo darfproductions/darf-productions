@@ -55,7 +55,7 @@ export function FanzoneForm({ pid }: { pid: string }) {
       <input type="hidden" name="pid" value={pid} />
       <div className="flex flex-wrap gap-2">
         {(Object.keys(FAN_TIPOS) as FanTipo[]).map((t) => (
-          <label key={t} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-semibold ${tipo === t ? "border-texto bg-white/10" : "border-white/20"}`}>
+          <label key={t} className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-semibold ${tipo === t ? "border-texto bg-white/10" : "border-linea-2"}`}>
             <input type="radio" name="tipo" value={t} checked={tipo === t} onChange={() => setTipo(t)} className="sr-only" />
             <Icono nombre={FAN_TIPOS[t].icono} /> {FAN_TIPOS[t].label}
           </label>

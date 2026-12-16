@@ -57,7 +57,7 @@ export default async function Asistente({ params, searchParams }: PageProps<"/pa
   return (
     <div className="flex flex-col gap-4">
       <Card className="flex flex-col gap-3">
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-lila">Nueva producción · paso {paso} de 5</p>
+        <p className="eyebrow">Nueva obra · paso {paso} de 5</p>
         <ol className="grid grid-cols-5 gap-1.5">
           {PASOS.map((x) => (
             <li key={x.n}>

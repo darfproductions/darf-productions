@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAudition } from "./actions";
 import { Icono } from "@/components/Icono";
 
-const card = "flex cursor-pointer gap-2 rounded-xl border border-white/15 p-3 text-sm has-[:checked]:border-white has-[:checked]:bg-white/5";
+const card = "flex cursor-pointer gap-2 rounded-xl border border-linea-2 p-3 text-sm has-[:checked]:border-white has-[:checked]:bg-white/5";
 
 function Opcion({ value, label, descripcion, checked }: { value: string; label: string; descripcion: string; checked?: boolean }) {
   return (

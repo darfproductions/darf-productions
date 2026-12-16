@@ -78,7 +78,7 @@ export default async function Preguntas({ params }: PageProps<"/panel/produccion
             </li>
           ))}
         </ul>
-        <details className="rounded-xl border border-dashed border-white/20 p-4">
+        <details className="rounded-xl border border-dashed border-linea-2 p-4">
           <summary className="cursor-pointer text-sm font-bold">Agregar una pregunta</summary>
           <div className="mt-3">
             <ActionForm action={guardarPropia} hidden={{ pid: id }} submit="Agregar">

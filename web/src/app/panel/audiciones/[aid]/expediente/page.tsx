@@ -100,7 +100,7 @@ export default async function ExpedientePage({ params }: PageProps<"/panel/audic
         <p className="text-sm text-texto-2 print:text-black/70">Por aspirante: lo que puso cada juez en la audición y en el callback (calificaciones, opciones de personaje y notas).</p>
         {evs.personas.length === 0 && <p className="text-sm text-texto-3">Ningún juez calificó ni marcó opciones.</p>}
         {evs.personas.map((p) => (
-          <div key={p.id} className="flex flex-col gap-2 border-t border-white/10 pt-3 print:break-inside-avoid print:border-black/20">
+          <div key={p.id} className="flex flex-col gap-2 border-t border-linea pt-3 print:break-inside-avoid print:border-black/20">
             <h3 className="font-bold">{conNumero(p)}{p.edad ? <span className="font-normal text-texto-3 print:text-black/60"> · {p.edad} años</span> : null}</h3>
             <LoQuePusieron rondas={porPersona.get(p.id) ?? []} criterios={criterios} imprimir />
           </div>
@@ -110,7 +110,7 @@ export default async function ExpedientePage({ params }: PageProps<"/panel/audic
       {e.entrevistas.length > 0 && (
         <Seccion titulo="Entrevistas del día" salto>
           {e.entrevistas.map((x, i) => (
-            <div key={i} className="flex flex-col gap-1 border-t border-white/10 pt-3 text-sm print:break-inside-avoid print:border-black/20">
+            <div key={i} className="flex flex-col gap-1 border-t border-linea pt-3 text-sm print:break-inside-avoid print:border-black/20">
               <h3 className="font-bold">{conNumero(x)}{x.por ? <span className="font-normal text-texto-3 print:text-black/60"> · entrevistó {x.por}</span> : null}</h3>
               {(x.respuestas ?? []).filter((r) => r.respuesta).map((r, j) => <p key={j}><b>{r.pregunta}</b> {r.respuesta}</p>)}
               {x.extra && <p><b>Notas:</b> {x.extra}</p>}
