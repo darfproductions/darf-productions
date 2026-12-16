@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Haptics, NotificationType } from "@capacitor/haptics";
@@ -467,7 +468,7 @@ function HojaAud({ hoja, aud, cerrar, listo }: { hoja: Hoja; aud: AudEquipo; cer
 function Encabezado({ etiqueta, titulo }: { etiqueta: string; titulo: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <Link to="/equipo" className="circulo" aria-label="Volver a Equipo"><Icono nombre="atras" /></Link>
+      <Volver a="/equipo" className="circulo" etiqueta="Volver a Equipo" />
       <div style={{ minWidth: 0 }}>
         <span className="etiqueta">{etiqueta}</span>
         <h1 className="titulo-seccion" style={{ margin: 0, fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{titulo}</h1>

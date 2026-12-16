@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { NIVEL, paseCredencial } from "@/lib/credencial-rules";
 import { paseEnPdf } from "@/components/gafete/gafete-canvas";
 import { Gafete } from "~/componentes/Gafete";
@@ -57,7 +58,7 @@ export function Credencial() {
     <main className="pantalla sin-barra" style={{ background: "#050407", color: "#ffffff", minHeight: "100dvh" }}>
       <div className="contenido" style={{ alignItems: "center", gap: 18 }}>
         <div style={{ alignSelf: "stretch", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <Link to="/cuenta" className="circulo vidrio" aria-label="Volver"><Icono nombre="atras" /></Link>
+          <Volver a="/cuenta" className="circulo vidrio" etiqueta="Volver" />
           <span style={{ fontSize: 15, fontWeight: 800 }}>{datos ? NIVEL[datos.c.nivel].boton : "Mi credencial"}</span>
           <span style={{ width: 44 }} />
         </div>

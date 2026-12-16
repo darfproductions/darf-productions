@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { cuando } from "@/lib/panel-home-rules";
 import { Icono } from "~/componentes/Icono";
 import { useSesion } from "~/lib/sesion";
@@ -117,7 +118,7 @@ export function Notificaciones() {
   return (
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 14 }}>
-        <Link to="/cuenta" className="circulo" aria-label="Volver"><Icono nombre="atras" /></Link>
+        <Volver a="/cuenta" className="circulo" etiqueta="Volver" />
         <h1 className="titulo-grande">Notificaciones</h1>
         <p className="suave" style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>Lo nuevo que tiene que ver contigo: tus boletos, respuestas a tus solicitudes, avisos de tu equipo y más.</p>
 

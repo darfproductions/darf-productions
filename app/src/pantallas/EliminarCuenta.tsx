@@ -1,7 +1,7 @@
+import { Volver } from "~/componentes/Volver";
 import { useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate } from "react-router";
 import { mensajeError } from "@/lib/errores";
-import { Icono } from "~/componentes/Icono";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 
@@ -37,7 +37,7 @@ export function EliminarCuenta() {
   return (
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 16 }}>
-        <Link to="/cuenta" className="circulo" aria-label="Volver"><Icono nombre="atras" /></Link>
+        <Volver a="/cuenta" className="circulo" etiqueta="Volver" />
         <h1 className="titulo-grande">Eliminar mi cuenta</h1>
         <p className="suave" style={{ margin: 0, fontSize: 15, lineHeight: 1.6 }}>Puedes borrar tu cuenta cuando quieras. Esto no se puede deshacer.</p>
 

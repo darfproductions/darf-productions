@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
+import { hayAnterior } from "~/componentes/Volver";
 import { isoMx } from "@/lib/dates";
 import {
   INSCRIPCION_LABEL, MES_LABEL, NIVEL_INCIDENCIA, TIPO_INCIDENCIA, adeudo, cuentaAdvertencias, docAplica, docsPendientes, edad,
@@ -83,7 +84,9 @@ export function MiObra() {
   const c = useMemo(() => (d && uid ? calcular(d, uid) : null), [d, uid]);
   if (!cargandoSesion && !sesion) return <Navigate to="/acceso" replace />;
   const irA = (v: Ver | null) => setSp(v ? { ver: v } : {}, { replace: false });
-  const atras = () => (ver ? navegar(-1) : navegar(obras.length > 1 ? "/mi-obra" : "/mi-obra/todo"));
+  const { key } = useLocation();
+  // Regresar vuelve literal a donde estabas; solo si se abrió directo (aviso, enlace) va a la lista de obras.
+  const atras = () => (hayAnterior(key) ? navegar(-1) : navegar(obras.length > 1 ? "/mi-obra" : "/mi-obra/todo", { replace: true }));
 
   if (!cargando && !error && uid && d === null) {
     return <Marco titulo="Mi obra" atras={atras}><Vacio texto="Ya no estás en esta obra o no existe." /></Marco>;

@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { Link, Navigate } from "react-router";
 import { ACADEMY, GRUPOS_ACADEMY, academyDestacada, grupoAcademy } from "@/lib/academy-rules";
 import { ETIQUETA_ESTADO } from "@/lib/home-rules";
@@ -44,7 +45,7 @@ export function Academy() {
     <main className="pantalla sin-barra" style={{ background: c.fondo, color: c.texto }}>
       <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto", height: 420, background: `radial-gradient(120% 80% at 10% 0%, ${ACADEMY.indigo}55, transparent 60%), radial-gradient(90% 70% at 100% 10%, ${ACADEMY.pulso}44, transparent 60%)`, pointerEvents: "none" }} />
       <div className="contenido" style={{ gap: 22 }}>
-        <Link to="/" className="circulo" aria-label="Volver" style={{ background: c.tarjeta, borderColor: "transparent", color: c.texto }}><Icono nombre="atras" /></Link>
+        <Volver a="/" className="circulo" etiqueta="Volver" style={{ background: c.tarjeta, borderColor: "transparent", color: c.texto }} />
 
         <header className="aparece" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
           <img src={c.noche ? "/academy/DARF-Academy-principal-color-fondo-oscuro.svg" : "/academy/DARF-Academy-principal-color-fondo-claro.svg"} alt="DARF Academy" style={{ width: "min(280px, 78%)" }} />

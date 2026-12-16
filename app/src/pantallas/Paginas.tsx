@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useState, type ReactNode } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
 import { SocialIcon } from "@/components/SocialIcon";
 import { CONTACT_CHANNELS, whatsappDisplay, type ContactChannel } from "@/content/contacto";
 import { TIPO_CREDITO } from "@/lib/casting-rules";
@@ -18,11 +19,10 @@ import { abrir, useCarga } from "~/lib/usar";
 const perfilUrl = (path: string) => `${env.supabaseUrl}/storage/v1/object/public/perfiles/${path.split("/").map(encodeURIComponent).join("/")}`;
 
 export function Pagina({ titulo, etiqueta, intro, children }: { titulo: string; etiqueta?: string; intro?: string; children: ReactNode }) {
-  const navegar = useNavigate();
   return (
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 14 }}>
-        <button className="circulo" aria-label="Volver" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}><Icono nombre="atras" /></button>
+        <Volver a="/" className="circulo" etiqueta="Volver" />
         {etiqueta && <span className="etiqueta">{etiqueta}</span>}
         <h1 className="titulo-grande" style={{ marginTop: etiqueta ? -8 : 0 }}>{titulo}</h1>
         {intro && <p className="suave" style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{intro}</p>}

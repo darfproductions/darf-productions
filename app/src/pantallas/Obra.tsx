@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { esDeAcademy, grupoAcademy, mostrarPresentadoPor } from "@/lib/academy-rules";
@@ -52,7 +53,7 @@ export function Obra() {
   if (error || !detalle || !c) {
     return (
       <main className="pantalla">
-        <Link to="/obras" className="circulo" aria-label="Volver"><Icono nombre="atras" /></Link>
+        <Volver a="/obras" className="circulo" etiqueta="Volver" />
         <p className="aviso error" style={{ marginTop: 16 }}>{error ? "No pudimos cargar la obra. Revisa tu conexión." : "Esta obra no está disponible."}</p>
       </main>
     );
@@ -105,7 +106,7 @@ export function Obra() {
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 30%, color-mix(in srgb, var(--fondo) 55%, transparent) 62%, var(--fondo) 100%)" }} />
         {logo && <img src={logo} alt={obra.nombre} style={{ position: "absolute", left: "50%", bottom: 24, transform: "translateX(-50%)", maxWidth: "82%", maxHeight: 160, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />}
         <div style={{ position: "absolute", top: "calc(var(--arriba) + 12px)", left: 16, right: 16, display: "flex", justifyContent: "space-between" }}>
-          <Link to="/obras" className="circulo vidrio" aria-label="Volver"><Icono nombre="atras" /></Link>
+          <Volver a="/obras" className="circulo vidrio" etiqueta="Volver" />
           <button className="circulo vidrio" onClick={compartir} aria-label="Compartir"><Icono nombre="compartir" tamano={20} /></button>
         </div>
       </div>

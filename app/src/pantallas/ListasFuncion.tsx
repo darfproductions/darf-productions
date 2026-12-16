@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { Haptics, NotificationType } from "@capacitor/haptics";
 import { cuentaComoPendiente, ESTADOS_ENTREGA, mensajeEntrega, textoLimite, type EstadoEntrega } from "@/lib/beneficios-rules";
 import { mensajeError } from "@/lib/errores";
@@ -233,7 +234,7 @@ export function Pantalla({ etiqueta, obra, children }: { etiqueta: string; obra:
     <main className="pantalla">
       <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 14, paddingBottom: 40 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Link to="/equipo" className="circulo" aria-label="Volver a Equipo"><Icono nombre="atras" /></Link>
+          <Volver a="/equipo" className="circulo" etiqueta="Volver a Equipo" />
           <div style={{ minWidth: 0 }}>
             <span className="etiqueta">{etiqueta}</span>
             <h1 className="titulo-seccion" style={{ margin: 0, fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{obra}</h1>

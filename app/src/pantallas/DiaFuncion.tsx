@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Haptics, NotificationType } from "@capacitor/haptics";
 import { Preferences } from "@capacitor/preferences";
 import { esPaseClub } from "@/app/panel/producciones/[id]/puerta/door-rules";
@@ -106,7 +107,7 @@ export function DiaFuncion() {
     <main className="pantalla">
       <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 14, paddingBottom: 40 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Link to="/equipo" className="circulo" aria-label="Volver a Equipo"><Icono nombre="atras" /></Link>
+          <Volver a="/equipo" className="circulo" etiqueta="Volver a Equipo" />
           <div style={{ minWidth: 0 }}>
             <span className="etiqueta">Día de función</span>
             <h1 className="titulo-seccion" style={{ margin: 0, fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{obra}</h1>
@@ -294,7 +295,7 @@ export function PuertaLocal() {
   if (!resp) {
     return (
       <main className="pantalla"><div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <Link to={`/equipo/funcion/${pid}`} className="circulo" aria-label="Volver"><Icono nombre="atras" /></Link>
+        <Volver a={`/equipo/funcion/${pid}`} className="circulo" etiqueta="Volver" />
         <Vacio texto="Este teléfono no tiene el respaldo de esta función. Ábrela con internet para bajarlo." />
       </div></main>
     );

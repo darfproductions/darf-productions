@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { ageAt, ESTADO_SOLICITUD, etiquetaConvocatoria, faltantesSolicitud, inscripcionAbierta, lugares, MODALIDAD, whatsappAudicionUrl } from "@/lib/audition-rules";
 import { checkImage } from "@/lib/image-rules";
 import { compressImage } from "@/lib/image-compress";
@@ -35,10 +36,6 @@ function Formato({ texto, estilo }: { texto: string; estilo?: CSSProperties }) {
   );
 }
 
-function Volver({ a = "/" }: { a?: string }) {
-  const navegar = useNavigate();
-  return <button className="circulo" aria-label="Volver" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar(a))}><Icono nombre="atras" /></button>;
-}
 
 function Estado({ estado }: { estado: string }) {
   const verde = ["convocado", "seleccionado", "callback"].includes(estado);

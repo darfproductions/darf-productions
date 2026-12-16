@@ -16,7 +16,8 @@ function delSistema(): Modo {
 }
 
 export function AparienciaProvider({ children }: { children: ReactNode }) {
-  const [preferencia, setPreferencia] = useState<Preferencia>("auto");
+  // Por defecto Noche: el diseño "Escenario vivo" es oscuro; Día y Auto se eligen en Ajustes.
+  const [preferencia, setPreferencia] = useState<Preferencia>("noche");
   const [sistema, setSistema] = useState<Modo>(delSistema);
 
   useEffect(() => {

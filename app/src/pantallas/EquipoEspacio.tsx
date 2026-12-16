@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useState, type ReactNode } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import { cuando } from "@/lib/panel-home-rules";
 import { ESTADO_SOLICITUD, TIPO_SOLICITUD, horaMx, montoValido, resumenSolicitud, type MemberRequest, type RequestEstado, type RequestTipo } from "@/lib/request-rules";
 import { mesNombre, pesos } from "@/lib/member-rules";
@@ -18,12 +19,11 @@ import { Aviso, Vacio } from "~/pantallas/ListasFuncion";
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
 export function Marco({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children: ReactNode }) {
-  const navegar = useNavigate();
   return (
     <main className="pantalla">
       <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 14, paddingBottom: 40 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <button className="circulo" aria-label="Atrás" onClick={() => navegar(-1)}><Icono nombre="atras" /></button>
+          <Volver a="/equipo" className="circulo" etiqueta="Atrás" />
           <div style={{ minWidth: 0 }}>
             <span className="etiqueta">{etiqueta}</span>
             <h1 className="titulo-seccion" style={{ margin: 0, fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{titulo}</h1>

@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type TouchList } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { telefonoOk } from "@/lib/account-rules";
 import { MOMENTOS_ENTREGA, notaBeneficio, textoBeneficio, textoCupo, type BeneficioCorto } from "@/lib/beneficios-rules";
@@ -74,11 +75,10 @@ export function Comprar() {
 }
 
 function Marco({ children, estilo, volverA }: { children: ReactNode; estilo?: CSSProperties; volverA?: string }) {
-  const navegar = useNavigate();
   return (
     <main className="pantalla sin-barra" style={{ ...estilo, background: "var(--fondo)", color: "var(--texto)", minHeight: "100dvh" }}>
       <div className="contenido" style={{ gap: 14 }}>
-        <button className="circulo" aria-label="Volver" onClick={() => (window.history.length > 1 ? navegar(-1) : navegar(volverA ?? "/obras"))}><Icono nombre="atras" /></button>
+        <Volver a={volverA ?? "/obras"} className="circulo" etiqueta="Volver" />
         {children}
       </div>
     </main>

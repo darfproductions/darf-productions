@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, Navigate } from "react-router";
 import { textoAvance } from "@/lib/comision-rules";
@@ -24,7 +25,7 @@ export function Marco({ titulo, intro, children }: { titulo: string; intro?: str
   return (
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 14 }}>
-        <Link to="/cuenta" className="circulo" aria-label="Volver a Mi cuenta"><Icono nombre="atras" /></Link>
+        <Volver a="/cuenta" className="circulo" etiqueta="Volver a Mi cuenta" />
         <h1 className="titulo-grande">{titulo}</h1>
         {intro && <p className="suave" style={{ margin: 0, fontSize: 14, lineHeight: 1.6 }}>{intro}</p>}
         {children}

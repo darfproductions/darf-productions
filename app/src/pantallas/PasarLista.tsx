@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { Haptics, NotificationType } from "@capacitor/haptics";
@@ -141,7 +142,7 @@ export function PasarLista() {
   return (
     <main className="pantalla">
       <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <Link to="/equipo" className="circulo" aria-label="Volver a Equipo"><Icono nombre="atras" /></Link>
+        <Volver a="/equipo" className="circulo" etiqueta="Volver a Equipo" />
         {cargando && !e && <div className="esqueleto" style={{ height: 220, borderRadius: 24 }} />}
         {!cargando && !e && <p className="aviso error">No encontramos este ensayo.</p>}
         {e && (

@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { Haptics, NotificationType } from "@capacitor/haptics";
 import { can } from "@/lib/panel-nav";
 import { mensajeError } from "@/lib/errores";
@@ -280,7 +281,7 @@ export function Ventas() {
 function Encabezado({ obra }: { obra: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <Link to="/equipo" className="circulo" aria-label="Volver a Equipo"><Icono nombre="atras" /></Link>
+      <Volver a="/equipo" className="circulo" etiqueta="Volver a Equipo" />
       <div style={{ minWidth: 0 }}>
         <span className="etiqueta">Ventas</span>
         <h1 className="titulo-seccion" style={{ margin: 0, fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{obra}</h1>

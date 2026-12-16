@@ -1,4 +1,5 @@
-import { Link, Navigate, useNavigate } from "react-router";
+import { Volver } from "~/componentes/Volver";
+import { Navigate, useNavigate } from "react-router";
 import { pasosPendientes } from "@/lib/requisitos-rules";
 import { Icono } from "~/componentes/Icono";
 import { leerResumen } from "~/lib/cuenta";
@@ -42,7 +43,7 @@ export function LoMio({ donde }: { donde: "equipo" | "obra" | "cuenta" }) {
   return (
     <main className={`pantalla${donde === "cuenta" ? " sin-barra" : ""}`}>
       <div className="contenido" style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-        {donde === "cuenta" && <Link to="/cuenta" className="circulo" aria-label="Volver a Cuenta" style={{ marginBottom: 14 }}><Icono nombre="atras" /></Link>}
+        {donde === "cuenta" && <Volver a="/cuenta" className="circulo" etiqueta="Volver a Cuenta" style={{ marginBottom: 14 }} />}
         <h1 className="titulo-grande" style={{ minHeight: 44, display: "flex", alignItems: "center" }}>{donde === "equipo" ? "Equipo" : donde === "obra" ? "Mi obra" : "Lo mío en DARF"}</h1>
         {donde === "equipo" && <div style={{ marginTop: 12 }}><SegmentoEquipo actual="mio" /></div>}
 

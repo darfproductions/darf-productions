@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router";
@@ -281,7 +282,6 @@ function Visor({ o, cerrar }: { o: OrdenBoletos; cerrar: () => void }) {
 // ── Pasar boletos a otra persona (igual que /cuenta/boletos/[orden]/pasar) ───────────────────────────────────────
 export function PasarBoletos() {
   const { orden = "" } = useParams();
-  const navegar = useNavigate();
   const { sesion } = useSesion();
   const uid = sesion?.user.id ?? null;
   const { datos } = useCarga(async () => (uid ? (await leerOrdenes(uid)).ordenes.find((o) => o.order_code === orden) ?? null : null), [uid, orden]);
@@ -309,7 +309,7 @@ export function PasarBoletos() {
   return (
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 14 }}>
-        <button className="circulo" aria-label="Volver" onClick={() => navegar(-1)}><Icono nombre="atras" /></button>
+        <Volver a="/" className="circulo" etiqueta="Volver" />
         <h1 className="titulo-grande">Pasar boletos</h1>
         {datos && <p className="suave" style={{ margin: 0, fontSize: 14 }}>{datos.obra?.nombre} · {fechaFuncion(datos.funcion?.starts_at ?? null)} · Orden {datos.order_code}</p>}
         {listo ? (

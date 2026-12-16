@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ETIQUETA_ESTADO } from "@/lib/home-rules";
@@ -97,7 +98,7 @@ export function Buscar() {
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 18 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, position: "sticky", top: "calc(var(--arriba) + 8px)", zIndex: 5 }}>
-          <button className="circulo" aria-label="Volver" onClick={() => navegar(-1)}><Icono nombre="atras" /></button>
+          <Volver a="/" className="circulo" etiqueta="Volver" />
           <label className="buscador crece">
             <Icono nombre="buscar" tamano={18} color="var(--suave)" grosor={2} />
             <input ref={campo} type="search" enterKeyHint="search" placeholder="Obras, artistas, audiciones…" value={q}

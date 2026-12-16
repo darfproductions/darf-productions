@@ -1,5 +1,6 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
 import { funcionDePuerta } from "@/app/panel/producciones/[id]/puerta/door-rules";
 import { can } from "@/lib/panel-nav";
@@ -250,7 +251,7 @@ function Hoja({ titulo, cerrar, children }: { titulo: string; cerrar: () => void
 function Encabezado({ obra }: { obra: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-      <Link to="/equipo" className="circulo" aria-label="Volver a Equipo"><Icono nombre="atras" /></Link>
+      <Volver a="/equipo" className="circulo" etiqueta="Volver a Equipo" />
       <div style={{ minWidth: 0 }}>
         <span className="etiqueta">Taquilla express</span>
         <h1 className="titulo-seccion" style={{ margin: 0, fontSize: 24, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{obra}</h1>

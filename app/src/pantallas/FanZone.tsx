@@ -1,3 +1,4 @@
+import { Volver } from "~/componentes/Volver";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { TIPOS_ANUNCIO } from "@/lib/anuncio-rules";
@@ -41,12 +42,11 @@ const chip = (on: boolean): CSSProperties => ({
 const botonOro: CSSProperties = { background: `linear-gradient(135deg,#8a6b1f,${ORO},${ORO_CLARO})`, color: "#0b0b0b" };
 
 function Pantalla({ children }: { children: ReactNode }) {
-  const navegar = useNavigate();
   return (
     <main className="pantalla sin-barra" style={{ ...TEMA, background: FONDO, color: "#ffffff", minHeight: "100dvh" }}>
       <div aria-hidden="true" style={{ position: "absolute", top: -260, left: "20%", width: 520, height: 700, background: "radial-gradient(closest-side, rgba(215,187,95,0.22), transparent)", pointerEvents: "none" }} />
       <div className="contenido" style={{ gap: 16 }}>
-        <button className="circulo" aria-label="Volver" style={{ background: "rgba(255,255,255,0.08)", color: "#ffffff" }} onClick={() => (window.history.length > 1 ? navegar(-1) : navegar("/"))}><Icono nombre="atras" /></button>
+        <Volver a="/" className="circulo" etiqueta="Volver" style={{ background: "rgba(255,255,255,0.08)", color: "#ffffff" }} />
         {children}
       </div>
     </main>
