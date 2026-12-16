@@ -38,15 +38,19 @@ function Tarjeta({ titulo, children, a }: { titulo: string; children: React.Reac
   );
 }
 
-const PERIODOS: { id: Periodo; label: string }[] = [
-  { id: "mes", label: "Este mes" }, { id: "anio", label: "Este año" }, { id: "global", label: "Desde siempre" },
+/** El mes y el año en curso por su nombre ("Diciembre", "2026") y "Siempre". */
+const mayus = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+const periodos = (hoy = new Date()): { id: Periodo; label: string }[] => [
+  { id: "mes", label: mayus(hoy.toLocaleDateString("es-MX", { month: "long" })) },
+  { id: "anio", label: String(hoy.getFullYear()) },
+  { id: "global", label: "Siempre" },
 ];
 
 /** Los tres totales (mes, año, siempre); el que tocas es el que se desglosa abajo. */
 function Periodos({ d, p, set }: { d: Desglose; p: Periodo; set: (p: Periodo) => void }) {
   return (
     <div role="radiogroup" aria-label="Periodo" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-      {PERIODOS.map((x) => (
+      {periodos().map((x) => (
         <button key={x.id} role="radio" aria-checked={p === x.id} onClick={() => set(x.id)} className="presionable"
           style={{ border: "1px solid var(--vidrio-borde)", borderRadius: 16, padding: "10px 8px", textAlign: "left", cursor: "pointer", color: "inherit",
             background: p === x.id ? "var(--vidrio-fuerte)" : "transparent", boxShadow: p === x.id ? "var(--vidrio-luz)" : "none", display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
@@ -93,13 +97,13 @@ function MisPagos({ uid }: { uid: string | null }) {
   const { datos, cargando } = useCarga(() => (uid ? misPagos(uid) : Promise.resolve(null)), [uid]);
   if (!datos) return cargando ? <div className="esqueleto" style={{ height: 220, borderRadius: 20 }} /> : null;
   const d = cortar(datos.piezas);
-  const titulo = PERIODOS.find((x) => x.id === p)!.label;
+  const titulo = periodos().find((x) => x.id === p)!.label;
   return (
     <>
       <Tarjeta titulo="Lo que te han pagado">
         <Periodos d={d} p={p} set={setP} />
         <span className="etiqueta" style={{ marginTop: 4 }}>{titulo} · de dónde</span>
-        <Lineas c={d[p]} vacio={p === "mes" ? "Este mes todavía no te han pagado nada." : "Todavía no hay pagos registrados."} />
+        <Lineas c={d[p]} vacio={p === "mes" ? `En ${periodos()[0].label.toLowerCase()} todavía no te han pagado nada.` : "Todavía no hay pagos registrados."} />
         <Pendiente pendiente={datos.pendiente} porConfirmar={datos.porConfirmar} texto="pendiente de pago" />
       </Tarjeta>
       <div className="tarjeta lista">
@@ -170,7 +174,7 @@ function Darf({ ve, ventas }: { ve: { honorarios: boolean; nomina: boolean }; ve
   const piezas = datos ? piezasEmpresa(datos.filas) : null;
   const conceptos = piezas ? cortar(piezas.porConcepto) : null;
   const personas = piezas ? cortar(piezas.porPersona) : null;
-  const titulo = PERIODOS.find((x) => x.id === p)!.label;
+  const titulo = periodos().find((x) => x.id === p)!.label;
   return (
     <>
       <Tarjeta titulo="Lo que ha entrado">
@@ -189,7 +193,7 @@ function Darf({ ve, ventas }: { ve: { honorarios: boolean; nomina: boolean }; ve
             <Lineas c={conceptos[p]} vacio="No hay pagos en este periodo." />
             <Pendiente pendiente={datos!.pendiente} texto="por pagar (honorarios y nómina)" />
           </Tarjeta>
-          <Tarjeta titulo={`A quién · ${titulo.toLowerCase()}`}>
+          <Tarjeta titulo={`A quién · ${p === "mes" ? titulo.toLowerCase() : titulo}`}>
             <Lineas c={personas[p]} vacio="No hay pagos en este periodo." />
           </Tarjeta>
         </>
