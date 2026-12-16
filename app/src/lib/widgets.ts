@@ -21,7 +21,7 @@ export type Instantanea = {
 
 const ahora = () => Date.now();
 
-async function miBoleto(uid: string): Promise<Instantanea["boleto"]> {
+export async function miBoleto(uid: string): Promise<Instantanea["boleto"]> {
   const { ordenes } = await leerOrdenes(uid);
   const proximas = ordenes
     .filter((o) => o.status === "aprobado" && o.funcion?.starts_at && !o.funcion.cancelada_at && Date.parse(o.funcion.starts_at) > ahora() - 3 * 3600_000)

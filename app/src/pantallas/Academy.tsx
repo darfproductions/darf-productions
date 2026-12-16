@@ -71,7 +71,7 @@ export function Academy() {
                 return (
                   <Link key={o.id} to={`/academy/${o.id}`} className="presionable" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     <div style={{ position: "relative", aspectRatio: "3 / 4", borderRadius: 20, overflow: "hidden", background: o.color_fondo ?? ACADEMY.sala }}>
-                      <ArteObra obra={o} uso="tarjeta-celular" />
+                      <ArteObra obra={o} uso="tarjeta-celular" sello={false} />
                       {g && <span style={{ position: "absolute", left: 10, top: 10 }}><CintaGrupo grupo={g} /></span>}
                     </div>
                     <span style={{ fontSize: 14, fontWeight: 800 }}>{o.nombre}</span>
@@ -93,7 +93,7 @@ function Destacada({ o, audicion }: { o: ObraPublica; audicion: { id: string; ti
   return (
     <section className="aparece" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <Link to={`/academy/${o.id}`} className="presionable" style={{ position: "relative", height: 420, borderRadius: 28, overflow: "hidden", display: "block", color: "#ffffff", background: o.color_fondo ?? ACADEMY.sala, boxShadow: "0 24px 60px rgba(52,15,235,0.25)" }}>
-        <ArteObra obra={o} uso="destacada-celular" />
+        <ArteObra obra={o} uso="destacada-celular" sello={false} />
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 55%, ${o.color_fondo ?? "#000000"} 100%)` }} />
         {g && <span style={{ position: "absolute", top: 16, left: 16 }}><CintaGrupo grupo={g} /></span>}
         <div style={{ position: "absolute", left: 18, right: 18, bottom: 18, display: "flex", flexDirection: "column", gap: 6, color: o.color_texto ?? "#ffffff" }}>
