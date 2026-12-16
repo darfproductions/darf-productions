@@ -1,16 +1,19 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { can } from "@/lib/panel-nav";
 import { conteo } from "@/lib/ventas-progreso-rules";
 import { Icono } from "~/componentes/Icono";
 import { Barra, dinero, VERDE, AMBAR } from "~/componentes/ResumenVentas";
 import { useEquipo } from "~/lib/equipo-contexto";
+import { cortar, piezasEmpresa, type Corte, type Desglose, type Periodo } from "~/lib/mis-pagos-rules";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 import { useCarga } from "~/lib/usar";
-import { misPagos, pagosEmpresa, progresoObra, sumaProximas, sumarioObra, type Totales } from "~/lib/ventas-resumen";
+import { misPagos, pagosDarf, progresoObra, sumaProximas, sumarioObra } from "~/lib/ventas-resumen";
 
-// Resumen general de dinero, arriba de Pagos: la venta de todas mis obras (si veo ventas), mis pagos de este año
-// (honorarios y nómina) y, si soy cabeza de honorarios o nómina, lo que paga la empresa. Como el tablero de la web.
+// Pagos, en pestañas: Mis pagos (cuánto me han pagado y de dónde: este mes, este año, desde siempre), Mis obras
+// (la venta de cada obra en un desplegable) y DARF (lo que ha entrado y lo que ha pagado la empresa; solo para quien
+// tiene acceso a las cuentas: cabezas de honorarios o de nómina, igual que bandeja_pagos).
 
 async function ventasDeMisObras(ids: string[] | null) {
   let q = supabase.from("productions").select("id, nombre, estado").not("estado", "in", "(archivada,cancelada)").order("created_at", { ascending: true });
@@ -35,23 +38,167 @@ function Tarjeta({ titulo, children, a }: { titulo: string; children: React.Reac
   );
 }
 
-/** Pagado contra pendiente en una barra, con los dos números. */
-function Linea({ titulo, t, a }: { titulo: string; t: Totales; a?: string }) {
-  const total = t.pagado + t.pendiente;
-  const c = { capacidad: total, pagados: t.pagado, apartados: t.pendiente, pctPagados: total ? (t.pagado / total) * 100 : 0, pctApartados: total ? (t.pendiente / total) * 100 : 0 };
-  const cuerpo = (
-    <span style={{ display: "flex", flexDirection: "column", gap: 6, color: "inherit" }}>
-      <span style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 800 }}><span>{titulo}</span><span>{dinero(t.pagado)}</span></span>
-      <Barra c={c} alto={8} />
-      <span className="suave" style={{ fontSize: 12 }}>
-        <span style={{ color: VERDE, fontWeight: 800 }}>{dinero(t.pagado)}</span> pagado este año
-        {t.pendiente > 0 && <> · <span style={{ color: AMBAR, fontWeight: 800 }}>{dinero(t.pendiente)}</span> pendiente</>}
-        {t.porConfirmar > 0 && <> · {dinero(t.porConfirmar)} sin confirmar de recibido</>}
-      </span>
+const PERIODOS: { id: Periodo; label: string }[] = [
+  { id: "mes", label: "Este mes" }, { id: "anio", label: "Este año" }, { id: "global", label: "Desde siempre" },
+];
+
+/** Los tres totales (mes, año, siempre); el que tocas es el que se desglosa abajo. */
+function Periodos({ d, p, set }: { d: Desglose; p: Periodo; set: (p: Periodo) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Periodo" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+      {PERIODOS.map((x) => (
+        <button key={x.id} role="radio" aria-checked={p === x.id} onClick={() => set(x.id)} className="presionable"
+          style={{ border: "1px solid var(--vidrio-borde)", borderRadius: 16, padding: "10px 8px", textAlign: "left", cursor: "pointer", color: "inherit",
+            background: p === x.id ? "var(--vidrio-fuerte)" : "transparent", boxShadow: p === x.id ? "var(--vidrio-luz)" : "none", display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+          <span className="suave" style={{ fontSize: 11, fontWeight: 700 }}>{x.label}</span>
+          <b style={{ fontSize: 17, letterSpacing: "-0.02em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{dinero(d[x.id].total)}</b>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Una línea por fuente, con una barra contra la más grande. */
+function Lineas({ c, vacio }: { c: Corte; vacio: string }) {
+  if (!c.lineas.length) return <p className="suave" style={{ margin: 0, fontSize: 13 }}>{vacio}</p>;
+  const max = Math.max(1, ...c.lineas.map((l) => l.monto));
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {c.lineas.map((l) => (
+        <div key={l.clave} style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+          <span style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14 }}>
+            <span style={{ fontWeight: 700, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{l.nombre}</span>
+            <b>{dinero(l.monto)}</b>
+          </span>
+          <span aria-hidden="true" style={{ height: 4, borderRadius: 2, background: "var(--degradado)", width: `${Math.max(2, (l.monto / max) * 100)}%` }} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Pendiente({ pendiente, porConfirmar, texto }: { pendiente: number; porConfirmar?: number; texto: string }) {
+  if (!(pendiente > 0) && !(porConfirmar && porConfirmar > 0)) return null;
+  return (
+    <span className="suave" style={{ fontSize: 12 }}>
+      {pendiente > 0 && <><span style={{ color: AMBAR, fontWeight: 800 }}>{dinero(pendiente)}</span> {texto}</>}
+      {pendiente > 0 && porConfirmar ? " · " : ""}
+      {porConfirmar ? <>{dinero(porConfirmar)} por confirmar que te llegó</> : null}
     </span>
   );
-  return a ? <Link to={a} style={{ color: "inherit", textDecoration: "none" }}>{cuerpo}</Link> : cuerpo;
 }
+
+function MisPagos({ uid }: { uid: string | null }) {
+  const [p, setP] = useState<Periodo>("mes");
+  const { datos, cargando } = useCarga(() => (uid ? misPagos(uid) : Promise.resolve(null)), [uid]);
+  if (!datos) return cargando ? <div className="esqueleto" style={{ height: 220, borderRadius: 20 }} /> : null;
+  const d = cortar(datos.piezas);
+  const titulo = PERIODOS.find((x) => x.id === p)!.label;
+  return (
+    <>
+      <Tarjeta titulo="Lo que te han pagado">
+        <Periodos d={d} p={p} set={setP} />
+        <span className="etiqueta" style={{ marginTop: 4 }}>{titulo} · de dónde</span>
+        <Lineas c={d[p]} vacio={p === "mes" ? "Este mes todavía no te han pagado nada." : "Todavía no hay pagos registrados."} />
+        <Pendiente pendiente={datos.pendiente} porConfirmar={datos.porConfirmar} texto="pendiente de pago" />
+      </Tarjeta>
+      <div className="tarjeta lista">
+        <Link to="/cuenta/honorarios" className="fila"><span className="crece">Mis honorarios</span><Icono nombre="derecha" tamano={16} /></Link>
+        <Link to="/cuenta/nomina" className="fila"><span className="crece">Mi trabajo en DARF</span><Icono nombre="derecha" tamano={16} /></Link>
+      </div>
+    </>
+  );
+}
+
+type FilaVenta = Awaited<ReturnType<typeof ventasDeMisObras>>[number];
+
+/** Una obra en desplegable: arriba el nombre y lo vendido; adentro lo que ya se veía (ventas, barras, próximas). */
+function ObraDesplegable({ v, abierta, alternar }: { v: FilaVenta; abierta: boolean; alternar: () => void }) {
+  const c = conteo(v.prox);
+  return (
+    <section className="tarjeta" style={{ padding: 0, overflow: "hidden" }}>
+      <button onClick={alternar} aria-expanded={abierta} className="presionable"
+        style={{ width: "100%", border: "none", background: "transparent", color: "inherit", cursor: "pointer", padding: "16px 18px", display: "flex", alignItems: "center", gap: 10, textAlign: "left" }}>
+        <span className="crece" style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+          <b style={{ fontSize: 16 }}>{v.nombre}</b>
+          <span className="suave" style={{ fontSize: 12 }}>{v.s ? `${v.s.vendidos.toLocaleString("es-MX")} vendidos` : "Sin ventas"}{v.funciones > 0 ? ` · ${v.funciones} ${v.funciones === 1 ? "función" : "funciones"} por venir` : ""}</span>
+        </span>
+        <b style={{ fontSize: 16 }}>{dinero(v.s?.ingresos ?? 0)}</b>
+        <span style={{ display: "flex", transition: "transform 0.3s var(--resorte)", transform: abierta ? "rotate(180deg)" : "none" }}><Icono nombre="abajo" tamano={16} /></span>
+      </button>
+      {abierta && (
+        <div style={{ padding: "0 18px 16px", display: "flex", flexDirection: "column", gap: 8 }}>
+          <span className="suave" style={{ fontSize: 12 }}>
+            <span style={{ color: VERDE, fontWeight: 800 }}>{dinero(v.s?.ingresos ?? 0)}</span> aprobado
+            {v.s?.ordenesPendientes ? <> · <span style={{ color: AMBAR, fontWeight: 800 }}>{v.s.ordenesPendientes}</span> por aprobar ({dinero(v.s.pendiente)})</> : null}
+          </span>
+          {v.funciones > 0 && (
+            <>
+              <Barra c={{ ...c, bloqueados: c.bloqueados }} alto={8} />
+              <span className="suave" style={{ fontSize: 12 }}>
+                Próximas {v.funciones} {v.funciones === 1 ? "función" : "funciones"}: <b style={{ color: VERDE }}>{c.pagados}</b> pagados · <b style={{ color: AMBAR }}>{c.apartados}</b> apartados · {c.quedan} quedan ({c.pctTotal}%)
+              </span>
+            </>
+          )}
+          <Link to={`/equipo/ventas/${v.id}`} className="boton contorno" style={{ marginTop: 4 }}>Ver ventas de {v.nombre}</Link>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function MisObras({ ventas }: { ventas: FilaVenta[] }) {
+  const [abiertas, setAbiertas] = useState<Set<string>>(() => new Set(ventas.length === 1 ? [ventas[0].id] : []));
+  const total = ventas.reduce((s, v) => s + (v.s?.ingresos ?? 0), 0);
+  const alternar = (id: string) => setAbiertas((a) => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "baseline", gap: 8, padding: "0 4px" }}>
+        <span style={{ fontSize: 30, fontWeight: 900, letterSpacing: "-0.02em" }}>{dinero(total)}</span>
+        <span className="suave" style={{ fontSize: 13 }}>aprobado en {ventas.length} {ventas.length === 1 ? "obra" : "obras"}</span>
+      </div>
+      {ventas.map((v) => <ObraDesplegable key={v.id} v={v} abierta={abiertas.has(v.id)} alternar={() => alternar(v.id)} />)}
+    </>
+  );
+}
+
+function Darf({ ve, ventas }: { ve: { honorarios: boolean; nomina: boolean }; ventas: FilaVenta[] }) {
+  const [p, setP] = useState<Periodo>("mes");
+  const { datos, cargando } = useCarga(() => pagosDarf(ve), [ve.honorarios, ve.nomina]);
+  const ingresos = ventas.reduce((s, v) => s + (v.s?.ingresos ?? 0), 0);
+  const porAprobar = ventas.reduce((s, v) => s + (v.s?.pendiente ?? 0), 0);
+  const piezas = datos ? piezasEmpresa(datos.filas) : null;
+  const conceptos = piezas ? cortar(piezas.porConcepto) : null;
+  const personas = piezas ? cortar(piezas.porPersona) : null;
+  const titulo = PERIODOS.find((x) => x.id === p)!.label;
+  return (
+    <>
+      <Tarjeta titulo="Lo que ha entrado">
+        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <span style={{ fontSize: 30, fontWeight: 900, letterSpacing: "-0.02em" }}>{dinero(ingresos)}</span>
+          <span className="suave" style={{ fontSize: 13 }}>en boletos aprobados</span>
+        </div>
+        <Lineas c={{ lineas: ventas.map((v) => ({ clave: v.id, nombre: v.nombre, monto: v.s?.ingresos ?? 0 })).filter((l) => l.monto > 0).sort((a, b) => b.monto - a.monto), total: ingresos }} vacio="Todavía no hay ventas aprobadas." />
+        <Pendiente pendiente={porAprobar} texto="en órdenes por aprobar" />
+      </Tarjeta>
+      {!conceptos || !personas ? (cargando ? <div className="esqueleto" style={{ height: 220, borderRadius: 20 }} /> : null) : (
+        <>
+          <Tarjeta titulo="Lo que ha pagado DARF">
+            <Periodos d={conceptos} p={p} set={setP} />
+            <span className="etiqueta" style={{ marginTop: 4 }}>{titulo} · por concepto</span>
+            <Lineas c={conceptos[p]} vacio="No hay pagos en este periodo." />
+            <Pendiente pendiente={datos!.pendiente} texto="por pagar (honorarios y nómina)" />
+          </Tarjeta>
+          <Tarjeta titulo={`A quién · ${titulo.toLowerCase()}`}>
+            <Lineas c={personas[p]} vacio="No hay pagos en este periodo." />
+          </Tarjeta>
+        </>
+      )}
+    </>
+  );
+}
+
+type Pestana = "mios" | "obras" | "darf";
 
 export function ResumenPagos({ ve }: { ve: { honorarios: boolean; nomina: boolean } }) {
   const { acceso } = useEquipo();
@@ -59,60 +206,26 @@ export function ResumenPagos({ ve }: { ve: { honorarios: boolean; nomina: boolea
   const uid = sesion?.user.id ?? null;
   const ids = !acceso ? undefined : acceso.isDirector ? null : Object.keys(acceso.byProduction).filter((id) => can(acceso, id, "ventas.ver"));
   const { datos: ventas } = useCarga(() => (ids === undefined ? Promise.resolve([]) : ventasDeMisObras(ids)), [JSON.stringify(ids)]);
-  const { datos: mios } = useCarga(() => (uid ? misPagos(uid) : Promise.resolve(null)), [uid]);
-  const { datos: empresa } = useCarga(() => (ve.honorarios || ve.nomina ? pagosEmpresa(ve) : Promise.resolve(null)), [ve.honorarios, ve.nomina]);
-  const totalVentas = (ventas ?? []).reduce((s, v) => s + (v.s?.ingresos ?? 0), 0);
-  const maxIngreso = Math.max(1, ...(ventas ?? []).map((v) => v.s?.ingresos ?? 0));
+  const veDarf = ve.honorarios || ve.nomina;
+  const [elegida, setPestana] = useState<Pestana>("mios");
+  const hayObras = !!ventas && ventas.length > 0;
+  const pestanas: { id: Pestana; label: string }[] = [
+    { id: "mios", label: "Mis pagos" },
+    ...(hayObras ? [{ id: "obras" as const, label: "Mis obras" }] : []),
+    ...(veDarf ? [{ id: "darf" as const, label: "DARF" }] : []),
+  ];
+  const pestana = pestanas.some((x) => x.id === elegida) ? elegida : "mios";
 
   return (
     <>
-      {ventas && ventas.length > 0 && (
-        <Tarjeta titulo="Ventas de mis obras">
-          <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-            <span style={{ fontSize: 30, fontWeight: 900, letterSpacing: "-0.02em" }}>{dinero(totalVentas)}</span>
-            <span className="suave" style={{ fontSize: 13 }}>aprobado en {ventas.length} {ventas.length === 1 ? "obra" : "obras"}</span>
-          </div>
-          {ventas.map((v) => {
-            const c = conteo(v.prox);
-            return (
-              <Link key={v.id} to={`/equipo/ventas/${v.id}`} style={{ display: "flex", flexDirection: "column", gap: 6, color: "inherit", textDecoration: "none", paddingTop: 10, borderTop: "1px solid var(--linea-2, var(--linea))" }}>
-                <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <b style={{ fontSize: 15 }}>{v.nombre}</b>
-                  <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 900 }}>{dinero(v.s?.ingresos ?? 0)}<Icono nombre="derecha" tamano={14} /></span>
-                </span>
-                {/* Ingresos de la obra contra la que más lleva: para comparar de un vistazo. */}
-                <span aria-hidden="true" style={{ height: 4, borderRadius: 2, background: "var(--degradado)", width: `${Math.max(2, ((v.s?.ingresos ?? 0) / maxIngreso) * 100)}%` }} />
-                <span className="suave" style={{ fontSize: 12 }}>
-                  {v.s ? `${v.s.vendidos.toLocaleString("es-MX")} vendidos` : ""}
-                  {v.s?.ordenesPendientes ? ` · ${v.s.ordenesPendientes} por aprobar (${dinero(v.s.pendiente)})` : ""}
-                </span>
-                {v.funciones > 0 && (
-                  <>
-                    <Barra c={{ ...c, bloqueados: c.bloqueados }} alto={8} />
-                    <span className="suave" style={{ fontSize: 12 }}>
-                      Próximas {v.funciones} {v.funciones === 1 ? "función" : "funciones"}: <b style={{ color: VERDE }}>{c.pagados}</b> pagados · <b style={{ color: AMBAR }}>{c.apartados}</b> apartados · {c.quedan} quedan ({c.pctTotal}%)
-                    </span>
-                  </>
-                )}
-              </Link>
-            );
-          })}
-        </Tarjeta>
+      {pestanas.length > 1 && (
+        <div className="segmentos" role="tablist">
+          {pestanas.map((x) => <button key={x.id} role="tab" aria-selected={pestana === x.id} onClick={() => setPestana(x.id)}>{x.label}</button>)}
+        </div>
       )}
-
-      {mios && (mios.honorarios || mios.nomina) && (
-        <Tarjeta titulo="Mis pagos">
-          {mios.honorarios && <Linea titulo="Mis honorarios" t={mios.honorarios} a="/cuenta/honorarios" />}
-          {mios.nomina && <Linea titulo="Mi nómina" t={mios.nomina} a="/cuenta/nomina" />}
-        </Tarjeta>
-      )}
-
-      {empresa && (empresa.honorarios || empresa.nomina) && (
-        <Tarjeta titulo="Pagos de la empresa">
-          {empresa.honorarios && <Linea titulo="Honorarios" t={empresa.honorarios} />}
-          {empresa.nomina && <Linea titulo="Nómina" t={empresa.nomina} />}
-        </Tarjeta>
-      )}
+      {pestana === "mios" && <MisPagos uid={uid} />}
+      {pestana === "obras" && hayObras && <MisObras ventas={ventas!} />}
+      {pestana === "darf" && veDarf && <Darf ve={ve} ventas={ventas ?? []} />}
     </>
   );
 }

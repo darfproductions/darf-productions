@@ -56,7 +56,7 @@ export function PagosEquipo() {
   const { datos: b, error, cargando } = useCarga(leerBandeja, [v]);
   const { aviso, ocupado, correr } = useAviso();
 
-  if (!b) return <Marco etiqueta="Equipo" titulo="Pagos"><ResumenPagos ve={{ honorarios: false, nomina: false }} />{cargando ? <div className="esqueleto" style={{ height: 240, borderRadius: 20 }} /> : <Vacio texto={error ? "No se pudo cargar." : "No tienes pagos que revisar."} />}</Marco>;
+  if (!b) return <Marco etiqueta="Equipo" titulo="Pagos">{cargando ? <div className="esqueleto" style={{ height: 240, borderRadius: 20 }} /> : <><ResumenPagos ve={{ honorarios: false, nomina: false }} />{error && <Vacio texto="No se pudo cargar." />}</>}</Marco>;
   const vacio = pendientesBandeja(b) === 0;
   const honNoLlego = b.honorarios.filter((h) => h.no_llego_at);
   const obras = [...new Set(b.mensualidades.map((m) => m.obra))];
@@ -64,8 +64,7 @@ export function PagosEquipo() {
   return (
     <Marco etiqueta="Equipo" titulo="Pagos">
       <ResumenPagos ve={b.ve} />
-      <h2 className="titulo-seccion" style={{ marginTop: 8 }}>Por revisar</h2>
-      {vacio && <Vacio texto="Todo al día: no hay pagos por revisar." />}
+      {!vacio && <h2 className="titulo-seccion" style={{ marginTop: 8 }}>Por revisar</h2>}
 
       {b.mensualidades.length > 0 && (
         <Seccion titulo={`Ya pagué · ${b.mensualidades.length}`}>

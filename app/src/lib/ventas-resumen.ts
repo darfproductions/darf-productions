@@ -1,6 +1,8 @@
 import { separarFunciones, totalFuncion, type FuncionProgreso } from "@/lib/ventas-progreso-rules";
 import type { OrdenTabla } from "@/lib/ventas-tabla-rules";
+import type { MiPago } from "@/lib/mis-honorarios-rules";
 import { supabase } from "~/lib/supabase";
+import { misPendientes, misPiezas, type MovNomina, type PagoEmpresa, type Pieza } from "~/lib/mis-pagos-rules";
 
 // Resumen de ventas igual que la web (panel › obra › Boletos y panel › Ventas): production_sales_summary (0040),
 // ventas_progreso (0172) y la tabla por zona (órdenes aprobadas y por aprobar con sus boletos activos).
@@ -61,56 +63,59 @@ export async function tablaObra(pid: string): Promise<{ ordenes: OrdenTabla[]; z
   };
 }
 
-// ── Pagos: lo mío y lo de la empresa ──────────────────────────────────────────────────────────────────────────────
-type Hon = { pago: number | string | null; pagado_at: string | null; recibido_at?: string | null; person_id?: string };
-type Mov = { monto: number | string; pagado: boolean; fecha: string; recibido_at?: string | null };
+// ── Pagos: lo mío y lo de DARF ────────────────────────────────────────────────────────────────────────────────────
+// Mis pagos: solo mis filas (las cabezas pueden leer las de todos), partidas por obra, Casa DARF y DARF (mis-pagos-rules).
 
-export type Totales = { pagado: number; pendiente: number; porConfirmar: number };
-const anio = () => String(new Date().getFullYear());
+type FilaHon = Omit<MiPago, "tipo" | "id" | "titulo"> & { periodo?: string; cierre_id?: string; titulo?: string | null };
 
-function totHon(filas: Hon[]): Totales {
-  const t = { pagado: 0, pendiente: 0, porConfirmar: 0 };
-  for (const f of filas) {
-    const m = num(f.pago);
-    if (!f.pagado_at) t.pendiente += m;
-    else if (f.pagado_at.startsWith(anio())) { t.pagado += m; if (!f.recibido_at) t.porConfirmar += m; }
-  }
-  return t;
-}
-function totMov(filas: Mov[]): Totales {
-  const t = { pagado: 0, pendiente: 0, porConfirmar: 0 };
-  for (const f of filas) {
-    const m = num(f.monto);
-    if (!f.pagado) t.pendiente += m;
-    else if (f.fecha.startsWith(anio())) { t.pagado += m; if (!f.recibido_at) t.porConfirmar += m; }
-  }
-  return t;
-}
-
-/** Mis honorarios y mi nómina de este año (solo mis filas: las cabezas pueden leer las de todos). */
-export async function misPagos(uid: string): Promise<{ honorarios: Totales | null; nomina: Totales | null }> {
+export async function misPagos(uid: string): Promise<{ piezas: Pieza[]; pendiente: number; porConfirmar: number }> {
   const { data: ids } = await supabase.rpc("mis_personas");
   const mias = ((ids ?? []) as (string | { mis_personas: string })[]).map((x) => (typeof x === "string" ? x : x.mis_personas));
-  const [m, c, e] = await Promise.all([
-    mias.length ? supabase.from("hon_mes_personas").select("pago, pagado_at, recibido_at").in("person_id", mias) : Promise.resolve({ data: [] }),
-    mias.length ? supabase.from("hon_cierre_personas").select("pago, pagado_at, recibido_at").in("person_id", mias) : Promise.resolve({ data: [] }),
-    supabase.from("empleados").select("id").eq("user_id", uid),
+  const sinNadie = ["00000000-0000-0000-0000-000000000000"];
+  const [m, c, ob, e] = await Promise.all([
+    supabase.from("hon_mes_personas").select("*").in("person_id", mias.length ? mias : sinNadie),
+    supabase.from("hon_cierre_personas").select("*").in("person_id", mias.length ? mias : sinNadie),
+    supabase.rpc("mis_honorarios_obras"),
+    supabase.from("empleados").select("id, empresa").eq("user_id", uid),
   ]);
-  const hon = [...((m.data ?? []) as Hon[]), ...((c.data ?? []) as Hon[])];
-  const emp = ((e.data ?? []) as { id: string }[]).map((x) => x.id);
-  const mov = emp.length ? ((await supabase.from("empleado_movimientos").select("monto, pagado, fecha, recibido_at").in("empleado_id", emp)).data ?? []) as Mov[] : [];
-  return { honorarios: hon.length ? totHon(hon) : null, nomina: mov.length ? totMov(mov) : null };
+  const extra = (x: FilaHon) => ({ metodo: x.metodo ?? null, recibido_at: x.recibido_at ?? null, no_llego_at: x.no_llego_at ?? null, no_llego_nota: x.no_llego_nota ?? null, partes: x.partes ?? [] });
+  const hon: MiPago[] = [
+    ...((m.data ?? []) as FilaHon[]).map((x) => ({ ...x, ...extra(x), tipo: "mes" as const, id: x.periodo!, titulo: x.periodo! })),
+    ...((c.data ?? []) as FilaHon[]).map((x) => ({ ...x, ...extra(x), tipo: "cierre" as const, id: x.cierre_id!, titulo: x.titulo ?? "Cierre de temporada" })),
+  ];
+  const obras = new Map(((ob.data ?? []) as { clave: string; production_id: string; nombre: string }[]).map((o) => [o.clave, o]));
+  const emps = (e.data ?? []) as { id: string; empresa: string }[];
+  const empresa = new Map(emps.map((x) => [x.id, x.empresa]));
+  const movs = emps.length
+    ? (((await supabase.from("empleado_movimientos").select("empleado_id, monto, pagado, fecha, recibido_at").in("empleado_id", emps.map((x) => x.id))).data ?? []) as (MovNomina & { empleado_id: string })[])
+      .map((x) => ({ ...x, empresa: empresa.get(x.empleado_id) ?? null }))
+    : [];
+  return { piezas: misPiezas(hon, obras, movs), ...misPendientes(hon, movs) };
 }
 
-/** Lo que paga la empresa este año (solo si la base te deja verlo: cabezas de honorarios o de nómina). */
-export async function pagosEmpresa(ve: { honorarios: boolean; nomina: boolean }): Promise<{ honorarios: Totales | null; nomina: Totales | null }> {
-  const [m, c, mov] = await Promise.all([
-    ve.honorarios ? supabase.from("hon_mes_personas").select("pago, pagado_at, recibido_at") : Promise.resolve({ data: null }),
-    ve.honorarios ? supabase.from("hon_cierre_personas").select("pago, pagado_at, recibido_at") : Promise.resolve({ data: null }),
-    ve.nomina ? supabase.from("empleado_movimientos").select("monto, pagado, fecha, recibido_at") : Promise.resolve({ data: null }),
+/** Lo que ha pagado DARF: honorarios (meses y cierres) y nómina, cada fila con su persona.
+ *  Solo si la base te deja verlo (cabezas de honorarios o de nómina, igual que bandeja_pagos). */
+export async function pagosDarf(ve: { honorarios: boolean; nomina: boolean }): Promise<{ filas: PagoEmpresa[]; pendiente: number }> {
+  type H = { nombre: string | null; pago: number | string; pagado_at: string | null };
+  type N = { empleado_id: string; monto: number | string; pagado: boolean; fecha: string };
+  const [m, c, mov, emp] = await Promise.all([
+    ve.honorarios ? supabase.from("hon_mes_personas").select("nombre, pago, pagado_at") : Promise.resolve({ data: [] }),
+    ve.honorarios ? supabase.from("hon_cierre_personas").select("nombre, pago, pagado_at") : Promise.resolve({ data: [] }),
+    ve.nomina ? supabase.from("empleado_movimientos").select("empleado_id, monto, pagado, fecha") : Promise.resolve({ data: [] }),
+    ve.nomina ? supabase.from("empleados").select("id, empresa, puesto, profiles(nombre)") : Promise.resolve({ data: [] }),
   ]);
-  return {
-    honorarios: ve.honorarios ? totHon([...((m.data ?? []) as Hon[]), ...((c.data ?? []) as Hon[])]) : null,
-    nomina: ve.nomina ? totMov((mov.data ?? []) as Mov[]) : null,
-  };
+  const empleados = (emp.data ?? []) as unknown as { id: string; empresa: string; puesto: string; profiles: { nombre: string | null } | null }[];
+  const nombres = new Map(empleados.map((x) => [x.id, x.profiles?.nombre || x.puesto]));
+  const porId = new Map(empleados.map((x) => [x.id, x]));
+  let pendiente = 0;
+  const filas: PagoEmpresa[] = [];
+  for (const h of [...((m.data ?? []) as H[]), ...((c.data ?? []) as H[])]) {
+    if (!h.pagado_at) { pendiente += num(h.pago); continue; }
+    filas.push({ nombre: h.nombre ?? "Sin nombre", concepto: "honorarios", monto: h.pago, fecha: h.pagado_at });
+  }
+  for (const n of (mov.data ?? []) as N[]) {
+    if (!n.pagado) { pendiente += num(n.monto); continue; }
+    filas.push({ nombre: nombres.get(n.empleado_id) ?? "Sin nombre", concepto: "nomina", empresa: porId.get(n.empleado_id)?.empresa ?? null, monto: n.monto, fecha: n.fecha });
+  }
+  return { filas, pendiente };
 }
