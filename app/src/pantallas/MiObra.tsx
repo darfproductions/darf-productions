@@ -266,7 +266,6 @@ export function MiObra() {
           <span style={{ fontSize: 30, fontWeight: 900, color: c.debeHoy > 0 ? TONOS.rojo.texto : undefined }}>{pesos(c.debeHoy)}</span>
           {c.cuota !== null && <span className="suave" style={{ fontSize: 13 }}>Mensualidad de {pesos(c.cuota)} · {textoVencimiento(d.fee!)}</span>}
           {d.terms.beca && <span className="suave" style={{ fontSize: 13 }}>Tienes beca.</span>}
-          {c.activa && !d.academy && <button className="boton contorno" style={{ marginTop: 10 }} onClick={() => setForma({ tipo: "pago" })}>Subir comprobante de pago</button>}
           <button className="boton texto" disabled={ocupado === "estado"} onClick={() => pdf("estado", () => bajarEstadoCuenta(d, nombre))}>{ocupado === "estado" ? "Preparando…" : "Estado de cuenta (PDF)"}</button>
         </div>
         {d.academy && (d.academy.transferencia || d.academy.efectivo) && (
@@ -281,7 +280,7 @@ export function MiObra() {
           <div className="tarjeta" style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ flex: 1, fontWeight: 700 }}>Inscripción</span>
             {c.insc.debe > 0 && <span style={{ fontWeight: 800 }}>{pesos(c.insc.debe)}</span>}
-            {d.academy && c.activa && accionInscripcion(c.insc.estado, d.solicitudes)
+            {c.activa && accionInscripcion(c.insc.estado, d.solicitudes)
               ? accionInscripcion(c.insc.estado, d.solicitudes) === "revision" ? <Pild t="En revisión" tono="ambar" />
                 : <button className="boton acento" style={{ minHeight: 34, padding: "0 14px", fontSize: 11 }} onClick={() => setForma({ tipo: "ya_pague", concepto: "inscripcion", periodo: null, monto: Math.max(0, c.insc!.debe - c.insc!.pagado), que: "Inscripción" })}>Ya pagué</button>
               : <Pild t={INSCRIPCION_LABEL[c.insc.estado].label} tono={c.insc.estado === "pagado" || c.insc.estado === "exento" ? "verde" : "ambar"} />}
@@ -293,7 +292,7 @@ export function MiObra() {
             <div key={m.periodo} style={{ minHeight: 52, display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--linea)" }}>
               <span style={{ flex: 1, fontWeight: 700, fontSize: 14 }}>{mesNombre(m.periodo)}</span>
               {m.debe > 0 && <span className="suave" style={{ fontSize: 13 }}>{m.pagado > 0 && m.pagado < m.debe ? `${pesos(m.pagado)} de ${pesos(m.debe)}` : pesos(m.debe)}</span>}
-              {d.academy && c.activa && acciones[m.periodo]
+              {c.activa && acciones[m.periodo]
                 ? acciones[m.periodo] === "revision" ? <Pild t="En revisión" tono="ambar" />
                   : <button className="boton acento" style={{ minHeight: 34, padding: "0 14px", fontSize: 11 }} onClick={() => setForma({ tipo: "ya_pague", concepto: "mensualidad", periodo: m.periodo, monto: Math.max(0, m.debe - m.pagado), que: `Mensualidad de ${mesNombre(m.periodo)}` })}>Ya pagué</button>
                 : <Pild t={MES_LABEL[m.estado].label} tono={TONO_MES[m.estado] ?? "gris"} />}
@@ -371,7 +370,7 @@ export function MiObra() {
           <div className="tarjeta lista">
             <Fila icono="reloj" texto="Avisar una falta" ayuda={`Se avisa ${textoLimite(d.horasAviso)}`} onClick={() => irA("ensayos")} />
             <Fila icono="documento" texto="Enviar un documento" ayuda="Acta, identificación, cartas, permisos" onClick={() => setForma({ tipo: "documento" })} />
-            {c.conPagos && <Fila icono="tarjeta" texto="Comprobante de pago" ayuda="Al aprobarlo, el pago queda registrado" onClick={() => setForma({ tipo: "pago" })} />}
+            {c.conPagos && <Fila icono="tarjeta" texto="Ya pagué" ayuda="Avisa un pago de mensualidad o inscripción" onClick={() => setForma({ tipo: "pago" })} />}
             <Fila icono="correo" texto="Otra solicitud" ayuda="Becas, aclaraciones o cualquier otra cosa" onClick={() => setForma({ tipo: "otro" })} />
           </div>
         )}
@@ -613,7 +612,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
   const r = "rid" in forma ? d.ensayos.find((x) => x.id === forma.rid) : undefined;
   const [fecha, setFecha] = useState(isoMx());
   const [monto2, setMonto2] = useState(forma.tipo === "ya_pague" && forma.monto > 0 ? String(forma.monto) : "");
-  const titulo = forma.tipo === "ya_pague" ? "Ya pagué" : forma.tipo === "falta" ? "No puedo ir" : forma.tipo === "llegada" ? "Voy tarde" : forma.tipo === "documento" ? "Enviar un documento" : forma.tipo === "pago" ? "Comprobante de pago" : forma.tipo === "mensaje" ? `Escribir a ${forma.nombre}` : "Otra solicitud";
+  const titulo = forma.tipo === "ya_pague" ? "Ya pagué" : forma.tipo === "falta" ? "No puedo ir" : forma.tipo === "llegada" ? "Voy tarde" : forma.tipo === "documento" ? "Enviar un documento" : forma.tipo === "pago" ? "Ya pagué" : forma.tipo === "mensaje" ? `Escribir a ${forma.nombre}` : "Otra solicitud";
 
   const enviar = async () => {
     setError(null);
@@ -636,7 +635,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
         if (!efectivo && !archivo) throw new Error("Sube tu comprobante de la transferencia.");
         const path = !efectivo && archivo ? await subirExpediente(pid, uid, "solicitud", archivo) : null;
         await yaPague(pid, { concepto: forma.concepto, periodo: forma.periodo, monto: cuanto, metodo: efectivo ? "efectivo" : "transferencia", fecha, archivo: path, nota: m || null });
-        return listo("Listo. La producción revisa tu pago y te avisamos.");
+        return listo("¡Listo! Avisamos a la producción. Te llega un aviso cuando lo aprueben.");
       } else if (forma.tipo === "mensaje") {
         if (!m) throw new Error("Escribe tu mensaje.");
         await escribir(pid, forma.para, m);
@@ -649,7 +648,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
           if (!archivo) throw new Error("Elige el archivo del documento.");
           if (!docType && !docNombre.trim()) throw new Error("Escribe el nombre del documento.");
         } else if (forma.tipo === "pago") {
-          if (!archivo) throw new Error("Elige tu comprobante.");
+          if (metodo !== "efectivo" && !archivo) throw new Error("Sube tu comprobante de la transferencia.");
           cuanto = montoValido(monto);
           if (!cuanto) throw new Error("Escribe el monto que pagaste.");
           if (concepto === "mensualidad") { periodo = periodoDeMes(mes); if (!periodo) throw new Error("Elige el mes que pagaste."); }
@@ -683,11 +682,11 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
           )}
           {metodosYaPague.length === 1 && <p className="suave" style={{ margin: 0, fontSize: 13 }}>Pago por {metodosYaPague[0]}</p>}
           <label className="campo">Monto<input inputMode="decimal" value={monto2} onChange={(e) => setMonto2(e.target.value)} placeholder="$0" /></label>
-          <label className="campo">Día en que pagaste<input type="date" value={fecha} max={isoMx()} onChange={(e) => setFecha(e.target.value)} /></label>
+          <label className="campo">¿Qué día pagaste?<input type="date" value={fecha} max={isoMx()} onChange={(e) => setFecha(e.target.value)} /></label>
           {metodo !== "efectivo" && (
             <label className="campo">Comprobante (PDF o foto)<input type="file" accept={ACEPTA_EXPEDIENTE} onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} /></label>
           )}
-          {metodo === "efectivo" && <p className="suave" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>En efectivo no hace falta comprobante: quien lo recibió lo confirma.</p>}
+          {metodo === "efectivo" && <p className="suave" style={{ margin: 0, fontSize: 12, lineHeight: 1.5 }}>En efectivo no necesitas comprobante: la producción confirma que lo recibió.</p>}
         </>
       )}
       {forma.tipo === "documento" && (
@@ -712,7 +711,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
           </label>
         </>
       )}
-      {(forma.tipo === "documento" || forma.tipo === "pago") && (
+      {(forma.tipo === "documento" || (forma.tipo === "pago" && metodo !== "efectivo")) && (
         <label className="campo">{forma.tipo === "pago" ? "Comprobante (PDF o foto)" : "Archivo (PDF o foto)"}
           <input type="file" accept={ACEPTA_EXPEDIENTE} onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
         </label>
@@ -721,7 +720,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
         <textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={1000} />
       </label>
       {error && <p className="aviso error" style={{ margin: 0 }}>{error}</p>}
-      <button className="boton principal" disabled={enviando} onClick={enviar}>{enviando ? "Enviando…" : "Enviar"}</button>
+      <button className="boton principal" disabled={enviando} onClick={enviar}>{enviando ? "Enviando…" : forma.tipo === "ya_pague" ? "Avisar que ya pagué" : "Enviar"}</button>
     </Hoja>
   );
 }
