@@ -30,7 +30,7 @@ export function coincide(busqueda: string, ...textos: (string | null | undefined
 type Atajo = { texto: string; ayuda: string; a: string; icono: NombreIcono; claves: string; sesion?: boolean };
 const ATAJOS: Atajo[] = [
   { texto: "Mis boletos", ayuda: "Tus QR para entrar", a: "/boletos", icono: "boletos", claves: "boletos entradas qr funcion" },
-  { texto: "Cartelera", ayuda: "Todas las obras", a: "/obras", icono: "obras", claves: "obras cartelera producciones musicales" },
+  { texto: "Producciones", ayuda: "Todas las obras", a: "/obras", icono: "obras", claves: "obras cartelera producciones musicales" },
   { texto: "Mi credencial", ayuda: "Tu credencial DARF y lealtad", a: "/cuenta/credencial", icono: "qr", claves: "credencial lealtad puntos casa", sesion: true },
   { texto: "Zona Fans", ayuda: "Club Fan, preventas y contenido", a: "/fan-zone", icono: "estrella", claves: "club fan fans zona preventa videos" },
   { texto: "Eventos", ayuda: "Encuentros y actividades", a: "/eventos", icono: "calendario", claves: "eventos encuentros meet" },
@@ -97,8 +97,11 @@ export function Buscar() {
   return (
     <main className="pantalla sin-barra">
       <div className="contenido" style={{ gap: 18 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, position: "sticky", top: "calc(var(--arriba) + 8px)", zIndex: 5 }}>
-          <Volver a="/" className="circulo" etiqueta="Volver" />
+        {/* Encabezado fijo con fondo de vidrio: lo de abajo pasa por debajo sin encimarse con el botón ni con el campo. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, position: "sticky", top: 0, zIndex: 20, margin: "calc(-1 * (var(--arriba) + 14px)) -20px 0",
+          padding: "calc(var(--arriba) + 10px) 20px 12px", background: "color-mix(in srgb, var(--fondo) 78%, transparent)",
+          backdropFilter: "blur(20px) saturate(180%)", WebkitBackdropFilter: "blur(20px) saturate(180%)" }}>
+          <Volver a="/" className="circulo vidrio" etiqueta="Volver" style={{ flexShrink: 0 }} />
           <label className="buscador crece">
             <Icono nombre="buscar" tamano={18} color="var(--suave)" grosor={2} />
             <input ref={campo} type="search" enterKeyHint="search" placeholder="Obras, artistas, audiciones…" value={q}
@@ -208,7 +211,7 @@ function FilaObra({ o }: { o: Awaited<ReturnType<typeof leerCartelera>>["obras"]
   return (
     <Link to={o.empresa === "academy" ? `/academy/${o.id}` : `/obras/${o.id}`} className="fila">
       <span style={{ position: "relative", width: 44, height: 56, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: o.color_fondo ?? "var(--linea)" }}>
-        <ArteObra obra={o} uso="tarjeta-celular" />
+        <ArteObra obra={o} uso="tarjeta-celular" sello={false} />
       </span>
       <span className="crece" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
         <span style={{ fontWeight: 800 }}>{o.nombre}</span>

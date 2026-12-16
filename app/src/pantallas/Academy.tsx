@@ -64,27 +64,56 @@ export function Academy() {
         {otros.length > 0 && (
           <section className="aparece" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <h2 className="titulo-seccion" style={{ fontSize: 22 }}>{destacada ? "Más talleres" : "Talleres"}</h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-              {otros.map((o) => {
-                const g = grupoAcademy(o);
-                const aud = datos!.audiciones.get(o.id);
-                return (
-                  <Link key={o.id} to={`/academy/${o.id}`} className="presionable" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                    <div style={{ position: "relative", aspectRatio: "3 / 4", borderRadius: 20, overflow: "hidden", background: o.color_fondo ?? ACADEMY.sala }}>
-                      <ArteObra obra={o} uso="tarjeta-celular" sello={false} />
-                      {g && <span style={{ position: "absolute", left: 10, top: 10 }}><CintaGrupo grupo={g} /></span>}
-                    </div>
-                    <span style={{ fontSize: 14, fontWeight: 800 }}>{o.nombre}</span>
-                    <span style={{ fontSize: 12, marginTop: -6, color: aud ? ACADEMY.pulso : c.suave, fontWeight: aud ? 800 : 500 }}>{aud ? "Audición abierta" : ETIQUETA_ESTADO[o.estadoPublico]}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            {/* Uno solo: tarjeta ancha horizontal (sin hueco al lado). Varios: carrusel que se desliza. */}
+            {otros.length === 1 ? <TallerAncho o={otros[0]} audicion={!!datos!.audiciones.get(otros[0].id)} suave={c.suave} /> : (
+              <div style={{ display: "flex", gap: 12, overflowX: "auto", scrollSnapType: "x mandatory", margin: "0 -20px", padding: "0 20px 6px", scrollbarWidth: "none" }}>
+                {otros.map((o) => {
+                  const g = grupoAcademy(o);
+                  const aud = datos!.audiciones.get(o.id);
+                  return (
+                    <Link key={o.id} to={`/academy/${o.id}`} className="presionable" style={{ flex: "0 0 62%", scrollSnapAlign: "start", display: "flex", flexDirection: "column", gap: 8 }}>
+                      <div style={{ position: "relative", aspectRatio: "3 / 4", borderRadius: 22, overflow: "hidden", background: o.color_fondo ?? ACADEMY.sala }}>
+                        <ArteObra obra={o} uso="tarjeta-celular" sello={false} />
+                      </div>
+                      <span style={{ fontSize: 15, fontWeight: 800 }}>{o.nombre}</span>
+                      <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: -2 }}>
+                        {g && <EtiquetaGrupo grupo={g} />}
+                        <span style={{ fontSize: 12, color: aud ? ACADEMY.pulso : c.suave, fontWeight: aud ? 800 : 600 }}>{aud ? "Audición abierta" : ETIQUETA_ESTADO[o.estadoPublico]}</span>
+                      </span>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
           </section>
         )}
         {datos && !destacada && !otros.length && <p style={{ color: c.suave }}>Pronto anunciamos los próximos talleres.</p>}
       </div>
     </main>
+  );
+}
+
+/** Etiqueta del grupo (Young / Adult) en tamaño de tarjeta: plana y con aire, no la cinta girada de la portada. */
+function EtiquetaGrupo({ grupo }: { grupo: "young" | "adult" }) {
+  const g = GRUPOS_ACADEMY[grupo];
+  return <span style={{ display: "inline-flex", alignItems: "center", height: 24, padding: "0 10px", borderRadius: 12, background: g.fondo, color: g.texto, fontSize: 10.5, fontWeight: 800, letterSpacing: "0.05em", whiteSpace: "nowrap" }}>{g.label.toUpperCase()} · {g.edades}</span>;
+}
+
+/** Un solo taller en "Más talleres": tarjeta ancha con la imagen a la izquierda y los datos a la derecha. */
+function TallerAncho({ o, audicion, suave }: { o: ObraPublica; audicion: boolean; suave: string }) {
+  const g = grupoAcademy(o);
+  return (
+    <Link to={`/academy/${o.id}`} className="presionable tarjeta" style={{ display: "flex", alignItems: "stretch", gap: 14, padding: 10, borderRadius: 24 }}>
+      <div style={{ position: "relative", width: 112, flexShrink: 0, aspectRatio: "3 / 4", borderRadius: 16, overflow: "hidden", background: o.color_fondo ?? ACADEMY.sala }}>
+        <ArteObra obra={o} uso="tarjeta-celular" sello={false} />
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", justifyContent: "center", gap: 8, paddingRight: 6 }}>
+        {g && <span><EtiquetaGrupo grupo={g} /></span>}
+        <span style={{ fontSize: 18, fontWeight: 900, lineHeight: 1.15 }}>{o.nombre}</span>
+        <span style={{ fontSize: 13, color: audicion ? ACADEMY.pulso : suave, fontWeight: audicion ? 800 : 600 }}>{audicion ? "Audición abierta" : [ETIQUETA_ESTADO[o.estadoPublico], o.temporada].filter(Boolean).join(" · ")}</span>
+        <span style={{ fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", gap: 4 }}>Ver taller<Icono nombre="flecha" tamano={14} grosor={2.4} /></span>
+      </div>
+    </Link>
   );
 }
 

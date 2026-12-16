@@ -93,7 +93,7 @@ a { color: inherit; text-decoration: none; }
   background: var(--fondo);
   color: var(--texto);
   padding: calc(var(--arriba) + 14px) 20px calc(var(--abajo) + 110px);
-  overflow-x: hidden;
+  overflow-x: hidden; overflow-x: clip; /* clip: no vuelve a la pantalla un contenedor de scroll, así los encabezados fijos (sticky) sí se quedan arriba */
 }
 .pantalla::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 560px; pointer-events: none;
@@ -208,6 +208,10 @@ a { color: inherit; text-decoration: none; }
   backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);
 }
 
+/* Botón de compra de la obra: una sola píldora flotante (sin otra píldora de vidrio alrededor). */
+.pie.solo { padding: 0 24px; min-height: 64px; border-radius: 32px; justify-content: center; border: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  background: var(--boton, var(--acento)); color: var(--sobre-boton, var(--sobre-acento)); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+
 .cargando { padding: 40px 0; text-align: center; color: var(--suave); font-size: 14px; }
 .esqueleto { background: var(--vidrio); border: 1px solid var(--vidrio-borde); border-radius: 24px; animation: latido 1.2s ease-in-out infinite; }
 @keyframes latido { 50% { opacity: 0.55; } }
@@ -217,10 +221,13 @@ a { color: inherit; text-decoration: none; }
 .liga { background: none; border: none; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
 
 /* Detrás de la hora y la batería: al desplazarse, el contenido pasa por debajo sin encimarse (pantallas con barra). */
+/* La app llena toda la pantalla: el contenido sigue por debajo y un degradado con desenfoque que se desvanece hacia
+   abajo deja leer la hora y la batería sin una franja sólida. */
 .barra-estado {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: var(--arriba);
-  background: color-mix(in srgb, var(--fondo) 88%, transparent);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30; height: calc(var(--arriba) + 26px);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--fondo) 62%, transparent) 0%, color-mix(in srgb, var(--fondo) 30%, transparent) 55%, transparent 100%);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(180deg, #000 45%, transparent 100%); -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
   pointer-events: none;
 }
 summary::-webkit-details-marker { display: none; }

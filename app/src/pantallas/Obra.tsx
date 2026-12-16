@@ -15,6 +15,8 @@ import { env } from "~/lib/env";
 import { dinero, fechaLarga, hora, partesFecha } from "~/lib/formato";
 import { paletaObra, variables } from "~/lib/tema";
 import { abrir, useCarga } from "~/lib/usar";
+import { textoVenta } from "~/lib/venta-texto";
+import { SelloAcademy } from "~/componentes/SelloAcademy";
 
 // Página de una obra con SUS colores (el kit de la obra en su modo y la versión aclarada u oscurecida en el otro) y
 // el mismo contenido que la página de la web: funciones y precios, historia, ficha, canciones, elenco, equipos,
@@ -86,18 +88,18 @@ export function Obra() {
   const comoLlegar = () => destino && abrir(destino);
   const comprar = () => {
     if (obra.modo_venta === "whatsapp" && env.whatsapp) {
-      const texto = `Hola, quiero boletos para ${obra.nombre}${funcion?.starts_at ? ` (${fechaLarga(funcion.starts_at)})` : ""}.`;
+      const texto = `Hola, quiero informes de ${obra.nombre}${funcion?.starts_at ? ` (${fechaLarga(funcion.starts_at)})` : ""}.`;
       return abrir(`https://wa.me/${env.whatsapp}?text=${encodeURIComponent(texto)}`);
     }
     if (funcion) navegar(`/comprar/${funcion.id}`);
   };
+  const tv = textoVenta(obra.modo_venta);
   const elenco = c.reparto.length > 0 || c.ensamble.length > 0;
   const ir = (sid: string) => document.getElementById(sid)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <main className="pantalla completa sin-barra" style={paleta ? (variables(paleta) as React.CSSProperties) : undefined}>
-      <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: "var(--arriba)", zIndex: 16, pointerEvents: "none", transition: "opacity .2s",
-        opacity: bajo ? 1 : 0, background: "color-mix(in srgb, var(--fondo) 90%, transparent)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }} />
+      <div aria-hidden="true" className="barra-estado" style={{ zIndex: 16, transition: "opacity .2s", opacity: bajo ? 1 : 0 }} />
       <section style={{ position: "relative", height: "calc(540px + var(--arriba))", overflow: "hidden", background: obra.color_fondo ?? "#0b0b0b" }}>
         {hero && <img ref={fotoHero} src={hero} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: "scale(1.08)", willChange: "transform" }} />}
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, color-mix(in srgb, var(--fondo) 50%, transparent) 0%, transparent 25%, color-mix(in srgb, var(--fondo) 20%, transparent) 55%, var(--fondo) 100%)" }} />
@@ -105,6 +107,7 @@ export function Obra() {
           <Volver a="/obras" className="circulo vidrio" etiqueta="Volver" />
           <button className="circulo vidrio" onClick={compartir} aria-label="Compartir"><Icono nombre="compartir" tamano={20} /></button>
         </div>
+        {esDeAcademy(obra) && <SelloAcademy style={{ top: "calc(var(--arriba) + 72px)", left: 20 }} />}
         <div style={{ position: "absolute", left: 20, right: 20, bottom: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
           {logo
             ? <img src={logo} alt={obra.nombre} style={{ width: 300, maxWidth: "88%", height: 140, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />
@@ -267,23 +270,20 @@ export function Obra() {
         )}
       </div>
 
-      <div className="pie" style={{ ["--pie-fondo" as string]: "var(--superficie)" }}>
-        {obra.concluded ? (
-          <p style={{ margin: 0, flex: 1, fontSize: 14, fontWeight: 700 }}>Esta obra ya concluyó. Gracias por ser parte de su historia.</p>
-        ) : funcion ? (
-          <>
-            <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
-              {funcion.starts_at && <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fechaLarga(funcion.starts_at)} · {hora(funcion.starts_at)}</span>}
-              <span style={{ fontSize: 18, fontWeight: 900 }}>{mostrarPrecios ? `Desde ${dinero(desde)}` : obra.nombre}</span>
-            </div>
-            <button className="boton principal" style={{ minHeight: 58, padding: "0 22px", borderRadius: 29, fontSize: 13 }} onClick={comprar}>
-              {obra.modo_venta === "whatsapp" ? "WhatsApp" : "Comprar"}
-            </button>
-          </>
-        ) : (
-          <p style={{ margin: 0, flex: 1, fontSize: 14, fontWeight: 700 }}>Muy pronto anunciaremos fechas. Activa los avisos en Cuenta para enterarte primero.</p>
-        )}
-      </div>
+      {obra.concluded || !funcion ? (
+        <div className="pie" style={{ ["--pie-fondo" as string]: "var(--superficie)", paddingRight: 22 }}>
+          <p style={{ margin: 0, flex: 1, fontSize: 14, fontWeight: 700 }}>
+            {obra.concluded ? "Esta obra ya concluyó. Gracias por ser parte de su historia." : "Muy pronto anunciaremos fechas. Activa los avisos en Cuenta para enterarte primero."}
+          </p>
+        </div>
+      ) : (
+        <button className="pie solo boton principal" onClick={comprar} aria-label={tv.boton}>
+          <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+            <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: "0.02em" }}>{tv.boton}</span>
+            {funcion.starts_at && <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.8, textTransform: "none", letterSpacing: 0 }}>{fechaLarga(funcion.starts_at)} · {hora(funcion.starts_at)}{mostrarPrecios ? ` · Desde ${dinero(desde)}` : ""}</span>}
+          </span>
+        </button>
+      )}
     </main>
   );
 }
@@ -346,8 +346,7 @@ function ExtraAcademy({ obra }: { obra: Parameters<typeof esDeAcademy>[0] }) {
   const g = grupoAcademy(obra);
   if (!visible) return null;
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
-      <Link to="/academy" className="presionable" style={{ display: "inline-flex" }}><img src="/academy/DARF-Academy-avatar-degradado.svg" alt="DARF Academy" style={{ width: 28, height: 28 }} /></Link>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
       {g && <CintaGrupo grupo={g} />}
       {mostrarPresentadoPor(obra, !!config?.publica) && <span className="suave" style={{ fontSize: 12, fontWeight: 600 }}>Presentado por DARF Productions</span>}
     </div>

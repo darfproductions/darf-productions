@@ -8,15 +8,17 @@ import { ArteObra } from "~/componentes/ArteObra";
 import { Icono } from "~/componentes/Icono";
 import { imagen, leerCartelera, poster, type ObraPublica } from "~/lib/datos";
 import { dinero } from "~/lib/formato";
-import { textoSobre } from "~/lib/tema";
+import { esClaro, textoSobre } from "~/lib/tema";
+import { textoVenta } from "~/lib/venta-texto";
+import { elegir } from "@/lib/poster";
 import { useCarga } from "~/lib/usar";
 
-// Cartelera (diseño "Escenario vivo"): filtro de vidrio, las obras vivas en tarjeta grande con su precio y el archivo
+// Producciones (diseño "Escenario vivo"): filtro de vidrio, las obras vivas en tarjeta grande con su precio y el archivo
 // en cuadrícula, cada obra un capítulo.
 
-type Filtro = "todas" | "venta" | "pronto" | "archivo";
+type Filtro = "todas" | "cartelera" | "pronto" | "archivo";
 const FILTROS: { id: Filtro; texto: string }[] = [
-  { id: "todas", texto: "Todas" }, { id: "venta", texto: "En venta" }, { id: "pronto", texto: "Pronto" }, { id: "archivo", texto: "Archivo" },
+  { id: "todas", texto: "Todas" }, { id: "cartelera", texto: "Cartelera" }, { id: "pronto", texto: "Pronto" }, { id: "archivo", texto: "Archivo" },
 ];
 
 export function Obras() {
@@ -24,8 +26,8 @@ export function Obras() {
   const [filtro, setFiltro] = useState<Filtro>("todas");
   const { visible: academy } = useAcademy();
   const g = datos ? agrupar(datos.obras) : null;
-  const vivas = !g ? [] : filtro === "todas" ? [...g.cartelera, ...g.proximamente] : filtro === "venta" ? g.cartelera.filter((o) => o.on_sale) : filtro === "pronto" ? g.proximamente : [];
-  const archivo = !g || filtro === "venta" || filtro === "pronto" ? [] : g.archivo;
+  const vivas = !g ? [] : filtro === "todas" ? [...g.cartelera, ...g.proximamente] : filtro === "cartelera" ? g.cartelera : filtro === "pronto" ? g.proximamente : [];
+  const archivo = !g || filtro === "cartelera" || filtro === "pronto" ? [] : g.archivo;
 
   return (
     <main className="pantalla" style={{ background: "#0b0b0b", color: "#ffffff" }}>
@@ -35,7 +37,7 @@ export function Obras() {
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
             <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: "0.18em", color: "#e5445a" }}>DARF PRODUCTIONS</span>
-            <h1 className="titulo-grande" style={{ fontSize: 38, lineHeight: 1 }}>Cartelera</h1>
+            <h1 className="titulo-grande" style={{ fontSize: 38, lineHeight: 1 }}>Producciones</h1>
           </div>
           <Link to="/buscar" className="circulo vidrio" aria-label="Buscar" style={{ color: "#ffffff" }}><Icono nombre="buscar" tamano={20} /></Link>
         </div>
@@ -83,23 +85,31 @@ export function Obras() {
   );
 }
 
-/** Tarjeta grande de una obra en cartelera o próximamente: imagen, logo, datos, precio desde y botón. */
+/** Tarjeta grande de una obra en cartelera o próximamente. Si la obra tiene póster se usa el póster y el logo va abajo,
+ *  chico y a la izquierda para que se vea el arte; si solo hay imagen de ambiente, el logo va grande al centro de la imagen. */
 function ObraGrande({ o }: { o: ObraPublica }) {
   const fondo = o.color_fondo ?? "#0c1830";
   const acento = o.color_acento ?? "#d7a312";
-  const foto = imagen(o.ambiente_path) ?? poster(o, "tarjeta-celular");
+  const conPoster = !!elegir(o, "tarjeta-celular");
+  const foto = poster(o, "tarjeta-celular");
   const logo = imagen(o.logo_path);
   const venta = o.on_sale && o.estadoPublico === "cartelera";
+  const tv = textoVenta(o.modo_venta);
+  const academy = esDeAcademy(o);
   return (
-    <Link to={`/obras/${o.id}`} className="presionable" style={{ position: "relative", height: 430, borderRadius: 30, overflow: "hidden", background: fondo, color: o.color_texto ?? "#ffffff", boxShadow: `0 24px 60px color-mix(in srgb, ${fondo} 80%, transparent)` }}>
-      {foto && <img src={foto} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
-      <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 30%, color-mix(in srgb, ${fondo} 96%, transparent) 85%)` }} />
-      {esDeAcademy(o) && <SelloAcademy style={{ top: 16, left: 16 }} />}
-      <span className="pildora vidrio-pildora" style={{ position: "absolute", top: esDeAcademy(o) ? 58 : 16, left: 16, padding: "8px 14px", fontSize: 11, letterSpacing: "0.08em", color: "#ffffff" }}>{ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}</span>
+    <Link to={`/obras/${o.id}`} className="presionable" style={{ position: "relative", height: 460, borderRadius: 30, overflow: "hidden", background: fondo, color: o.color_texto ?? "#ffffff", boxShadow: "0 24px 50px rgba(0,0,0,0.45)" }}>
+      {foto && <img src={foto} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />}
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: conPoster
+        ? `linear-gradient(180deg, transparent 45%, color-mix(in srgb, ${fondo} 92%, transparent) 88%)`
+        : `linear-gradient(180deg, color-mix(in srgb, ${fondo} 20%, transparent) 0%, color-mix(in srgb, ${fondo} 35%, transparent) 50%, color-mix(in srgb, ${fondo} 95%, transparent) 86%)` }} />
+      {academy && <SelloAcademy style={{ top: 16, left: 16 }} />}
+      <span className="pildora vidrio-pildora" style={{ position: "absolute", top: 16, ...(academy ? { right: 16 } : { left: 16 }), padding: "8px 14px", fontSize: 11, letterSpacing: "0.08em", color: "#ffffff" }}>{ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}</span>
+      {logo && !conPoster && (
+        <img src={logo} alt={o.nombre} style={{ position: "absolute", left: "8%", width: "84%", top: 64, height: 210, objectFit: "contain", filter: esClaro(fondo) ? undefined : "drop-shadow(0 8px 22px rgba(0,0,0,0.55))" }} />
+      )}
       <div style={{ position: "absolute", left: 20, right: 20, bottom: 20, display: "flex", flexDirection: "column", gap: 10 }}>
-        {logo
-          ? <img src={logo} alt={o.nombre} style={{ width: 220, maxWidth: "100%", height: 96, objectFit: "contain", objectPosition: "left center", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.45))" }} />
-          : <span style={{ fontSize: 26, fontWeight: 900, textTransform: "uppercase" }}>{o.nombre}</span>}
+        {logo && conPoster && <img src={logo} alt={o.nombre} style={{ width: 170, maxWidth: "70%", height: 72, objectFit: "contain", objectPosition: "left center", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />}
+        {!logo && <span style={{ fontSize: 26, fontWeight: 900, textTransform: "uppercase" }}>{o.nombre}</span>}
         <span style={{ fontSize: 13, opacity: 0.85 }}>{[o.temporada, o.venue].filter(Boolean).join(" · ") || "Detalles por anunciar"}</span>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           {o.price > 0 && o.mostrar_precios !== false
@@ -108,7 +118,7 @@ function ObraGrande({ o }: { o: ObraPublica }) {
                 <span style={{ fontSize: 22, fontWeight: 900, color: acento }}>{dinero(o.price)}</span>
               </span>
             : <span />}
-          <span style={{ height: 46, padding: "0 20px", borderRadius: 23, background: acento, color: textoSobre(acento), fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", display: "flex", alignItems: "center" }}>{venta ? "BOLETOS" : "VER OBRA"}</span>
+          <span style={{ height: 46, padding: "0 20px", borderRadius: 23, background: acento, color: textoSobre(acento), fontSize: 12, fontWeight: 800, letterSpacing: "0.08em", display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>{venta ? tv.corto : "VER OBRA"}</span>
         </div>
       </div>
     </Link>

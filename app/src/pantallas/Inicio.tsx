@@ -14,6 +14,7 @@ import { textoSobre } from "~/lib/tema";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import { useCarga } from "~/lib/usar";
 import { miBoleto } from "~/lib/widgets";
+import { textoVenta } from "~/lib/venta-texto";
 
 // Inicio (diseño "Escenario vivo"): portada a pantalla completa que se desliza entre las obras en cartelera y viste
 // toda la pantalla con el color de la obra; abajo tu próxima función, más obras, Academy, Fan Zone y audiciones.
@@ -25,6 +26,9 @@ export function obrasPortada(destacada: ObraPublica | null, obras: ObraPublica[]
   const vivas = obras.filter((o) => o.estadoPublico !== "archivo" && o.id !== destacada?.id);
   return [...(destacada ? [destacada] : []), ...vivas].slice(0, 4);
 }
+
+/** La foto del carrusel se desvanece hacia abajo para fundirse con la pantalla, sin línea entre el hero y lo de abajo. */
+const FUNDIDO = "linear-gradient(180deg, #000 0%, #000 58%, rgba(0,0,0,0.55) 78%, transparent 100%)";
 
 export function Inicio() {
   const { sesion } = useSesion();
@@ -71,21 +75,22 @@ export function Inicio() {
             const foto = imagen(o.ambiente_path) ?? poster(o, "destacada-celular");
             const logo = imagen(o.logo_path);
             const venta = o.on_sale && o.estadoPublico === "cartelera";
+            const tv = textoVenta(o.modo_venta);
             return (
-              <div key={o.id} style={{ position: "relative", flex: "0 0 100%", scrollSnapAlign: "center", overflow: "hidden", background: o.color_fondo ?? "#0c1830", color: o.color_texto ?? "#ffffff" }}>
-                {foto && <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
+              <div key={o.id} style={{ position: "relative", flex: "0 0 100%", scrollSnapAlign: "center", overflow: "hidden", color: o.color_texto ?? "#ffffff" }}>
+                {foto && <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", maskImage: FUNDIDO, WebkitMaskImage: FUNDIDO }} />}
                 {esDeAcademy(o) && <SelloAcademy style={{ top: "calc(var(--arriba) + 80px)", left: 20 }} />}
-                <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, rgba(7,11,22,0.55) 0%, rgba(7,11,22,0) 28%, rgba(7,11,22,0) 50%, color-mix(in srgb, ${o.color_fondo ?? "#0a1226"} 92%, #000) 100%)` }} />
+                <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 16%, transparent 32%, transparent 46%, color-mix(in srgb, ${o.color_fondo ?? "#0a1226"} 55%, transparent) 72%, transparent 100%)` }} />
                 <div style={{ position: "absolute", left: 20, right: 20, bottom: 44, display: "flex", flexDirection: "column", alignItems: "center", gap: 14, textAlign: "center" }}>
                   <span className="pildora" style={{ padding: "7px 14px", background: o.color_acento ?? "#d7a312", color: textoSobre(o.color_acento ?? "#d7a312"), fontSize: 11, letterSpacing: "0.08em" }}>
-                    {ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}{venta ? " · BOLETOS A LA VENTA" : ""}
+                    {ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}{venta ? ` · ${tv.estado}` : ""}
                   </span>
                   {logo
                     ? <img src={logo} alt={o.nombre} style={{ width: 260, height: 120, objectFit: "contain", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />
                     : <span style={{ fontSize: 30, fontWeight: 900, textTransform: "uppercase" }}>{o.nombre}</span>}
                   <span style={{ fontSize: 14, fontWeight: 600, opacity: 0.9 }}>{[o.temporada, o.venue].filter(Boolean).join(" · ")}</span>
                   <div style={{ display: "flex", gap: 10, width: "100%" }}>
-                    <Link to={`/obras/${o.id}${venta ? "#funciones" : ""}`} className="boton principal" style={{ flex: 1, minHeight: 52, borderRadius: 26, fontSize: 13 }}>{venta ? "Comprar boletos" : "Conocer la obra"}</Link>
+                    <Link to={`/obras/${o.id}${venta ? "#funciones" : ""}`} className="boton principal" style={{ flex: 1, minHeight: 52, borderRadius: 26, fontSize: 13 }}>{venta ? tv.boton : "Conocer la obra"}</Link>
                     {venta && <Link to={`/obras/${o.id}`} className="boton vidrio" style={{ width: 124, minHeight: 52, borderRadius: 26, fontSize: 12, whiteSpace: "nowrap", color: "#ffffff" }}>Ver obra</Link>}
                   </div>
                 </div>
