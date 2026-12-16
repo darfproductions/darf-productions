@@ -9,6 +9,8 @@ export type MemberRequest = {
   motivo: string | null; archivo_path: string | null; doc_type_id: string | null; doc_nombre: string | null;
   concepto: "mensualidad" | "inscripcion" | null; periodo: string | null; monto: number | null; metodo: string | null;
   monto_aprobado: number | null; respuesta: string | null; revisado_at: string | null; created_at: string;
+  /** 0191: día en que dice que pagó («Ya pagué»). */
+  fecha_pago?: string | null;
   /** 0126: hora a la que llegará (llegada tarde). */
   llegada_hora?: string | null;
   /** 0141: mensaje dirigido a alguien del equipo (tipo "otro" con destinatario). */
@@ -20,7 +22,7 @@ export const TIPO_SOLICITUD: Record<RequestTipo, { label: string; corto: string;
   falta: { label: "Avisar una falta", corto: "Falta", icono: "reloj", ayuda: "Avisa con anticipación que no podrás ir. Si la aprueban, queda justificada." },
   llegada: { label: "Avisar que llegaré tarde", corto: "Llegada tarde", icono: "flecha-der", ayuda: "Avisa antes del ensayo a qué hora vas a llegar. Si la aprueban, esa es tu hora de entrada." },
   documento: { label: "Enviar un documento", corto: "Documento", icono: "documento", ayuda: "Acta, identificación, cartas, permisos… en PDF o foto." },
-  pago: { label: "Comprobante de pago", corto: "Pago", icono: "tarjeta", ayuda: "Sube tu comprobante; al aprobarlo, el pago queda registrado." },
+  pago: { label: "Ya pagué", corto: "Pago", icono: "tarjeta", ayuda: "Avisa tu pago: en efectivo basta con marcarlo; por transferencia sube tu comprobante. Al aprobarlo, el pago queda registrado." },
   otro: { label: "Tema de pagos u otra solicitud", corto: "Otra", icono: "sobre", ayuda: "Becas, aclaraciones de pagos o cualquier otra cosa." },
 };
 
@@ -67,7 +69,7 @@ export function resumenSolicitud(r: Pick<MemberRequest, "tipo" | "doc_nombre" | 
   if (r.tipo === "falta") return r.ensayos.length === 1 ? `Falta a ${r.ensayos[0].titulo}` : `Falta a ${r.ensayos.length} ensayos`;
   if (r.tipo === "llegada") return `Llegada tarde a ${r.ensayos[0]?.titulo ?? "un ensayo"}${r.llegada_hora ? ` · ${horaMx(r.llegada_hora)}` : ""}`;
   if (r.tipo === "documento") return r.doc_nombre ?? "Documento";
-  if (r.tipo === "pago") return r.concepto === "inscripcion" ? "Pago de inscripción" : `Pago de ${r.periodo ? mesNombre(r.periodo) : "mensualidad"}`;
+  if (r.tipo === "pago") return r.concepto === "inscripcion" ? "Ya pagué: inscripción" : `Ya pagué: ${r.periodo ? mesNombre(r.periodo) : "mensualidad"}`;
   return "Solicitud";
 }
 
@@ -100,3 +102,25 @@ export function textoLlegada(horaIso: string | null, tolerancia: number): string
     ? `Tu hora de entrada será las ${h}; tienes ${tolerancia} minutos de tolerancia. Si llegas después de las ${limite}, cuenta como retardo y los minutos se cuentan desde las ${h}`
     : `Tu hora de entrada será las ${h}. Si llegas después, cuenta como retardo desde las ${h}`;
 }
+
+/** 0191: qué se puede hacer en cada mes de la mensualidad: «Ya pagué», «En revisión» o nada.
+ *  Los meses ya vencidos, pendientes o parciales llevan botón; de los próximos, solo el primero (pagar por adelantado). */
+export function accionesYaPague(
+  meses: { periodo: string; estado: string }[],
+  solicitudes: Pick<MemberRequest, "tipo" | "estado" | "concepto" | "periodo">[],
+): Record<string, "boton" | "revision"> {
+  const enRevision = new Set(solicitudes.filter((q) => q.tipo === "pago" && q.estado === "pendiente" && q.concepto === "mensualidad" && q.periodo)
+    .map((q) => q.periodo!.slice(0, 10)));
+  const out: Record<string, "boton" | "revision"> = {};
+  let futuroUsado = false;
+  for (const m of meses) {
+    if (enRevision.has(m.periodo)) { out[m.periodo] = "revision"; continue; }
+    if (m.estado === "pendiente" || m.estado === "vencido" || m.estado === "parcial") out[m.periodo] = "boton";
+    else if (m.estado === "futuro" && !futuroUsado) { out[m.periodo] = "boton"; futuroUsado = true; }
+  }
+  return out;
+}
+
+/** 0191: ¿la inscripción ya se avisó y está por revisar? */
+export const inscripcionEnRevision = (solicitudes: Pick<MemberRequest, "tipo" | "estado" | "concepto">[]) =>
+  solicitudes.some((q) => q.tipo === "pago" && q.estado === "pendiente" && q.concepto === "inscripcion");
