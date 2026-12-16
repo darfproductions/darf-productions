@@ -19,7 +19,7 @@ const campo = "w-full min-w-0 rounded-lg border border-white/10 bg-sala px-3 py-
 const etiqueta = "flex min-w-0 flex-col gap-1.5 text-sm font-semibold";
 
 // Archivo para la solicitud: se sube al elegirlo y su ruta viaja en un campo oculto.
-function Archivo({ pid, uid, onBusy }: { pid: string; uid: string; onBusy: (b: boolean) => void }) {
+export function Archivo({ pid, uid, onBusy, label = "Archivo (PDF o foto)" }: { pid: string; uid: string; onBusy: (b: boolean) => void; label?: string }) {
   const [path, setPath] = useState("");
   const [nombre, setNombre] = useState("");
   const [msg, setMsg] = useState("");
@@ -34,7 +34,7 @@ function Archivo({ pid, uid, onBusy }: { pid: string; uid: string; onBusy: (b: b
   }
   return (
     <div className="flex flex-col gap-1.5 text-sm">
-      <span className="font-semibold">Archivo (PDF o foto)</span>
+      <span className="font-semibold">{label}</span>
       <input type="hidden" name="archivo" value={path} />
       <label className="flex cursor-pointer flex-wrap items-center gap-3 rounded-lg border border-dashed border-white/25 bg-sala px-3 py-3 hover:border-white/50">
         <span className="rounded-full bg-texto px-4 py-1.5 text-xs font-bold text-sala">{busy ? "Subiendo…" : path ? "Cambiar archivo" : "Elegir archivo"}</span>

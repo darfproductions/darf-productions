@@ -44,10 +44,10 @@ describe("pestañas de la obra", () => {
 });
 
 describe("menú del panel (esqueleto nuevo, 0138)", () => {
-  it("taquilla: Hoy, Mis obras, Ventas y Eventos; un juez: Hoy y Mis obras; el Director, las diez (0149: Honorarios; 0177: Empleados y nómina; 0187: DARF Academy)", () => {
+  it("taquilla: Hoy, Mis obras, Ventas y Eventos; un juez: Hoy y Mis obras; el Director, las once (0149: Honorarios; 0177: Empleados y nómina; 0187: DARF Academy; 0192: Pagos)", () => {
     expect(globalSections(taquillaMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "Ventas", "Eventos y showcases"]);
     expect(globalSections(juezMM).map((s) => s.label)).toEqual(["Hoy", "Mis obras"]);
-    expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "DARF Academy", "Personas", "Ventas", "Eventos y showcases", "Sitio", "Empleados y nómina", "Honorarios", "Ajustes"]);
+    expect(globalSections(director).map((s) => s.label)).toEqual(["Hoy", "Mis obras", "DARF Academy", "Pagos", "Personas", "Ventas", "Eventos y showcases", "Sitio", "Empleados y nómina", "Honorarios", "Ajustes"]);
   });
   it("subpestañas según permisos", () => {
     const t = panelMenu(taquillaMM);
@@ -342,5 +342,18 @@ describe("Honorarios (0149)", () => {
     expect(panelMenu(casaSinCabeza).some((s) => s.id === "nomina")).toBe(false);
     expect(panelMenu({ ...casaSinCabeza, casa: ["casa.nomina"] }).find((s) => s.id === "nomina")?.href).toBe("/panel/nomina");
     expect(panelMenu(cabeza).find((s) => s.id === "honorarios")?.subs.map((x) => x.href)).toEqual(["/panel/honorarios/mes", "/panel/honorarios/ingresos", "/panel/honorarios/pagos", "/panel/honorarios/cierres", "/panel/honorarios/reserva", "/panel/honorarios", "/panel/honorarios/compartidos", "/panel/honorarios/bolsas"]);
+  });
+});
+
+describe("Pagos (0192)", () => {
+  it("lo ven quien aprueba mensualidades, verifica depósitos, lleva la nómina o es cabeza", async () => {
+    const { hasPagosAccess } = await import("./panel-nav");
+    const base = { isDirector: false, byProduction: {} as Record<string, string[]> };
+    expect(hasPagosAccess(base)).toBe(false);
+    expect(hasPagosAccess({ ...base, byProduction: { x: ["mensualidades.gestionar"] } })).toBe(true);
+    expect(hasPagosAccess({ ...base, byProduction: { x: ["dinero.verificar"] } })).toBe(true);
+    expect(hasPagosAccess({ ...base, byProduction: { x: ["ventas.operar"] } })).toBe(false);
+    expect(hasPagosAccess({ ...base, casa: ["casa.nomina"] })).toBe(true);
+    expect(hasPagosAccess({ ...base, cabeza: true })).toBe(true);
   });
 });

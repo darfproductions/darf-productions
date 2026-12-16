@@ -24,5 +24,6 @@ export async function reviewRequest(_p: ReviewState, f: FormData): Promise<Revie
   if (error) return { ok: false, message: error.code === "P0001" ? error.message : "No se pudo guardar. Intenta de nuevo." };
   revalidatePath(`/panel/producciones/${pid}`, "layout");
   revalidatePath(`/cuenta/produccion/${pid}`);
+  revalidatePath("/panel/pagos");
   return { ok: true, message: aprobar ? "Aprobada." : "Rechazada." };
 }

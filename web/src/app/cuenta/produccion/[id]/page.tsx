@@ -20,6 +20,8 @@ import { METODOS, conceptoPago } from "@/lib/pago-rules";
 import { ASISTENCIA, fechaEnsayo, type Rehearsal } from "@/lib/rehearsal-rules";
 import { TIPO_MATERIAL, porCarpeta, signMaterials, type Material } from "@/lib/materials";
 import { RequestCard } from "@/components/requests/RequestCard";
+import { accionesYaPague, inscripcionEnRevision } from "@/lib/request-rules";
+import { MesesPago } from "./YaPague";
 import { avisoFaltaHoras, listRequests, toleranciaMin } from "@/lib/requests";
 import { horaMx, puedeAvisarFalta, puedeAvisarLlegada, textoLimite, type RequestTipo } from "@/lib/request-rules";
 import { TIPO_CREDITO } from "@/lib/casting-rules";
@@ -132,6 +134,11 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
   const cuota = d.fee && d.fee.cobrar !== false && !d.terms.beca ? Number(d.terms.cuota_especial ?? d.fee.monto) : null;
   const activa = !d.alta?.baja_at;
   const conPagos = !!d.fee && d.fee.cobrar !== false;
+  // 0191: «Ya pagué» por mes; los métodos que acepta la obra (Academy puede tener solo uno configurado).
+  const accionesMes = accionesYaPague(ms, solicitudes);
+  const metodosPago: ("efectivo" | "transferencia")[] = pagoAcademy
+    ? [...(pagoAcademy.efectivo ? ["efectivo" as const] : []), ...(pagoAcademy.transferencia ? ["transferencia" as const] : [])]
+    : ["efectivo", "transferencia"];
   const debeHoy = adeudo(ms) + Math.max(0, (insc?.debe ?? 0) - (insc?.pagado ?? 0));
   const prox = proximoEvento(ensayos, ahora);
   const despues = proximos.filter((r) => r.id !== prox?.r.id && r.estado !== "cancelado").slice(0, 3);
@@ -326,22 +333,17 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
                 <p className={sub}>Pagos</p>
                 <a href={`/cuenta/produccion/${id}/estado-de-cuenta`} className="text-sm font-bold text-violeta-claro">Estado de cuenta (PDF) <Icono nombre="flecha-abajo" /></a>
               </div>
-              {insc && insc.estado !== "no_aplica" && (
-                <p className="flex flex-wrap items-center gap-2 text-sm">Inscripción{insc.debe ? `: ${pesos(insc.debe)}` : ""}
-                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${INSCRIPCION_LABEL[insc.estado].cls}`}>{INSCRIPCION_LABEL[insc.estado].label}</span></p>
-              )}
               {d.terms.beca ? <p className="text-sm">Tienes beca: no pagas mensualidad.</p> : (
                 <p className="text-sm">Mensualidad: <b>{pesos(Number(d.terms.cuota_especial ?? d.fee.monto))}</b> · {textoVencimiento(d.fee)}</p>
               )}
               <p className="text-sm">Adeudo a hoy: <b>{pesos(debeHoy)}</b></p>
-              <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                {ms.map((m) => (
-                  <li key={m.periodo} className="flex items-center justify-between rounded-lg bg-sala px-3 py-2 text-sm">
-                    <span>{mayus(mesNombre(m.periodo))}</span>
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${MES_LABEL[m.estado].cls}`}>{MES_LABEL[m.estado].label}</span>
-                  </li>
-                ))}
-              </ul>
+              <MesesPago pid={id} uid={session.userId} metodos={metodosPago}
+                inscripcion={insc && insc.estado !== "no_aplica" ? {
+                  estado: INSCRIPCION_LABEL[insc.estado].label, cls: INSCRIPCION_LABEL[insc.estado].cls, falta: Math.max(0, insc.debe - insc.pagado),
+                  accion: inscripcionEnRevision(solicitudes) ? "revision" : insc.estado === "pendiente" || insc.estado === "parcial" ? "boton" : null,
+                } : null}
+                meses={ms.map((m) => ({ periodo: m.periodo, nombre: mesNombre(m.periodo), estado: MES_LABEL[m.estado].label, cls: MES_LABEL[m.estado].cls,
+                  accion: accionesMes[m.periodo] ?? null, falta: Math.max(0, m.debe - m.pagado) }))} />
               {d.pagos.length > 0 && (
                 <details className="text-sm">
                   <summary className="cursor-pointer font-bold">Recibos ({d.pagos.length})</summary>
@@ -369,7 +371,7 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
                   </div>
                 </div>
               )}
-              <p className="text-xs text-texto-3">Los pagos los registra la producción. Si ya pagaste, manda tu comprobante en <a href="?nueva=pago#pedir" className="font-bold text-violeta-claro underline">Pedir o avisar</a>; si ves algo que no coincide, mándales un «Tema de pagos».</p>
+              <p className="text-xs text-texto-3">¿Ya pagaste? Toca «Ya pagué» en el mes: en efectivo basta con avisar; por transferencia sube tu comprobante. La producción lo aprueba y te llega tu recibo. Si ves algo que no coincide, mándales un <a href="?nueva=otro#pedir" className="font-bold text-violeta-claro underline">Tema de pagos</a>.</p>
             </div>
           )}
           {evaluaciones.length > 0 && (

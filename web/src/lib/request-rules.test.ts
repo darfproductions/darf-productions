@@ -36,7 +36,7 @@ describe("textos y montos", () => {
     const mes = () => "octubre";
     const base = { doc_nombre: null, concepto: null, periodo: null, ensayos: [] };
     expect(resumenSolicitud({ ...base, tipo: "falta", ensayos: [{ id: "1", titulo: "Coreo", inicia: "" }] }, mes)).toBe("Falta a Coreo");
-    expect(resumenSolicitud({ ...base, tipo: "pago", concepto: "mensualidad", periodo: "2026-10-01" }, mes)).toBe("Pago de octubre");
+    expect(resumenSolicitud({ ...base, tipo: "pago", concepto: "mensualidad", periodo: "2026-10-01" }, mes)).toBe("Ya pagué: octubre");
     expect(resumenSolicitud({ ...base, tipo: "documento", doc_nombre: "Acta" }, mes)).toBe("Acta");
   });
 });

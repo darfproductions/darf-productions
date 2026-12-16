@@ -7,6 +7,8 @@ const mayus = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fecha = (iso: string) =>
   new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
+const diaPago = (d: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d.slice(0, 10)}T12:00:00Z`));
+
 // Una solicitud del elenco (0070): la usan el portal del integrante y el panel.
 export function RequestCard({ r, url, persona, children }: { r: MemberRequest; url?: string; persona?: string; children?: React.ReactNode }) {
   const est = ESTADO_SOLICITUD[r.estado];
@@ -29,6 +31,8 @@ export function RequestCard({ r, url, persona, children }: { r: MemberRequest; u
       {r.tipo === "pago" && (
         <p className="text-texto-2">
           {pesos(Number(r.monto))} · {METODOS.find(([v]) => v === r.metodo)?.[1] ?? r.metodo}
+          {r.fecha_pago && <> · pagado el {diaPago(r.fecha_pago)}</>}
+          {r.metodo === "efectivo" && !r.archivo_path && <> · <b className="text-texto">sin comprobante: confirma que lo recibieron</b></>}
           {r.monto_aprobado !== null && r.monto_aprobado !== r.monto && <> · <b className="text-texto">se registraron {pesos(r.monto_aprobado)}</b></>}
         </p>
       )}

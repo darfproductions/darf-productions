@@ -69,7 +69,7 @@ export async function submitRequest(_p: ReqState, f: FormData): Promise<ReqState
     if (!archivo) return { ok: false, message: "Sube el archivo del documento." };
     if (!docType && !txt("doc_nombre")) return { ok: false, message: "Escribe el nombre del documento." };
   } else if (tipo === "pago") {
-    if (!archivo) return { ok: false, message: "Sube tu comprobante." };
+    if (!archivo && txt("metodo") !== "efectivo") return { ok: false, message: "Sube tu comprobante." };
     monto = montoValido(String(f.get("monto") ?? ""));
     if (!monto) return { ok: false, message: "Escribe el monto que pagaste." };
     if (txt("concepto") === "mensualidad") {
@@ -90,6 +90,33 @@ export async function submitRequest(_p: ReqState, f: FormData): Promise<ReqState
   if (error) return { ok: false, message: errorClaro(error) };
   revalidatePath(`/cuenta/produccion/${pid}`);
   return { ok: true, message: "Solicitud enviada. Te avisamos cuando la revisen." };
+}
+
+// 0191: «Ya pagué» desde el mes (o la inscripción). Efectivo sin comprobante; transferencia con comprobante.
+export async function yaPague(_p: ReqState, f: FormData): Promise<ReqState> {
+  const session = await getSession();
+  if (!session) return { ok: false, message: "Tu sesión expiró. Vuelve a entrar." };
+  const pid = String(f.get("pid"));
+  const concepto = String(f.get("concepto") ?? "");
+  const metodo = String(f.get("metodo") ?? "");
+  const archivo = String(f.get("archivo") ?? "").trim() || null;
+  const fecha = String(f.get("fecha") ?? "");
+  const monto = montoValido(String(f.get("monto") ?? ""));
+  if (concepto !== "mensualidad" && concepto !== "inscripcion") return { ok: false, message: "Pago no válido." };
+  const periodo = concepto === "mensualidad" ? periodoDeMes(String(f.get("mes") ?? "")) : null;
+  if (concepto === "mensualidad" && !periodo) return { ok: false, message: "Mes no válido." };
+  if (metodo !== "efectivo" && metodo !== "transferencia") return { ok: false, message: "Elige cómo pagaste." };
+  if (!monto) return { ok: false, message: "Escribe el monto que pagaste." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return { ok: false, message: "Elige el día en que pagaste." };
+  if (metodo === "transferencia" && !archivo) return { ok: false, message: "Sube tu comprobante de la transferencia." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("pago_ya_pague", {
+    pid, p_concepto: concepto, p_periodo: periodo, p_monto: monto, p_metodo: metodo, p_fecha: fecha,
+    p_archivo: archivo, p_nota: String(f.get("nota") ?? "").trim().slice(0, 1000) || null,
+  });
+  if (error) return { ok: false, message: errorClaro(error) };
+  revalidatePath(`/cuenta/produccion/${pid}`);
+  return { ok: true, message: "¡Listo! Avisamos a la producción. Te llega un aviso cuando lo aprueben." };
 }
 
 /** Cancelar mi solicitud mientras sigue pendiente. */
