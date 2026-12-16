@@ -16,11 +16,11 @@ const etiqueta = (xs: { id: string; label: string }[], id: string) => xs.find((x
 const nombreMes = (m: string) => new Intl.DateTimeFormat("es-MX", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${m}-15T12:00:00Z`));
 
 // Mi trabajo en DARF (0177): si soy empleado de la empresa, mi puesto y lo que me han pagado o descontado.
-// La base solo me deja ver lo mío.
+// Solo lo mío: a quien maneja la nómina la base le deja ver a todos (salían sueldos ajenos).
 export default async function MiNomina() {
-  await requireSession("/cuenta/nomina");
+  const session = await requireSession("/cuenta/nomina");
   const supabase = await createClient();
-  const { data: e } = await supabase.from("empleados").select("id, empresa, puesto, area, contrato, inicio, sueldo, periodicidad, comision_pct, activo").order("activo", { ascending: false });
+  const { data: e } = await supabase.from("empleados").select("id, empresa, puesto, area, contrato, inicio, sueldo, periodicidad, comision_pct, activo").eq("user_id", session.userId).order("activo", { ascending: false });
   const emps = (e ?? []) as Emp[];
   const { data: m } = emps.length
     ? await supabase.from("empleado_movimientos").select("id, empleado_id, tipo, monto, pagado, fecha, concepto, recibido_at, no_llego_at, no_llego_nota").in("empleado_id", emps.map((x) => x.id)).order("fecha", { ascending: false })

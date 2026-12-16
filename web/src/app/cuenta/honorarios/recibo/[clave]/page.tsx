@@ -32,13 +32,13 @@ export default async function Recibo({ params, searchParams }: PageProps<"/cuent
   if (mes) {
     let q = supabase.from("hon_mes_personas").select("person_id, nombre, pago, bruto, partes, pagado_at, folio").eq("periodo", `${mes}-01`);
     if (persona) q = q.eq("person_id", persona);
-    else if (yo.length) q = q.in("person_id", yo);
+    else q = q.in("person_id", yo.length ? yo : ["00000000-0000-0000-0000-000000000000"]); // sin ficha: nada ajeno
     fila = ((await q.limit(1).maybeSingle()).data as Fila | null) ?? null;
     concepto = `Honorarios de ${nombreMes(mes).toLowerCase()} (mensualidades de los talleres)`;
   } else if (cierre) {
     let q = supabase.from("hon_cierre_personas").select("person_id, nombre, titulo, pago, bruto, partes, pagado_at, folio").eq("cierre_id", cierre);
     if (persona) q = q.eq("person_id", persona);
-    else if (yo.length) q = q.in("person_id", yo);
+    else q = q.in("person_id", yo.length ? yo : ["00000000-0000-0000-0000-000000000000"]); // sin ficha: nada ajeno
     fila = ((await q.limit(1).maybeSingle()).data as Fila | null) ?? null;
     concepto = `Honorarios del cierre de temporada${fila?.titulo ? `: ${fila.titulo}` : ""}`;
   }
