@@ -17,7 +17,7 @@ import { Icono, type NombreIcono } from "~/componentes/Icono";
 import { useEquipo } from "~/lib/equipo-contexto";
 import {
   ACEPTA_EXPEDIENTE, bajarBoleta, bajarEstadoCuenta, bajarRecibo, cancelarSolicitud, leerEvaluaciones, confirmarVoy, enviarSolicitud, escribir, firmar, guardarDocumento, leerMiObra, marcarLeido,
-  pagoEnRevision, pedirFalta, pedirLlegada, subirExpediente, type MiObraDatos, yaPague,
+  accionInscripcion, accionesYaPague, pedirFalta, pedirLlegada, subirExpediente, type MiObraDatos, yaPague,
 } from "~/lib/mi-obra";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import { abrir, useCarga } from "~/lib/usar";
@@ -258,6 +258,7 @@ export function MiObra() {
       </>
     );
   } else if (ver === "pagos") {
+    const acciones = accionesYaPague(c.meses, d.solicitudes);
     cuerpo = !c.conPagos ? <Vacio texto="Esta obra no tiene cuotas para ti." /> : (
       <>
         <div className="tarjeta" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 4 }}>
@@ -280,8 +281,8 @@ export function MiObra() {
           <div className="tarjeta" style={{ padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
             <span style={{ flex: 1, fontWeight: 700 }}>Inscripción</span>
             {c.insc.debe > 0 && <span style={{ fontWeight: 800 }}>{pesos(c.insc.debe)}</span>}
-            {d.academy && c.activa && (c.insc.estado === "pendiente" || c.insc.estado === "parcial")
-              ? pagoEnRevision(d.solicitudes, "inscripcion") ? <Pild t="En revisión" tono="ambar" />
+            {d.academy && c.activa && accionInscripcion(c.insc.estado, d.solicitudes)
+              ? accionInscripcion(c.insc.estado, d.solicitudes) === "revision" ? <Pild t="En revisión" tono="ambar" />
                 : <button className="boton acento" style={{ minHeight: 34, padding: "0 14px", fontSize: 11 }} onClick={() => setForma({ tipo: "ya_pague", concepto: "inscripcion", periodo: null, monto: Math.max(0, c.insc!.debe - c.insc!.pagado), que: "Inscripción" })}>Ya pagué</button>
               : <Pild t={INSCRIPCION_LABEL[c.insc.estado].label} tono={c.insc.estado === "pagado" || c.insc.estado === "exento" ? "verde" : "ambar"} />}
           </div>
@@ -292,8 +293,8 @@ export function MiObra() {
             <div key={m.periodo} style={{ minHeight: 52, display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--linea)" }}>
               <span style={{ flex: 1, fontWeight: 700, fontSize: 14 }}>{mesNombre(m.periodo)}</span>
               {m.debe > 0 && <span className="suave" style={{ fontSize: 13 }}>{m.pagado > 0 && m.pagado < m.debe ? `${pesos(m.pagado)} de ${pesos(m.debe)}` : pesos(m.debe)}</span>}
-              {d.academy && c.activa && (m.estado === "pendiente" || m.estado === "vencido" || m.estado === "parcial")
-                ? pagoEnRevision(d.solicitudes, "mensualidad", m.periodo) ? <Pild t="En revisión" tono="ambar" />
+              {d.academy && c.activa && acciones[m.periodo]
+                ? acciones[m.periodo] === "revision" ? <Pild t="En revisión" tono="ambar" />
                   : <button className="boton acento" style={{ minHeight: 34, padding: "0 14px", fontSize: 11 }} onClick={() => setForma({ tipo: "ya_pague", concepto: "mensualidad", periodo: m.periodo, monto: Math.max(0, m.debe - m.pagado), que: `Mensualidad de ${mesNombre(m.periodo)}` })}>Ya pagué</button>
                 : <Pild t={MES_LABEL[m.estado].label} tono={TONO_MES[m.estado] ?? "gris"} />}
             </div>
@@ -599,7 +600,11 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
   const [monto, setMonto] = useState("");
   const [mes, setMes] = useState(isoMx().slice(0, 7));
   const [concepto, setConcepto] = useState<"mensualidad" | "inscripcion">("mensualidad");
-  const [metodo, setMetodo] = useState("transferencia");
+  // En Academy solo se ofrecen los métodos que la producción escribió en academy_pago.
+  const ambos = ["transferencia", "efectivo"] as const;
+  const conTexto = ambos.filter((x) => !!d.academy?.[x]);
+  const metodosYaPague = conTexto.length ? conTexto : ambos;
+  const [metodo, setMetodo] = useState<string>(forma.tipo === "ya_pague" && metodosYaPague.length === 1 ? metodosYaPague[0] : "transferencia");
   const [docType, setDocType] = useState("");
   const [docNombre, setDocNombre] = useState("");
   const [archivo, setArchivo] = useState<File | null>(null);
@@ -670,10 +675,13 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
       {forma.tipo === "ya_pague" && (
         <>
           <p className="suave" style={{ margin: 0, fontSize: 14 }}>{forma.que}</p>
-          <div role="tablist" aria-label="Cómo pagaste" className="segmentos">
-            <button role="tab" aria-selected={metodo !== "efectivo"} onClick={() => setMetodo("transferencia")}>Transferencia</button>
-            <button role="tab" aria-selected={metodo === "efectivo"} onClick={() => setMetodo("efectivo")}>Efectivo</button>
-          </div>
+          {metodosYaPague.length > 1 && (
+            <div role="tablist" aria-label="Cómo pagaste" className="segmentos">
+              <button role="tab" aria-selected={metodo !== "efectivo"} onClick={() => setMetodo("transferencia")}>Transferencia</button>
+              <button role="tab" aria-selected={metodo === "efectivo"} onClick={() => setMetodo("efectivo")}>Efectivo</button>
+            </div>
+          )}
+          {metodosYaPague.length === 1 && <p className="suave" style={{ margin: 0, fontSize: 13 }}>Pago por {metodosYaPague[0]}</p>}
           <label className="campo">Monto<input inputMode="decimal" value={monto2} onChange={(e) => setMonto2(e.target.value)} placeholder="$0" /></label>
           <label className="campo">Día en que pagaste<input type="date" value={fecha} max={isoMx()} onChange={(e) => setFecha(e.target.value)} /></label>
           {metodo !== "efectivo" && (

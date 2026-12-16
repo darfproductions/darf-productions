@@ -152,6 +152,26 @@ export function pagoEnRevision(sol: MemberRequest[], concepto: "mensualidad" | "
     && (concepto === "inscripcion" || (q.periodo ?? "").slice(0, 7) === (periodo ?? "").slice(0, 7)));
 }
 
+/** Qué lleva cada renglón de pagos (igual que accionesYaPague de la web):
+ * "revision" si ya hay un pago pendiente de ese concepto y mes (gana sobre todo),
+ * "boton" en pendiente/vencido/parcial y en el PRIMER mes futuro, null en lo demás. */
+export type AccionPago = "revision" | "boton" | null;
+export function accionesYaPague(meses: { periodo: string; estado: string }[], sol: MemberRequest[]): Record<string, AccionPago> {
+  const out: Record<string, AccionPago> = {};
+  let futuroUsado = false;
+  for (const m of [...meses].sort((a, b) => a.periodo.localeCompare(b.periodo))) {
+    if (pagoEnRevision(sol, "mensualidad", m.periodo)) { out[m.periodo] = "revision"; continue; }
+    if (m.estado === "pendiente" || m.estado === "vencido" || m.estado === "parcial") out[m.periodo] = "boton";
+    else if (m.estado === "futuro" && !futuroUsado) { futuroUsado = true; out[m.periodo] = "boton"; }
+    else out[m.periodo] = null;
+  }
+  return out;
+}
+export function accionInscripcion(estado: string, sol: MemberRequest[]): AccionPago {
+  if (pagoEnRevision(sol, "inscripcion")) return "revision";
+  return estado === "pendiente" || estado === "parcial" ? "boton" : null;
+}
+
 /** Guarda un documento de mi expediente (el archivo ya subido). */
 export async function guardarDocumento(pid: string, uid: string, docTypeId: string, path: string): Promise<void> {
   const { error } = await supabase.from("member_docs").upsert(
