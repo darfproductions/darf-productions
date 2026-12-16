@@ -121,20 +121,11 @@ struct VistaFuncion: View {
 
     /// Pantalla de bloqueo: círculo con los días; rectángulo con obra, fecha y lugar. El QR nunca va aquí.
     @ViewBuilder func bloqueoBoleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
-        let f = faltan(d, desde: entrada.date)
-        let liga = "com.darfproductions.app://ir/boletos"
         if #available(iOSApplicationExtension 16.0, *) {
             if familia == .accessoryCircular {
-                marco(ZStack {
-                    AccessoryWidgetBackground()
-                    VStack(spacing: 0) {
-                        Text(f.numero == "Mañana" ? "1" : f.numero).font(.system(size: f.numero == "Hoy" ? 15 : 20, weight: .black)).minimumScaleFactor(0.5).widgetAccentable()
-                        Text(f.numero == "Hoy" ? texto(d, "HH:mm") : f.numero == "Mañana" ? "día" : "días").font(.system(size: 9, weight: .semibold))
-                    }
-                }, fondo: AnyView(Color.clear), liga: liga)
+                circuloBoleto(d)
             } else if familia == .accessoryInline {
-                marco(Text(b.obra + " · " + (f.numero == "Hoy" ? "hoy " + texto(d, "HH:mm") : f.numero == "Mañana" ? "mañana" : "en " + f.numero + " días")),
-                      fondo: AnyView(Color.clear), liga: liga)
+                lineaBoleto(b, d)
             } else {
                 rectanguloBoleto(b, d)
             }
@@ -143,11 +134,44 @@ struct VistaFuncion: View {
         }
     }
 
+    /// Lo que va en el círculo: la cifra grande y su unidad.
+    func partesCirculo(_ d: Date) -> (cifra: String, unidad: String, tamano: CGFloat) {
+        let f = faltan(d, desde: entrada.date)
+        if f.numero == "Hoy" { return ("Hoy", texto(d, "HH:mm"), 15) }
+        if f.numero == "Mañana" { return ("1", "día", 20) }
+        return (f.numero, "días", 20)
+    }
+
+    @available(iOSApplicationExtension 16.0, *)
+    @ViewBuilder func circuloBoleto(_ d: Date) -> some View {
+        let p = partesCirculo(d)
+        let contenido = ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 0) {
+                Text(p.cifra).font(.system(size: p.tamano, weight: .black)).minimumScaleFactor(0.5).widgetAccentable()
+                Text(p.unidad).font(.system(size: 9, weight: .semibold))
+            }
+        }
+        marco(contenido, fondo: AnyView(Color.clear), liga: "com.darfproductions.app://ir/boletos")
+    }
+
+    @ViewBuilder func lineaBoleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
+        let f = faltan(d, desde: entrada.date)
+        let cuando: String = f.numero == "Hoy" ? "hoy " + texto(d, "HH:mm") : (f.numero == "Mañana" ? "mañana" : "en " + f.numero + " días")
+        let linea: String = b.obra + " · " + cuando
+        marco(Text(linea), fondo: AnyView(Color.clear), liga: "com.darfproductions.app://ir/boletos")
+    }
+
+    func lugarZona(_ b: Instantanea.Boleto, conZona: Bool) -> String {
+        guard conZona, let z = b.zona, !z.isEmpty else { return b.lugar }
+        return b.lugar + " · " + z
+    }
+
     @ViewBuilder func rectanguloBoleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
         marco(VStack(alignment: .leading, spacing: 1) {
             Text(b.obra).font(.system(size: 14, weight: .heavy)).lineLimit(1).widgetAccentableSi()
             Text(texto(d, "EEE d MMM · HH:mm").capitalized).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-            Text(b.lugar + (b.zona.map { " · " + $0 } ?? "")).font(.system(size: 12)).lineLimit(1)
+            Text(lugarZona(b, conZona: true)).font(.system(size: 12)).lineLimit(1)
         }.frame(maxWidth: .infinity, alignment: .leading), fondo: AnyView(Color.clear), liga: "com.darfproductions.app://ir/boletos")
     }
 
@@ -170,7 +194,7 @@ struct VistaFuncion: View {
                 }
             }
             Text(b.obra).font(.system(size: 15, weight: .heavy)).lineLimit(1)
-            Text(b.lugar + (familia != .systemSmall ? (b.zona.map { " · \($0)" } ?? "") : "")).font(.system(size: 12, weight: .semibold)).opacity(0.85).lineLimit(1)
+            Text(lugarZona(b, conZona: familia != .systemSmall)).font(.system(size: 12, weight: .semibold)).opacity(0.85).lineLimit(1)
             if familia != .systemSmall {
                 Text(texto(d, "EEEE d 'de' MMMM · HH:mm").capitalized + (b.venue.map { " · \($0)" } ?? "")).font(.system(size: 11)).opacity(0.75).lineLimit(1)
             }
