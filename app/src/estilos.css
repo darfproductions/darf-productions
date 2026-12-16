@@ -198,6 +198,9 @@ a { color: inherit; text-decoration: none; }
   border-radius: 27px; font-size: 10px; font-weight: 600; letter-spacing: 0.01em; min-width: 0; color: var(--suave);
 }
 .barra a[aria-current="page"] { color: var(--texto); font-weight: 800; }
+.barra { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.barra.arrastrando .burbuja { transition: transform 0.35s var(--resorte), width 0.3s ease; }
+.barra a.bajo-dedo { color: var(--texto); }
 
 /* ── Hoja inferior (CTA de la obra) ───────────────────────────────────── */
 .pie {
@@ -293,3 +296,13 @@ html[data-nav="pestana"]::view-transition-old(root), html[data-nav="pestana"]::v
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 /* Accesos de la página de obra (Elenco, Videos, Cómo llegar): azulejos de vidrio. */
 .boton.azulejo { height: 84px; min-height: 84px; border-radius: 20px; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: 0; text-transform: none; padding: 0; }
+
+/* Barra de regresar que reaparece al subir un poco (BarraArriba.tsx). */
+.barra-arriba {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 40; display: flex; align-items: center; gap: 10px;
+  padding: calc(var(--arriba) + 6px) 16px 8px; color: var(--texto);
+  background: color-mix(in srgb, var(--fondo) 72%, transparent); border-bottom: 1px solid var(--vidrio-borde);
+  backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+  transform: translateY(-110%); transition: transform 0.32s var(--suave-ios); pointer-events: none;
+}
+.barra-arriba.visible { transform: none; pointer-events: auto; }

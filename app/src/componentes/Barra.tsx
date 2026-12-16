@@ -1,6 +1,7 @@
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { Capacitor } from "@capacitor/core";
-import { NavLink, useLocation } from "react-router";
+import { useRef, useState, type PointerEvent } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router";
 import { Icono, type NombreIcono } from "~/componentes/Icono";
 import { useEquipo } from "~/lib/equipo-contexto";
 
@@ -28,20 +29,43 @@ export function pestanaActiva(rutas: string[], pathname: string): number {
   return mejor;
 }
 
+/** Pestaña bajo el dedo según su posición horizontal en la barra (6 px de margen interno a cada lado). */
+export function pestanaBajo(x: number, izquierda: number, ancho: number, n: number): number {
+  return Math.max(0, Math.min(n - 1, Math.floor(((x - izquierda - 6) / Math.max(1, ancho - 12)) * n)));
+}
+
 export function Barra() {
   const { equipo, obras } = useEquipo();
   const { pathname } = useLocation();
+  const navegar = useNavigate();
   const pestanas = PESTANAS.flatMap((p) => p.a !== "/equipo" ? [p] : equipo ? [p] : obras.length ? [{ a: "/mi-obra", texto: "Mi obra", icono: "mascara" as NombreIcono }] : []);
   const activa = pestanaActiva(pestanas.map((p) => p.a), pathname);
   const n = pestanas.length;
+  // Como en iOS: pones el dedo en una pestaña y lo deslizas; la burbuja sigue al dedo y al soltar vas a esa pestaña.
+  const nav = useRef<HTMLElement>(null);
+  const [dedo, setDedo] = useState<number | null>(null);
+  const bajo = (e: PointerEvent) => { const r = nav.current!.getBoundingClientRect(); return pestanaBajo(e.clientX, r.left, r.width, n); };
+  const soltar = (e: PointerEvent) => {
+    if (dedo === null) return;
+    const i = bajo(e);
+    setDedo(null);
+    if (pestanas[i] && pathname !== pestanas[i].a) navegar(pestanas[i].a);
+  };
+  const visible = dedo ?? activa;
   return (
-    <nav className="barra" aria-label="Navegación principal">
-      {activa >= 0 && (
+    <nav ref={nav} className={dedo !== null ? "barra arrastrando" : "barra"} aria-label="Navegación principal"
+      onPointerDown={(e) => { if (e.button !== 0) return; nav.current?.setPointerCapture(e.pointerId); setDedo(bajo(e)); tocar(); }}
+      onPointerMove={(e) => { if (dedo === null) return; const i = bajo(e); if (i !== dedo) { setDedo(i); tocar(); } }}
+      onPointerUp={soltar}
+      onPointerCancel={() => setDedo(null)}
+      // Con el dedo navega soltar(); el clic del enlace solo cuenta para el teclado (detail 0).
+      onClickCapture={(e) => { if (e.detail > 0) e.preventDefault(); }}>
+      {visible >= 0 && (
         <span aria-hidden="true" className="burbuja"
-          style={{ width: `calc((100% - 12px - ${(n - 1) * 2}px) / ${n})`, transform: `translateX(calc(${activa} * (100% + 2px)))` }} />
+          style={{ width: `calc((100% - 12px - ${(n - 1) * 2}px) / ${n})`, transform: `translateX(calc(${visible} * (100% + 2px)))${dedo !== null ? " scale(1.06)" : ""}` }} />
       )}
-      {pestanas.map((p) => (
-        <NavLink key={p.a} to={p.a} end={p.a === "/"} onClick={tocar}>
+      {pestanas.map((p, i) => (
+        <NavLink key={p.a} to={p.a} end={p.a === "/"} className={dedo === i ? "bajo-dedo" : undefined} draggable={false}>
           <Icono nombre={p.icono} />
           {p.texto}
         </NavLink>

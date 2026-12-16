@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { Icono } from "~/componentes/Icono";
+import { marcarAtrasConBoton } from "~/lib/transicion";
 
 /** ¿Hay una pantalla anterior dentro de la app? La primera entrada (abrir la app, un aviso o un enlace) trae la llave "default". */
 export function hayAnterior(llave: string): boolean {
@@ -12,7 +13,7 @@ export function Volver({ a = "/", etiqueta = "Volver", className = "circulo", st
   const navegar = useNavigate();
   const { key } = useLocation();
   return (
-    <button type="button" className={className} aria-label={etiqueta} style={style} onClick={() => (hayAnterior(key) ? navegar(-1) : navegar(a, { replace: true }))}>
+    <button type="button" className={className} aria-label={etiqueta} style={style} onClick={() => { if (hayAnterior(key)) { marcarAtrasConBoton(); navegar(-1); } else navegar(a, { replace: true }); }}>
       <Icono nombre="atras" />
     </button>
   );

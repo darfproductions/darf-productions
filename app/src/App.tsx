@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { App as AppNativa } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
+import { BarraArriba } from "~/componentes/BarraArriba";
 import { Barra } from "~/componentes/Barra";
 import { useTransicion } from "~/lib/transicion";
 import { AparienciaProvider } from "~/lib/apariencia";
@@ -47,6 +48,8 @@ import { Obras } from "~/pantallas/Obras";
 
 // La barra de pestañas solo va en las cuatro pantallas principales; el detalle de una obra y el acceso la ocultan.
 const CON_BARRA = new Set(["/", "/obras", "/boletos", "/equipo", "/cuenta"]);
+// Pantallas que ya tienen su propio encabezado fijo o son de pantalla completa (escáner, compra, acceso): sin barra que reaparece.
+const SIN_BARRA_ARRIBA = /^\/(acceso|buscar|comprar|equipo\/puerta|equipo\/taquilla|equipo\/funcion\/[^/]+\/sin-internet|cuenta\/credencial)/;
 
 function Marco() {
   const { pathname } = useLocation();
@@ -168,7 +171,7 @@ function Marco() {
         <Route path="/acceso" element={<Acceso />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
-      {CON_BARRA.has(vista.pathname) && <><div className="barra-estado" aria-hidden="true" /><Barra /></>}
+      {CON_BARRA.has(vista.pathname) ? <><div className="barra-estado" aria-hidden="true" /><Barra /></> : !SIN_BARRA_ARRIBA.test(vista.pathname) && <BarraArriba />}
     </>
   );
 }
