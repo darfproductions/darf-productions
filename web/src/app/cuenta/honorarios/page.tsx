@@ -33,7 +33,8 @@ export default async function MisHonorarios() {
     supabase.rpc("mis_honorarios_obras"),
     // 0161: a quién le toca (creativos y elenco de obras profesionales) y cómo quiere cobrar.
     supabase.rpc("mis_honorarios_aplica"),
-    supabase.from("hon_datos_pago").select("metodo, titular, banco, clabe").order("updated_at", { ascending: false }).limit(1).maybeSingle(),
+    // Solo mis fichas: a las cabezas la base les deja leer los datos de todos (salía la CLABE de otra persona).
+    supabase.from("hon_datos_pago").select("metodo, titular, banco, clabe").in("person_id", ids).order("updated_at", { ascending: false }).limit(1).maybeSingle(),
     // 0186: si además es empleado de la empresa o está en Casa DARF.
     supabase.from("empleados").select("empresa, puesto, sueldo, periodicidad, activo").eq("user_id", session.userId).eq("activo", true),
     supabase.from("casa_members").select("user_id", { count: "exact", head: true }).eq("user_id", session.userId),

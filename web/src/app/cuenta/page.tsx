@@ -103,7 +103,10 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
   const [expFalta, pagoFalta, requisitos, contratos] = await Promise.all([getMiExpedienteFalta(), getMiDatosPagoFalta(), getMisRequisitos(), getMisContratos()]);
   const contratosUrls = await signPersonales(contratos.map((c) => c.archivo_path));
   // Honorarios (0150): si ya tengo algún mes pagado, la tarjeta a "Mis honorarios".
-  const { count: mesesHon } = await supabase.from("hon_mes_personas").select("periodo", { count: "exact", head: true });
+  // Solo mis fichas (a las cabezas la base les deja ver los de todos).
+  const { data: misPers } = await supabase.rpc("mis_personas");
+  const misIds = ((misPers ?? []) as string[]).length ? (misPers as string[]) : ["00000000-0000-0000-0000-000000000000"];
+  const { count: mesesHon } = await supabase.from("hon_mes_personas").select("periodo", { count: "exact", head: true }).in("person_id", misIds);
   // 0161: Mis honorarios, para creativos y elenco de obras profesionales (o quien ya tenga pagos).
   const { data: honAplica } = await supabase.rpc("mis_honorarios_aplica");
   // 0177: si soy empleado de la empresa, la tarjeta a "Mi trabajo en DARF".
