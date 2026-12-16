@@ -18,8 +18,17 @@ export function filaAsiento(etiqueta: string): { fila: string; asiento: string }
   return m ? { fila: m[1].toUpperCase(), asiento: m[2] } : null;
 }
 
-/** "Puertas para ti: 7:45 p.m." → "7:45 p.m." */
-const horaPuertas = (acceso: string | null | undefined) => (acceso ? acceso.split(":").slice(1).join(":").trim() || null : null);
+/** "Puertas para ti: 7:45 p.m." → "19:45" (reloj de 24 horas: cabe en la caja y no se corta el "p. m."). */
+export function horaPuertas(acceso: string | null | undefined): string | null {
+  if (!acceso) return null;
+  const texto = acceso.split(":").slice(1).join(":").trim();
+  const m = /(\d{1,2}):(\d{2})\s*([ap])?\.?\s*m?\.?/i.exec(texto);
+  if (!m) return texto || null;
+  let h = Number(m[1]) % 12;
+  if (!m[3]) h = Number(m[1]);
+  else if (m[3].toLowerCase() === "p") h += 12;
+  return `${h}:${m[2]}`;
+}
 
 export function BoletoWallet({ o, alCambiar }: { o: OrdenBoletos; alCambiar?: (i: number, total: number) => void }) {
   const estilo = estiloObra(o.obra);
@@ -50,7 +59,8 @@ export function BoletoWallet({ o, alCambiar }: { o: OrdenBoletos; alCambiar?: (i
 }
 
 function Tarjeta({ o, b, fondo, texto, acento, k, total }: { o: OrdenBoletos; b: BoletoVista; fondo: string; texto: string; acento: string; k: number; total: number }) {
-  const foto = o.obra ? poster(o.obra, "boleto") : null;
+  // La imagen de ambiente (no el póster, que ya trae su propio texto) y encima el logo grande al centro.
+  const foto = o.obra ? imagen(o.obra.ambiente_path) ?? poster(o.obra, "boleto") : null;
   const logo = imagen(o.obra?.logo_path);
   const f = o.funcion?.starts_at ? partesFecha(o.funcion.starts_at) : null;
   const fa = filaAsiento(b.asiento);
@@ -71,10 +81,10 @@ function Tarjeta({ o, b, fondo, texto, acento, k, total }: { o: OrdenBoletos; b:
     <article aria-label={`Boleto ${k + 1} de ${total}: ${b.asiento}`} style={{ position: "relative", borderRadius: 30, overflow: "hidden", background: fondo, color: texto, boxShadow: "0 24px 50px rgba(0,0,0,0.45)", border: "1px solid rgba(255,255,255,0.12)" }}>
       <div style={{ position: "relative", height: 210 }}>
         {foto && <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 20%" }} />}
-        <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 30%, ${fondo} 100%)` }} />
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, color-mix(in srgb, ${fondo} 25%, transparent) 0%, color-mix(in srgb, ${fondo} 20%, transparent) 55%, ${fondo} 100%)` }} />
         {logo
-          ? <img src={logo} alt={b.obra} style={{ position: "absolute", left: 20, bottom: 14, width: 170, height: 70, objectFit: "contain", objectPosition: "left bottom", filter: "drop-shadow(0 4px 14px rgba(0,0,0,0.5))" }} />
-          : <span style={{ position: "absolute", left: 20, bottom: 14, fontSize: 24, fontWeight: 900, textTransform: "uppercase" }}>{b.obra}</span>}
+          ? <img src={logo} alt={b.obra} style={{ position: "absolute", left: "9%", width: "82%", top: 22, height: 170, objectFit: "contain", filter: "drop-shadow(0 8px 22px rgba(0,0,0,0.55))" }} />
+          : <span style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", padding: 20, textAlign: "center", fontSize: 30, fontWeight: 900, textTransform: "uppercase" }}>{b.obra}</span>}
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr 1fr", gap: 10, padding: "12px 20px 16px" }}>
         {dato("FECHA", f ? `${DIAS[f.semana]} ${f.dia} ${MESES[f.mes]}` : "Por anunciar")}
