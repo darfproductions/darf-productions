@@ -86,13 +86,16 @@ export function preferenciaIcono(): PreferenciaIcono {
   try { return (localStorage.getItem(CLAVE) as PreferenciaIcono | null) ?? "auto"; } catch { return "auto"; }
 }
 
-/** El que toca por estatus: Casa DARF (holográfico) primero, luego Club de Fans (dorado), si no el principal. */
-export function iconoPorEstatus(x: { casa: boolean; socio: boolean }): NombreIcono {
-  return x.casa ? "casa" : x.socio ? "dorado" : "principal";
+export type EstatusIcono = { casa: boolean; socio: boolean; academy?: boolean };
+
+/** El que toca por estatus: Casa DARF (holográfico) primero, luego alumno de DARF Academy (degradado de Academy),
+ *  luego Club de Fans (dorado); si no, el principal. */
+export function iconoPorEstatus(x: EstatusIcono): NombreIcono {
+  return x.casa ? "casa" : x.academy ? "academy" : x.socio ? "dorado" : "principal";
 }
 
 /** Cambia el ícono solo si hace falta (iOS avisa con una ventana cada vez que cambia). */
-export async function aplicarIcono(pref: PreferenciaIcono, estatus: { casa: boolean; socio: boolean }): Promise<void> {
+export async function aplicarIcono(pref: PreferenciaIcono, estatus: EstatusIcono): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   try {
     const quiero = pref === "auto" ? iconoPorEstatus(estatus) : pref;
@@ -101,7 +104,7 @@ export async function aplicarIcono(pref: PreferenciaIcono, estatus: { casa: bool
   } catch { /* sin íconos alternos en este teléfono */ }
 }
 
-export async function elegirIcono(pref: PreferenciaIcono, estatus: { casa: boolean; socio: boolean }): Promise<void> {
+export async function elegirIcono(pref: PreferenciaIcono, estatus: EstatusIcono): Promise<void> {
   try { localStorage.setItem(CLAVE, pref); } catch { /* sin almacenamiento */ }
   await aplicarIcono(pref, estatus);
 }

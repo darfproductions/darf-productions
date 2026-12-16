@@ -62,6 +62,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".IconoAcademy"
+            android:targetActivity=".MainActivity"
+            android:icon="@mipmap/ic_launcher_academy"
+            android:roundIcon="@mipmap/ic_launcher_academy_round"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Widgets: "Mi próxima función" y "Equipo DARF" (WidgetDarf.java). -->
         <receiver android:name=".WidgetDarf$Funcion" android:label="@string/widget_funcion" android:exported="false">

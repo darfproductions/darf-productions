@@ -13,14 +13,14 @@ import com.getcapacitor.annotation.CapacitorPlugin;
  * Widgets e ícono de la app (fase 6e), la contraparte Android de DarfNativoPlugin.swift.
  *  - guardarWidget: guarda el resumen que arma la app y redibuja los widgets.
  *  - cambiarIcono / iconoActual: el ícono es un activity-alias del manifiesto (.IconoPrincipal, .IconoDorado,
- *    .IconoCasa). El cambio se aplica cuando la app pasa a segundo plano, porque al prender y apagar alias
+ *    .IconoCasa, .IconoAcademy). El cambio se aplica cuando la app pasa a segundo plano, porque al prender y apagar alias
  *    algunos launchers cierran la app.
  */
 @CapacitorPlugin(name = "DarfNativo")
 public class DarfNativoPlugin extends Plugin {
     static final String PREFS = "darf_widget";
-    private static final String[] NOMBRES = { "principal", "dorado", "casa" };
-    private static final String[] ALIAS = { ".IconoPrincipal", ".IconoDorado", ".IconoCasa" };
+    private static final String[] NOMBRES = { "principal", "dorado", "casa", "academy" };
+    private static final String[] ALIAS = { ".IconoPrincipal", ".IconoDorado", ".IconoCasa", ".IconoAcademy" };
     private String pendiente = null;
 
     @PluginMethod

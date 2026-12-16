@@ -1,3 +1,4 @@
+import { leerCredencialAcademy } from "~/lib/academy";
 import { useState } from "react";
 import { salir } from "~/lib/push";
 import { ActivarAvisos } from "~/pantallas/Notificaciones";
@@ -216,17 +217,20 @@ const ICONOS: { id: PreferenciaIcono; texto: string; ayuda: string }[] = [
   { id: "principal", texto: "Principal", ayuda: "Para todos" },
   { id: "dorado", texto: "Dorado", ayuda: "Club de Fans" },
   { id: "casa", texto: "Casa DARF", ayuda: "Holográfico" },
+  { id: "academy", texto: "Academy", ayuda: "DARF Academy" },
 ];
 
 /** Ícono de la app (fase 6e): automático por estatus o el que la persona elija. */
-function ElegirIcono({ estatus }: { estatus: { socio: boolean; casa: boolean } }) {
+function ElegirIcono({ estatus: base }: { estatus: { socio: boolean; casa: boolean } }) {
+  const { datos: alumno } = useCarga(() => leerCredencialAcademy().catch(() => null), []);
+  const estatus = { ...base, academy: !!alumno };
   const [pref, setPref] = useState<PreferenciaIcono>(preferenciaIcono());
   const auto = iconoPorEstatus(estatus);
   const elegir = (id: PreferenciaIcono) => { setPref(id); void elegirIcono(id, estatus); };
   return (
     <div className="tarjeta" style={{ marginTop: 10, padding: 14 }}>
       <span className="etiqueta">Ícono de la app</span>
-      <div role="radiogroup" aria-label="Ícono de la app" style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+      <div role="radiogroup" aria-label="Ícono de la app" style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 4, marginTop: 10 }}>
         {ICONOS.map((i) => {
           const img = i.id === "auto" ? auto : i.id;
           const activo = pref === i.id;
@@ -234,7 +238,7 @@ function ElegirIcono({ estatus }: { estatus: { socio: boolean; casa: boolean } }
             <button key={i.id} role="radio" aria-checked={activo} onClick={() => elegir(i.id)}
               style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: "8px 2px", borderRadius: 14, cursor: "pointer", color: "var(--texto)",
                 background: activo ? "var(--linea-2, var(--linea))" : "transparent", border: `1px solid ${activo ? "var(--texto)" : "transparent"}` }}>
-              <img src={`/iconos/${img}.png`} alt="" style={{ width: 52, height: 52, borderRadius: 12, opacity: i.id === "auto" ? 0.9 : 1 }} />
+              <img src={`/iconos/${img}.png`} alt="" style={{ width: 50, height: 50, borderRadius: 12, opacity: i.id === "auto" ? 0.9 : 1 }} />
               <b style={{ fontSize: 11 }}>{i.texto}</b>
               <span className="suave" style={{ fontSize: 10, lineHeight: 1.2, textAlign: "center" }}>{i.ayuda}</span>
             </button>

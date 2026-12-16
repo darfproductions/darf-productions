@@ -9,7 +9,7 @@ app = proyecto.targets.find { |t| t.name == "App" }
 
 # Íconos alternos (catálogo de imágenes): Xcode llena CFBundleAlternateIcons solo.
 app.build_configurations.each do |c|
-  c.build_settings["ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES"] = "AppIcon-Dorado AppIcon-Casa"
+  c.build_settings["ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES"] = "AppIcon-Dorado AppIcon-Casa AppIcon-Academy"
   c.build_settings["ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS"] = "NO"
 end
 

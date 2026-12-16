@@ -8,7 +8,7 @@ export const DarfApple = registerPlugin<{
 }>("DarfApple");
 
 // Widgets e ícono de la app (fase 6e). iOS: plugins/darf-apple (DarfNativoPlugin.swift); Android: MainActivity.
-export type NombreIcono = "principal" | "dorado" | "casa";
+export type NombreIcono = "principal" | "dorado" | "casa" | "academy";
 export const DarfNativo = registerPlugin<{
   guardarWidget(o: { datos: string }): Promise<void>;
   cambiarIcono(o: { nombre: NombreIcono }): Promise<{ nombre: NombreIcono }>;

@@ -95,11 +95,11 @@ function Marco() {
   useEffect(() => escucharPush((href) => navegar(rutaEnApp(href) ?? "/notificaciones")), [navegar]);
   useEffect(() => { if (uid) void renovarPush(); }, [uid]);
 
-  // Ícono automático: Casa DARF (holográfico) o Club de Fans (dorado); la persona puede fijar otro en Ajustes.
+  // Ícono automático: Casa DARF (holográfico), DARF Academy (alumnos) o Club de Fans (dorado); la persona puede fijar otro en Ajustes.
   useEffect(() => {
     if (!Capacitor.isNativePlatform() || !uid) return;
-    void Promise.all([supabase.rpc("is_fan_member"), supabase.rpc("credencial_mia")]).then(([s, c]) =>
-      aplicarIcono(preferenciaIcono(), { socio: s.data === true, casa: (c.data as { franja?: string } | null)?.franja === "casa" }));
+    void Promise.all([supabase.rpc("is_fan_member"), supabase.rpc("credencial_mia"), supabase.rpc("credencial_academy_mia")]).then(([s, c, a]) =>
+      aplicarIcono(preferenciaIcono(), { socio: s.data === true, casa: (c.data as { franja?: string } | null)?.franja === "casa", academy: !a.error && !!a.data }));
   }, [uid]);
 
   // Botón "atrás" de Android: regresa dentro de la app; en Inicio, sale.

@@ -9,7 +9,7 @@ import WidgetKit
 /// Widgets e ícono de la app (fase 6e).
 /// - guardarWidget: guarda el resumen (JSON) en el llavero compartido con los widgets (grupo "DarfLlavero" del
 ///   Info.plist; no necesita App Group en el portal de Apple) y los refresca.
-/// - cambiarIcono / iconoActual: íconos alternos "AppIcon-Dorado" (Club de Fans) y "AppIcon-Casa" (Casa DARF).
+/// - cambiarIcono / iconoActual: íconos alternos "AppIcon-Dorado" (Club de Fans) y "AppIcon-Casa" (Casa DARF) y "AppIcon-Academy" (DARF Academy).
 @objc(DarfNativoPlugin)
 public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "DarfNativoPlugin"
@@ -20,7 +20,7 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "iconoActual", returnType: CAPPluginReturnPromise)
     ]
 
-    static let iconos: [String: String] = ["dorado": "AppIcon-Dorado", "casa": "AppIcon-Casa"]
+    static let iconos: [String: String] = ["dorado": "AppIcon-Dorado", "casa": "AppIcon-Casa", "academy": "AppIcon-Academy"]
 
     @objc func guardarWidget(_ call: CAPPluginCall) {
         guard let datos = call.getString("datos") else { return call.reject("Faltan los datos.") }
