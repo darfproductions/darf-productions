@@ -46,12 +46,13 @@ export function rutaEnApp(href: string | null): string | null {
     return `/mi-obra/${portal[1]}${ver ? `?ver=${ver}` : ""}`;
   }
   if (href.startsWith("/cuenta/notificaciones")) return "/notificaciones";
+  if (href === "/panel/pagos" || href.startsWith("/panel/pagos?")) return "/equipo/pagos";
   if (href === "/cuenta#club") return "/cuenta/credencial";
   const legal = /^\/(privacidad|terminos|reembolsos)\b/.exec(href);
   if (legal) return `/legal/${legal[1]}`;
   const artista = /^\/artistas\/([^/?#]+)/.exec(href);
   if (artista) return `/artista/${artista[1]}`;
-  for (const r of ["/contacto", "/nosotros", "/cuenta/credencial", "/cuenta/requisitos", "/cuenta/contratos", "/cuenta/expediente", "/cuenta/perfil", "/cuenta/contrasena", "/cuenta/honorarios", "/cuenta/perfil-profesional", "/cuenta/ventas", "/cuenta/transacciones", "/cuenta/eventos"]) {
+  for (const r of ["/contacto", "/nosotros", "/cuenta/credencial", "/cuenta/requisitos", "/cuenta/contratos", "/cuenta/expediente", "/cuenta/perfil", "/cuenta/contrasena", "/cuenta/honorarios", "/cuenta/nomina", "/cuenta/perfil-profesional", "/cuenta/ventas", "/cuenta/transacciones", "/cuenta/eventos"]) {
     if (href === r || href.startsWith(`${r}?`) || href.startsWith(`${r}#`)) return r;
   }
   return null;

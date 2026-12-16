@@ -9,6 +9,7 @@ import { esHoyMx, leerHoy, type EnsayoHoy, type FuncionHoy } from "~/lib/equipo"
 import { useEquipo } from "~/lib/equipo-contexto";
 import { useSesion } from "~/lib/sesion";
 import { abrirWeb, useCarga } from "~/lib/usar";
+import { leerBandeja, pendientesBandeja } from "~/pantallas/PagosEquipo";
 
 // Pestaña Equipo: lo del día para quien trabaja en una obra. Funciones (escanear la puerta), ensayos (pasar lista),
 // lo que está pendiente y las obras. Lo que todavía no es nativo abre el panel de la web.
@@ -23,6 +24,8 @@ export function EquipoHoy() {
   const { datos, error, cargando } = useCarga(() => (acceso ? leerHoy(acceso) : Promise.resolve(null)), [acceso]);
   const { datos: eventos } = useCarga(() => (acceso ? leerMisEventos(acceso).catch(() => []) : Promise.resolve([])), [acceso]);
   const { datos: audiciones } = useCarga(() => (acceso ? leerMisAudiciones(acceso).catch(() => []) : Promise.resolve([])), [acceso]);
+  const { datos: bandeja } = useCarga(() => (acceso ? leerBandeja() : Promise.resolve(null)), [acceso]);
+  const porRevisar = pendientesBandeja(bandeja);
 
   if (!equipo) {
     return (
@@ -47,6 +50,16 @@ export function EquipoHoy() {
         <SegmentoEquipo actual="hoy" />
         {cargando && !datos && <div className="esqueleto" style={{ height: 200, borderRadius: 24 }} />}
         {error && <p className="aviso error">No pudimos cargar el día. Revisa tu conexión.</p>}
+        {porRevisar > 0 && (
+          <Link to="/equipo/pagos" className="tarjeta fila" style={{ padding: "14px 16px", color: "inherit", textDecoration: "none" }}>
+            <span style={{ minWidth: 34, height: 34, borderRadius: 17, background: "var(--acento)", color: "#ffffff", fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center" }}>{porRevisar}</span>
+            <span className="crece" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <b>Pagos</b>
+              <span className="suave" style={{ fontSize: 12 }}>"Ya pagué", depósitos y nómina por revisar</span>
+            </span>
+            <Icono nombre="derecha" tamano={16} />
+          </Link>
+        )}
 
         {datos && hoyF.map((f) => <TarjetaFuncion key={f.id} f={f} puerta={!!acceso && can(acceso, f.production_id, "puerta.validar")} taquilla={!!acceso && can(acceso, f.production_id, "ventas.operar")} />)}
 

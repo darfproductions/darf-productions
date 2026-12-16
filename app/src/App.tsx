@@ -34,6 +34,8 @@ import { PasarLista } from "~/pantallas/PasarLista";
 import { Puerta } from "~/pantallas/Puerta";
 import { Compras, EditarPerfil, MisVentas } from "~/pantallas/CuentaSecciones";
 import { MisHonorarios, PerfilProfesional } from "~/pantallas/CuentaPro";
+import { MiNomina } from "~/pantallas/Nomina";
+import { PagosEquipo } from "~/pantallas/PagosEquipo";
 import { Artista, Contacto, Legal, Nosotros } from "~/pantallas/Paginas";
 import { Contrasena } from "~/pantallas/Contrasena";
 import { Audicion, Audiciones } from "~/pantallas/Audiciones";
@@ -132,6 +134,7 @@ function Marco() {
         <Route path="/mi-obra/:pid" element={<MiObra />} />
         <Route path="/cuenta/ventas" element={<MisVentas />} />
         <Route path="/cuenta/honorarios" element={<MisHonorarios />} />
+        <Route path="/cuenta/nomina" element={<MiNomina />} />
         <Route path="/cuenta/requisitos" element={<Requisitos />} />
         <Route path="/cuenta/expediente" element={<Expediente />} />
         <Route path="/cuenta/contratos" element={<MisContratos />} />
@@ -157,6 +160,7 @@ function Marco() {
         <Route path="/equipo/taquilla/:pid" element={<Taquilla />} />
         <Route path="/equipo/vip/:pid" element={<ListaVip />} />
         <Route path="/equipo/entregas/:pid" element={<Entregas />} />
+        <Route path="/equipo/pagos" element={<PagosEquipo />} />
         <Route path="/equipo/eventos" element={<EventosEquipo />} />
         <Route path="/equipo/evento/:eid" element={<EventoEquipo />} />
         <Route path="/equipo/audiciones" element={<AudicionesEquipo />} />

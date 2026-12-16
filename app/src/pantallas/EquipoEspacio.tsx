@@ -17,7 +17,7 @@ import { Aviso, Vacio } from "~/pantallas/ListasFuncion";
 
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
-function Marco({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children: ReactNode }) {
+export function Marco({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children: ReactNode }) {
   const navegar = useNavigate();
   return (
     <main className="pantalla">
@@ -35,7 +35,7 @@ function Marco({ etiqueta, titulo, children }: { etiqueta: string; titulo: strin
   );
 }
 
-function useAviso() {
+export function useAviso() {
   const [aviso, setAviso] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const correr = async (clave: string, fn: () => Promise<void>, ok: string, listo?: () => void) => {
@@ -209,7 +209,7 @@ export function SolicitudesElenco() {
   );
 }
 
-function SolicitudCard({ r, persona, ocupado, revisar }: { r: MemberRequest; persona: string; ocupado: boolean; revisar: (aprobar: boolean, respuesta: string | null, monto: number | null) => void }) {
+export function SolicitudCard({ r, persona, ocupado, revisar }: { r: MemberRequest; persona: string; ocupado: boolean; revisar: (aprobar: boolean, respuesta: string | null, monto: number | null) => void }) {
   const [resp, setResp] = useState("");
   const [monto, setMonto] = useState(r.monto != null ? String(r.monto) : "");
   const [err, setErr] = useState("");
@@ -230,7 +230,7 @@ function SolicitudCard({ r, persona, ocupado, revisar }: { r: MemberRequest; per
         </span>
         <span className="pildora" style={{ background: TONO[r.estado].fondo, color: TONO[r.estado].texto }}>{ESTADO_SOLICITUD[r.estado].label}</span>
       </div>
-      <span className="suave" style={{ fontSize: 12 }}>{fecha(r.created_at)}{r.monto ? ` · ${pesos(r.monto)}` : ""}{r.llegada_hora ? ` · llega ${horaMx(r.llegada_hora)}` : ""}</span>
+      <span className="suave" style={{ fontSize: 12 }}>{fecha(r.created_at)}{r.monto ? ` · ${pesos(r.monto)}` : ""}{r.tipo === "pago" && r.metodo ? ` · ${r.metodo}` : ""}{r.tipo === "pago" && r.fecha_pago ? ` · pagó el ${r.fecha_pago}` : ""}{r.llegada_hora ? ` · llega ${horaMx(r.llegada_hora)}` : ""}</span>
       {r.ensayos.length > 0 && <span style={{ fontSize: 13 }}>{r.ensayos.map((e) => `${e.titulo} (${cuando(e.inicia)})`).join(" · ")}</span>}
       {r.motivo && <p style={{ margin: 0, fontSize: 14, whiteSpace: "pre-line" }}>{r.motivo}</p>}
       {r.respuesta && <p className="suave" style={{ margin: 0, fontSize: 13 }}><b>Respuesta:</b> {r.respuesta}</p>}

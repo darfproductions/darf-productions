@@ -42,7 +42,7 @@ export function Cuenta() {
   const c = datos?.credencial ?? null;
   const socio = c?.socio ?? null;
   // Sin cuarta pestaña pero con algo "de DARF" (vendedor, honorarios, requisitos…): se llega desde aquí.
-  const loMioAqui = !equipo && obras.length === 0 && !!datos && (datos.honorarios || !!datos.requisitos || datos.contratos > 0 || datos.ventas.some((v) => v.production_id));
+  const loMioAqui = !equipo && obras.length === 0 && !!datos && (datos.honorarios || datos.nomina || !!datos.requisitos || datos.contratos > 0 || datos.ventas.some((v) => v.production_id));
 
   return (
     <main className="pantalla">
@@ -91,7 +91,7 @@ export function Cuenta() {
             <Fila icono="estrella" texto="Club Fan" ayuda={socio ? "Zona Fans, preventas y eventos" : "Únete: preventas, videos y tu credencial dorada"} onClick={() => navegar("/fan-zone")} />
             <Fila icono="microfono" texto="Mis audiciones" ayuda="Convocatorias y tu QR" onClick={() => navegar("/audiciones")} />
             <Fila icono="campana" texto="Notificaciones" cuenta={nuevas ?? 0} onClick={() => navegar("/notificaciones")} />
-            {loMioAqui && <Fila icono="mascara" texto="Lo mío en DARF" ayuda="Ventas, honorarios, contratos y perfil profesional" onClick={() => navegar("/cuenta/mio")} />}
+            {loMioAqui && <Fila icono="mascara" texto="Lo mío en DARF" ayuda="Nómina, honorarios, contratos, ventas y perfil profesional" onClick={() => navegar("/cuenta/mio")} />}
           </div>
         )}
 

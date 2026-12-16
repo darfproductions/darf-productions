@@ -4,7 +4,7 @@ import { partesMx } from "@/lib/dates";
 import type { DocType, Enrollment, Fee, FeeTerms, MemberDoc, MemberFile, Payment, PersonFile } from "@/lib/member-rules";
 import type { Hito } from "@/lib/portal-rules";
 import type { Rehearsal } from "@/lib/rehearsal-rules";
-import type { MemberRequest } from "@/lib/request-rules";
+import { inscripcionEnRevision, type MemberRequest } from "@/lib/request-rules";
 import { compressImage } from "@/lib/image-compress";
 import { adeudo, estadoCuotas, estadoInscripcion, venceCorto } from "@/lib/member-rules";
 import type { Recibo } from "@/lib/pago-rules";
@@ -146,29 +146,10 @@ export async function yaPague(pid: string, p: { concepto: "mensualidad" | "inscr
   if (error) throw new Error(error.message);
 }
 
-/** ¿Hay un "Ya pagué" (o comprobante) en revisión para ese mes o para la inscripción? */
-export function pagoEnRevision(sol: MemberRequest[], concepto: "mensualidad" | "inscripcion", periodo?: string): boolean {
-  return sol.some((q) => q.tipo === "pago" && q.estado === "pendiente" && (q.concepto ?? "mensualidad") === concepto
-    && (concepto === "inscripcion" || (q.periodo ?? "").slice(0, 7) === (periodo ?? "").slice(0, 7)));
-}
-
-/** Qué lleva cada renglón de pagos (igual que accionesYaPague de la web):
- * "revision" si ya hay un pago pendiente de ese concepto y mes (gana sobre todo),
- * "boton" en pendiente/vencido/parcial y en el PRIMER mes futuro, null en lo demás. */
-export type AccionPago = "revision" | "boton" | null;
-export function accionesYaPague(meses: { periodo: string; estado: string }[], sol: MemberRequest[]): Record<string, AccionPago> {
-  const out: Record<string, AccionPago> = {};
-  let futuroUsado = false;
-  for (const m of [...meses].sort((a, b) => a.periodo.localeCompare(b.periodo))) {
-    if (pagoEnRevision(sol, "mensualidad", m.periodo)) { out[m.periodo] = "revision"; continue; }
-    if (m.estado === "pendiente" || m.estado === "vencido" || m.estado === "parcial") out[m.periodo] = "boton";
-    else if (m.estado === "futuro" && !futuroUsado) { futuroUsado = true; out[m.periodo] = "boton"; }
-    else out[m.periodo] = null;
-  }
-  return out;
-}
-export function accionInscripcion(estado: string, sol: MemberRequest[]): AccionPago {
-  if (pagoEnRevision(sol, "inscripcion")) return "revision";
+/** Reglas de "Ya pagué" (0191): las mismas funciones que usa la web. */
+export { accionesYaPague, inscripcionEnRevision } from "@/lib/request-rules";
+export function accionInscripcion(estado: string, sol: MemberRequest[]): "revision" | "boton" | null {
+  if (inscripcionEnRevision(sol)) return "revision";
   return estado === "pendiente" || estado === "parcial" ? "boton" : null;
 }
 

@@ -69,6 +69,7 @@ export function LoMio({ donde }: { donde: "equipo" | "obra" | "cuenta" }) {
         <Titulo>{donde === "obra" ? "Lo mío" : "Lo tuyo como parte de DARF"}</Titulo>
         {cargando && !datos ? <div className="esqueleto" style={{ height: 180, borderRadius: 20 }} /> : (
           <div className="tarjeta lista">
+            {datos?.nomina && <Fila icono="tarjeta" texto="Mi trabajo en DARF" ayuda="Tu puesto y lo que te han pagado" onClick={() => navegar("/cuenta/nomina")} />}
             {datos?.honorarios && <Fila icono="wallet" texto="Mis honorarios" ayuda="Cómo cobras y lo que te han pagado" onClick={() => navegar("/cuenta/honorarios")} />}
             {(datos?.contratos ?? 0) > 0 && <Fila icono="documento" texto="Mis contratos" ayuda={`${datos!.contratos} ${datos!.contratos === 1 ? "contrato" : "contratos"}`} onClick={() => navegar("/cuenta/contratos")} />}
             {req && <Fila icono="lista" texto="Antes de empezar" ayuda={req.completo ? "Tienes todo listo" : "Lo que falta para tu taller u obra"} onClick={() => navegar("/cuenta/requisitos")} />}
