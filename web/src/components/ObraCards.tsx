@@ -1,6 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { EstadoObra } from "@/components/EstadoObra";
+import { SelloAcademy } from "@/components/academy/SelloAcademy";
+import { esDeAcademy } from "@/lib/academy-rules";
 import { ArtFill } from "@/components/PosterArt";
 import { lineaObra } from "@/components/ProductionCard";
 import { partesFuncion } from "@/lib/disponibilidad";
@@ -44,6 +46,7 @@ export function ObraPanoramica({ p, base = "/producciones" }: { p: PublicProduct
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(0deg,var(--obra-fondo)_35%,color-mix(in_srgb,var(--obra-fondo)_40%,transparent)_70%,transparent)] md:bg-[linear-gradient(90deg,var(--obra-fondo)_0%,var(--obra-fondo)_33%,color-mix(in_srgb,var(--obra-fondo)_70%,transparent)_45%,color-mix(in_srgb,var(--obra-fondo)_5%,transparent)_75%)]" />
       <div aria-hidden="true" className="cono absolute -top-72 left-[40%] hidden h-[900px] w-[640px] md:block" />
       <div className="relative flex w-full flex-col justify-end gap-6 p-6 md:max-w-[640px] md:justify-center md:p-16">
+        {base !== "/academy" && esDeAcademy(p) && <SelloAcademy className="self-start" />}
         <EstadoObra estado={p.estadoPublico} className="self-start" />
         <h3 className="flex">
           {t ? (
@@ -81,6 +84,7 @@ export function ObraHorizontal({ p }: { p: PublicProduction }) {
         <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-[1.04] motion-reduce:transition-none">
           {t ? <ArtFill theme={t} alt={p.nombre} sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" imagen={posterUrl(p, "destacada")?.url} imagenMovil={posterUrl(p, "destacada-celular")?.url} /> : <span className="titular absolute inset-x-6 bottom-6 text-3xl">{p.nombre}</span>}
         </div>
+        {esDeAcademy(p) && <SelloAcademy className="absolute left-4 top-4" />}
       </div>
       <div className="flex flex-col justify-center gap-4 p-6 md:p-9">
         <EstadoObra estado={p.estadoPublico} texto={p.temporada ? `Próximamente · ${p.temporada}` : undefined} className="self-start" />
