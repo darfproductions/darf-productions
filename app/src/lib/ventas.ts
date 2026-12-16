@@ -1,3 +1,4 @@
+import { compressImage } from "@/lib/image-compress";
 import { nombresCortos, type OrdenVenta, type VentaConfig } from "@/lib/ventas-plan-rules";
 import { supabase } from "~/lib/supabase";
 
@@ -71,6 +72,18 @@ export function resumenMeta(t: Tablero | null, hoy: string) {
 export const accionesVentas = {
   aprobar: (order: string, metodo: string | null, referencia: string | null) =>
     supabase.rpc("approve_order", { target_order_id: order, p_metodo: metodo, p_referencia: referencia }),
+  /** Comprobante que sube el staff (el comprador lo manda por WhatsApp): foto (se comprime) o PDF, igual que la web. */
+  comprobante: async (pid: string, order: string, file: File): Promise<{ error: { message: string } | null }> => {
+    const pdf = file.type === "application/pdf";
+    if (!pdf && !file.type.startsWith("image/")) return { error: { message: "Elige una foto o un PDF." } };
+    if (pdf && file.size > 3 * 1024 * 1024) return { error: { message: "El PDF pesa más de 3 MB." } };
+    const f = pdf ? file : (await compressImage(file, "comprobante")).file;
+    const ext = pdf ? "pdf" : f.type === "image/png" ? "png" : f.type === "image/webp" ? "webp" : "jpg";
+    const path = `${pid}/${order}/${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("comprobantes").upload(path, f, { contentType: f.type });
+    if (error) return { error: { message: "No se pudo subir el comprobante. Intenta de nuevo." } };
+    return supabase.rpc("orden_comprobante", { p_order: order, p_path: path });
+  },
   rechazar: (order: string, motivo: string | null) => supabase.rpc("reject_order", { target_order_id: order, p_motivo: motivo }),
   liberar: (order: string, motivo: string | null) =>
     supabase.rpc("admin_cancel_order", { target_order_id: order, p_motivo: `Liberado: ${motivo?.trim() || "no se recibió el pago a tiempo"}` }),

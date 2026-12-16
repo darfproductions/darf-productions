@@ -21,7 +21,7 @@ import { progresoObra, sumarioObra, tablaObra } from "~/lib/ventas-resumen";
 import { ComoVa, Estadisticas, nombreFuncion, VentaPorZona } from "~/componentes/ResumenVentas";
 import { useCarga } from "~/lib/usar";
 
-// Ventas de una obra en el teléfono (fase 6b): aprobar órdenes con comprobante, cobrar apartados y confirmar
+// Ventas de una obra en el teléfono (fase 6b): aprobar órdenes (el comprobante lo sube el staff, opcional), cobrar apartados y confirmar
 // que los pagos llegaron a la cuenta. Lo demás (configuración, paquetes, canales, reportes) sigue en la web.
 
 type Vista = "ordenes" | "cobranza" | "pagos";
@@ -100,11 +100,12 @@ export function Ventas() {
   const listas = useMemo(() => {
     const ordenes = datos?.ordenes ?? [];
     const apartados = ordenes.filter((o) => o.estado === "apartado");
-    // Órdenes: apartados que ya mandaron comprobante (listos para aprobar). Cobranza: los que aún no pagan.
+    // Órdenes: todos los apartados por aprobar (el pago y el comprobante llegan por WhatsApp; el staff aprueba).
+    // Cobranza: los mismos apartados, agrupados por su fecha límite, para recordar y cobrar.
     const signo = nuevas ? -1 : 1;
     const porFecha = (a: string, b: string) => signo * a.localeCompare(b);
-    const porAprobar = apartados.filter((o) => o.comprobante).sort((a, b) => porFecha(a.created_at, b.created_at));
-    const grupos = cobranza(apartados.filter((o) => !o.comprobante), hoy).map((g) => ({ ...g, ordenes: [...g.ordenes].sort((a, b) => porFecha(a.created_at, b.created_at)) }));
+    const porAprobar = [...apartados].sort((a, b) => porFecha(a.created_at, b.created_at));
+    const grupos = cobranza(apartados, hoy).map((g) => ({ ...g, ordenes: [...g.ordenes].sort((a, b) => porFecha(a.created_at, b.created_at)) }));
     const pagos = ordenes.filter(porVerificar).sort((a, b) => porFecha(a.approved_at ?? a.created_at, b.approved_at ?? b.created_at));
     return { porAprobar, grupos, nCobranza: grupos.reduce((s, g) => s + g.ordenes.length, 0), pagos };
   }, [datos, hoy, nuevas]);
@@ -248,11 +249,12 @@ export function Ventas() {
                         {o.vendedor ? ` · vendió ${o.vendedor}` : ""}
                       </p>
                       {operar && (
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6 }}>
-                          <button className="boton" disabled={!wa} style={{ gridColumn: "1 / -1", minHeight: 40, fontSize: 11, background: "#25d366", color: "#062b16" }}
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(6, minmax(0, 1fr))", gap: 6 }}>
+                          <button className="boton" disabled={!wa} style={{ gridColumn: "span 3", minHeight: 40, fontSize: 11, background: "#25d366", color: "#062b16" }}
                             onClick={() => { if (wa) { void abrir(wa); setHoja({ tipo: "contacto", o, resultado: "recordatorio" }); } }}>
                             <Icono nombre="whatsapp" tamano={16} />Recordar
                           </button>
+                          <button className="boton acento" style={{ gridColumn: "span 3", minHeight: 40, fontSize: 11 }} onClick={() => setHoja({ tipo: "aprobar", o })}>Aprobar</button>
                           <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "contacto", o })}>Anotar</button>
                           <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "limite", o })}>Fecha</button>
                           <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "liberar", o })}>Liberar</button>
@@ -299,7 +301,7 @@ export function Ventas() {
       )}
 
       {hoja && datos && (
-        <HojaAccion hoja={hoja} cerrar={() => setHoja(null)} listo={listo} cuentas={datos.tablero?.config?.cuentas ?? []}
+        <HojaAccion pid={pid} hoja={hoja} cerrar={() => setHoja(null)} listo={listo} cuentas={datos.tablero?.config?.cuentas ?? []}
           whatsappAprobada={(o) => ligaWhatsApp(o.telefono, mensajeOrden("aprobada", { order_code: o.codigo, buyer_nombre: o.comprador, total: o.total }, { obra: datos.obra, funcion: funcion(o), liga }))}
           aprobada={(o) => { setHoja({ tipo: "aprobar", o, hecho: true }); void leer(); }} />
       )}
@@ -334,8 +336,8 @@ function Miniatura({ url, tamano }: { url?: string; tamano: number }) {
   );
 }
 
-function HojaAccion({ hoja, cerrar, listo, cuentas, whatsappAprobada, aprobada }: {
-  hoja: Hoja; cerrar: () => void; listo: (t: string) => Promise<void>; cuentas: string[];
+function HojaAccion({ pid, hoja, cerrar, listo, cuentas, whatsappAprobada, aprobada }: {
+  pid: string; hoja: Hoja; cerrar: () => void; listo: (t: string) => Promise<void>; cuentas: string[];
   whatsappAprobada: (o: OrdenVenta) => string | null; aprobada: (o: OrdenVenta) => void;
 }) {
   const o = hoja.o;
@@ -347,6 +349,7 @@ function HojaAccion({ hoja, cerrar, listo, cuentas, whatsappAprobada, aprobada }
   const [cuenta, setCuenta] = useState(o.cuenta ?? cuentas[0] ?? "");
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
+  const [archivo, setArchivo] = useState<File | null>(null);
 
   const correr = async (accion: () => PromiseLike<{ error: { message: string } | null }>, ok: (() => void) | string) => {
     setOcupado(true); setError("");
@@ -375,7 +378,19 @@ function HojaAccion({ hoja, cerrar, listo, cuentas, whatsappAprobada, aprobada }
         <p className="suave" style={{ margin: 0 }}>{o.comprador} · {o.codigo} · {o.lugares} {o.lugares === 1 ? "lugar" : "lugares"}</p>
         <Chips opciones={METODOS_PAGO.filter(([m]) => m !== "cortesia").map(([m, l]) => [m, l])} valor={metodo} cambiar={setMetodo} />
         <label className="campo">Referencia (opcional)<input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Folio o últimos dígitos" /></label>
-        <button className="boton acento" disabled={ocupado} onClick={() => void correr(() => accionesVentas.aprobar(o.id, metodo, texto.trim() || null), () => aprobada(o))}>
+        {metodo !== "efectivo" && (
+          <label className="campo">Comprobante (opcional, PDF o foto)
+            <input type="file" accept="image/*,application/pdf" onChange={(e) => setArchivo(e.target.files?.[0] ?? null)} />
+            <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>El que te mandaron por WhatsApp. Si no lo tienes, puedes aprobar sin él.</span>
+          </label>
+        )}
+        <button className="boton acento" disabled={ocupado} onClick={() => void correr(async () => {
+          if (archivo && metodo !== "efectivo") {
+            const r = await accionesVentas.comprobante(pid, o.id, archivo);
+            if (r.error) return r;
+          }
+          return accionesVentas.aprobar(o.id, metodo, texto.trim() || null);
+        }, () => aprobada(o))}>
           {ocupado ? "Aprobando…" : "Aprobar y mandar boletos"}
         </button>
       </>

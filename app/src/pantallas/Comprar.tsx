@@ -592,7 +592,7 @@ function Listo({ o, telefono, obra, hibrido, conTotal }: { o: Orden; telefono: s
           : <>Tus lugares quedan apartados a tu nombre {hibrido ? "hasta que se confirmen" : "hasta que se confirme tu pago"}.</>}
       </p>
       {hibrido ? (
-        <p className="suave" style={{ margin: 0, fontSize: 14 }}>Te llevamos a WhatsApp con tu código y tus lugares para seguir ahí. Si no se abrió, toca el botón.</p>
+        <p className="suave" style={{ margin: 0, fontSize: 14 }}>Te llevamos a WhatsApp con tu código y tus lugares: ahí te pasamos los datos para pagar y recibimos tu comprobante. En cuanto se apruebe tu orden, tus boletos con QR aparecen en Boletos. Si WhatsApp no se abrió, toca el botón.</p>
       ) : (
         <>
           {conTotal && <span style={{ display: "flex", justifyContent: "space-between", fontSize: 18, fontWeight: 900, borderTop: "1px solid var(--linea)", borderBottom: "1px solid var(--linea)", padding: "10px 0" }}><span>Total a pagar</span><span>{formatMoney(o.total)}</span></span>}
