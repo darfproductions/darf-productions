@@ -187,10 +187,10 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
               )}
               <EtiquetasVenta v={ventaDe.get(o.id)} l={listas} />
               {operar && <DatosVenta pid={id} o={o} v={ventaDe.get(o.id)} l={listas} />}
-              {operar && <OrderActions pid={id} o={o} obra={obra} funcion={nombreFuncion.get(o.performance_id) ?? ""} limite={o.status === "pendiente" && o.expires_at ? limiteTexto(o.expires_at) : null} ligaCuenta={ligaCuenta} puertas={puertasDe.get(o.performance_id) ?? null} />}
+              {operar && <OrderActions pid={id} o={o} obra={obra} funcion={nombreFuncion.get(o.performance_id) ?? ""} limite={o.status === "pendiente" && o.expires_at ? limiteTexto(o.expires_at) : null} ligaCuenta={ligaCuenta} puertas={puertasDe.get(o.performance_id) ?? null} comprobante={!!ventaDe.get(o.id)?.comprobante} />}
             </li>
           ))}
-          {ordenes.length === 0 && <li className="px-5 py-4 text-texto-2">{codigo ? `No hay ninguna orden ${codigo} en esta obra. Revisa el código en el WhatsApp.` : "No hay órdenes con este filtro."}</li>}
+          {ordenes.length === 0 && <li className="px-5 py-4 text-texto-2">{codigo ? `No hay ninguna orden ${codigo} en esta obra. Revisa el código en el WhatsApp.` : estado === "pendiente" ? "No hay órdenes por aprobar." : "No hay órdenes con este filtro."}</li>}
           {filtradas.length >= 500 && <li className="px-5 py-4 text-sm text-texto-3">Mostrando las 500 más recientes. Usa los filtros de función y estado para ver las demás; los totales de arriba sí incluyen todas.</li>}
         </ul>
       </Card>

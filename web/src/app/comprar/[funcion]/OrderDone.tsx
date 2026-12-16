@@ -44,7 +44,7 @@ export function OrderDone({ result, modo = "web", mostrarTotal = true }: { resul
           </p>
         )}
         {modo === "hibrido" ? (
-          <p className="text-texto-2">Te estamos llevando a WhatsApp con tu código y tus lugares para seguir ahí. Si no se abrió, toca el botón.</p>
+          <p className="text-texto-2">Te estamos llevando a WhatsApp con tu código y tus lugares. Ahí te decimos cómo pagar y nos mandas tu comprobante: aquí no tienes que subir nada. Cuando confirmemos tu pago, tus boletos aparecen en Mi cuenta. Si no se abrió, toca el botón.</p>
         ) : (
           <>
             {mostrarTotal && (

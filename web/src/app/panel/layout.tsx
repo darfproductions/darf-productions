@@ -35,7 +35,8 @@ export default async function PanelLayout({ children }: LayoutProps<"/panel">) {
   ];
   const nombre = access.session.profile?.nombre || access.session.email;
   // Menú lateral (Diego 2026-12-15): cada obra con sus áreas y el número de pendientes de cada una.
-  const obrasMenu: ObraMenu[] = obras.flatMap((p) => {
+  // Diego 2026-12-16: en el menú, de la obra más vieja a la más nueva (como en la app).
+  const obrasMenu: ObraMenu[] = [...obras].sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? "")).flatMap((p) => {
     const concluida = p.estado === "archivada";
     const base = `/panel/producciones/${p.id}`;
     const areas = areasDeObra(base, productionGroups(access, p.id, concluida, p), conteoPorPestana(pendientes, p.id));
