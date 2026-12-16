@@ -78,7 +78,9 @@ export async function actualizarWidgets(uid: string | null, acceso: PanelAccessD
       armarVistas(uid, uid ? acceso : null, conEquipo).catch(() => ({})),
     ]);
     // Sin sesión (al cerrarla) todo lo personal va vacío, para que el widget no siga con datos de la cuenta anterior.
-    const datos: Instantanea = { boleto, cartelera: cart, equipo: uid ? eq : null, vistas, actualizado: new Date().toISOString() };
+    // Las vistas vacías no se mandan: un null en la lista dejaba a todos los widgets de iPhone en blanco.
+    const llenas = Object.fromEntries(Object.entries(vistas).filter(([, v]) => !!v)) as Vistas;
+    const datos: Instantanea = { boleto, cartelera: cart, equipo: uid ? eq : null, vistas: llenas, actualizado: new Date().toISOString() };
     await DarfNativo.guardarWidget({ datos: JSON.stringify(datos) });
   } catch { /* los widgets se quedan con lo último que tenían */ }
 }

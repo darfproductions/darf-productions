@@ -27,6 +27,54 @@ struct Instantanea: Codable {
         guard SecItemCopyMatching(busqueda as CFDictionary, &resultado) == errSecSuccess, let datos = resultado as? Data else { return nil }
         return try? JSONDecoder().decode(Instantanea.self, from: datos)
     }
+
+    /// Datos de muestra para la galería de widgets (y mientras carga): así se ve cómo queda cada uno antes de ponerlo.
+    static var ejemplo: Instantanea {
+        let f = ISO8601DateFormatter()
+        func en(_ h: Double) -> String { return f.string(from: Date().addingTimeInterval(h * 3600)) }
+        func q(_ x: String?) -> String { guard let x = x else { return "null" }; return "\"" + x + "\"" }
+        func v(_ et: String, _ num: String?, _ uni: String?, _ tit: String?, _ filas: String, _ extra: String) -> String {
+            let cabeza: String = "{\"etiqueta\":" + q(et) + ",\"numero\":" + q(num) + ",\"unidad\":" + q(uni)
+            let cuerpo: String = ",\"titulo\":" + q(tit) + ",\"filas\":[" + filas + "],\"liga\":\"/equipo\"" + extra + "}"
+            return cabeza + cuerpo
+        }
+        func fila(_ t: String, _ d: String, _ c: String) -> String { return "{\"t\":" + q(t) + ",\"d\":" + q(d) + ",\"c\":" + q(c) + "}" }
+        let vistas: [String] = [
+            "\"agenda\":" + v("LO QUE SIGUE", nil, nil, nil, [fila("Ensayo general", "Hoy 18:00", "#7b2fbe"), fila("Función Showman", "Sáb 20:00", "#e5445a"), fila("Junta de producción", "Lun 10:00", "#2f7be5")].joined(separator: ","), ""),
+            "\"show\":" + v("MI SIGUIENTE SHOW", "3", "días", "Showman", fila("Teatro IMSS", "Sáb 20:00", "#e5445a"), ""),
+            "\"llamado\":" + v("PRÓXIMO LLAMADO", "18:00", "hoy", "Ensayo general · Showman", fila("Qué traer", "Vestuario completo", "#7b2fbe"), ""),
+            "\"hoy\":" + v("HOY EN DARF", "3", "pendientes", nil, [fila("Ensayo general", "18:00", "#7b2fbe"), fila("2 solicitudes de elenco", "Showman", "#f2b544"), fila("Mi tarea: subir pistas", "Vence hoy", "#e5445a")].joined(separator: ","), ""),
+            "\"pendientes\":" + v("PENDIENTES", "5", "pendientes", nil, [fila("Ventas", "3 órdenes por aprobar", "#f2b544"), fila("Elenco", "2 solicitudes", "#7b2fbe")].joined(separator: ","), ""),
+            "\"semaforo\":" + v("SEMÁFORO", nil, nil, "Todo en orden", [fila("Ventas", "72% de la meta", "#22c55e"), fila("Pendientes", "Al día", "#22c55e")].joined(separator: ","), ",\"color\":\"#22c55e\",\"corto\":\"Todo en orden\""),
+            "\"ocupacion\":" + v("OCUPACIÓN · SHOWMAN", "68%", "sáb 20:00", nil, fila("Vendidos", "340 de 500", "#22c55e"), ",\"avance\":0.68,\"privado\":true"),
+            "\"apartados\":" + v("APARTADOS POR VENCER", "4", "vencen esta semana", nil, fila("Ana López", "Vence mañana", "#f2b544"), ""),
+            "\"honorarios\":" + v("MIS HONORARIOS", "$4,200", "este año", nil, fila("Por confirmar", "$1,500", "#f2b544"), ",\"privado\":true"),
+            "\"clase\":" + v("SIGUIENTE CLASE", "Mar", "17:00", "Teatro musical", fila("Salón 2", "DARF Academy", "#db2777"), ""),
+        ]
+        let json0: String = "{\"boleto\":{\"obra\":\"Showman\",\"lugar\":\"F12, F13\",\"lugares\":2,\"inicia\":\"\(en(76))\",\"venue\":\"Teatro IMSS\",\"zona\":\"Oro\",\"fondo\":null,\"acento\":null,\"texto\":null},"
+        let json1: String = "\"cartelera\":{\"id\":\"showman\",\"obra\":\"Showman\",\"venue\":\"Teatro IMSS\",\"desde\":450,\"inicia\":\"\(en(76))\"},"
+        let json2: String = "\"equipo\":{\"pendientes\":3,\"obra\":\"Showman\",\"vendidos\":340,\"funcion\":\"\(en(76))\"},\"vistas\":{" + vistas.joined(separator: ",") + "}}"
+        let json = json0 + json1 + json2
+        return (try? JSONDecoder().decode(Instantanea.self, from: Data(json.utf8))) ?? Instantanea(boleto: nil, cartelera: nil, equipo: nil, vistas: nil)
+    }
+}
+
+/// Lee un valor sin tronar: si viene null o con otra forma, queda en nil (y no tumba todo lo demás).
+struct Suave<T: Decodable>: Decodable {
+    let valor: T?
+    init(from decoder: Decoder) throws { valor = try? T(from: decoder) }
+}
+
+extension Instantanea {
+    /// Cada parte se lee por separado: una vista vacía (null) o un campo nuevo no deja a todos los widgets en blanco.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        boleto = (try? c.decodeIfPresent(Suave<Boleto>.self, forKey: .boleto))?.valor
+        cartelera = (try? c.decodeIfPresent(Suave<Cartelera>.self, forKey: .cartelera))?.valor
+        equipo = (try? c.decodeIfPresent(Suave<Equipo>.self, forKey: .equipo))?.valor
+        let vs: [String: Suave<Vista>]? = try? c.decodeIfPresent([String: Suave<Vista>].self, forKey: .vistas)
+        vistas = vs?.compactMapValues { $0.valor }
+    }
 }
 
 // MARK: - Fechas y colores
@@ -80,8 +128,11 @@ struct Entrada: TimelineEntry {
 }
 
 struct Proveedor: TimelineProvider {
-    func placeholder(in context: Context) -> Entrada { Entrada(date: Date(), datos: nil) }
-    func getSnapshot(in context: Context, completion: @escaping (Entrada) -> Void) { completion(Entrada(date: Date(), datos: Instantanea.leer())) }
+    func placeholder(in context: Context) -> Entrada { Entrada(date: Date(), datos: .ejemplo) }
+    // En la galería se ve con datos de muestra; ya puesto, con los tuyos.
+    func getSnapshot(in context: Context, completion: @escaping (Entrada) -> Void) {
+        completion(Entrada(date: Date(), datos: context.isPreview ? .ejemplo : Instantanea.leer()))
+    }
     func getTimeline(in context: Context, completion: @escaping (Timeline<Entrada>) -> Void) {
         // Una entrada ahora y otra a medianoche (para que la cuenta regresiva cambie de día sin abrir la app).
         let ahora = Date()
