@@ -13,6 +13,7 @@ import { firmar } from "~/lib/mi-obra";
 import { useSesion } from "~/lib/sesion";
 import { abrir, useCarga } from "~/lib/usar";
 import { Aviso, Vacio } from "~/pantallas/ListasFuncion";
+import { NuevaJunta, NuevaNota, NuevoAviso } from "~/componentes/EscribirEquipo";
 
 // Mi equipo (/equipo/espacio/:id, id = obra o "general") y Solicitudes del elenco (/equipo/solicitudes/:pid).
 
@@ -42,7 +43,8 @@ export function useAviso() {
     setOcupado(clave);
     try { await fn(); setAviso(ok); listo?.(); } catch (e) { setAviso(e instanceof Error ? e.message : "No se pudo."); } finally { setOcupado(null); setTimeout(() => setAviso(null), 2600); }
   };
-  return { aviso, ocupado, correr };
+  const avisar = (m: string) => { setAviso(m); setTimeout(() => setAviso(null), 2600); };
+  return { aviso, ocupado, correr, avisar };
 }
 
 // ── Mi equipo ───────────────────────────────────────────────────────────────────────────────
@@ -53,9 +55,11 @@ export function EspacioEquipo() {
   const uid = sesion?.user.id ?? "";
   const [v, setV] = useState(0);
   const { datos: d, error } = useCarga(() => leerEspacio(pid, uid), [pid, uid, v]);
-  const { aviso, ocupado, correr } = useAviso();
+  const { aviso, ocupado, correr, avisar } = useAviso();
   const recargar = () => setV((x) => x + 1);
   const [ver, setVer] = useState<"notas" | "juntas" | "avisos" | "materiales">("notas");
+  // Quien gestiona el equipo (Dirección) escribe desde aquí: notas, juntas y llamados, y avisos.
+  const [escribir, setEscribir] = useState<null | "nota" | "junta" | "llamado" | "aviso">(null);
 
   if (!d) return <Marco etiqueta="Mi equipo" titulo="Equipo">{error ? <Vacio texto="No se pudo cargar." /> : <div className="esqueleto" style={{ height: 240, borderRadius: 20 }} />}</Marco>;
   if (!d.yo && !d.gestiona) return <Marco etiqueta="Mi equipo" titulo={d.nombre}><Vacio texto="No eres parte del equipo de esta producción." /></Marco>;
@@ -69,13 +73,28 @@ export function EspacioEquipo() {
     <Marco etiqueta="Mi equipo" titulo={d.nombre}>
       {d.yo?.roles?.length ? <span className="suave" style={{ fontSize: 13 }}>Tu rol: {d.yo.roles.join(", ")}</span> : null}
       <div role="tablist" className="segmentos">
-        <button role="tab" aria-selected={ver === "notas"} onClick={() => setVer("notas")}>Notas{pend ? ` ${pend}` : ""}</button>
-        <button role="tab" aria-selected={ver === "juntas"} onClick={() => setVer("juntas")}>Juntas</button>
-        <button role="tab" aria-selected={ver === "avisos"} onClick={() => setVer("avisos")}>Avisos{sinLeer ? ` ${sinLeer}` : ""}</button>
-        <button role="tab" aria-selected={ver === "materiales"} onClick={() => setVer("materiales")}>Archivos</button>
+        <button role="tab" aria-selected={ver === "notas"} onClick={() => { setVer("notas"); setEscribir(null); }}>Notas{pend ? ` ${pend}` : ""}</button>
+        <button role="tab" aria-selected={ver === "juntas"} onClick={() => { setVer("juntas"); setEscribir(null); }}>Juntas</button>
+        <button role="tab" aria-selected={ver === "avisos"} onClick={() => { setVer("avisos"); setEscribir(null); }}>Avisos{sinLeer ? ` ${sinLeer}` : ""}</button>
+        <button role="tab" aria-selected={ver === "materiales"} onClick={() => { setVer("materiales"); setEscribir(null); }}>Archivos</button>
       </div>
 
-      {ver === "notas" && (d.notas.length === 0 ? <Vacio texto="No tienes notas de dirección." /> : d.notas.map((n) => <NotaCard key={n.id} n={n} ocupado={ocupado === n.id} atender={(r, deshacer) => correr(n.id, () => atenderNota(n.id, r, deshacer), deshacer ? "Nota pendiente otra vez." : "Nota atendida.", recargar)} />))}
+      {d.gestiona && !escribir && (
+        <div style={{ display: "flex", gap: 8 }}>
+          {ver === "notas" && <button className="boton principal" style={{ flex: 1 }} onClick={() => setEscribir("nota")}><Icono nombre="mas" tamano={18} />Nueva nota</button>}
+          {ver === "juntas" && <>
+            <button className="boton principal" style={{ flex: 1 }} onClick={() => setEscribir("junta")}><Icono nombre="mas" tamano={18} />Junta</button>
+            <button className="boton contorno" style={{ flex: 1 }} onClick={() => setEscribir("llamado")}><Icono nombre="mas" tamano={18} />Llamado</button>
+          </>}
+          {ver === "avisos" && <button className="boton principal" style={{ flex: 1 }} onClick={() => setEscribir("aviso")}><Icono nombre="mas" tamano={18} />Nuevo aviso</button>}
+        </div>
+      )}
+      {escribir && (() => {
+        const comun = { pid, gente: d.gente, roles: d.roles, cancelar: () => setEscribir(null), listo: (m: string) => { setEscribir(null); avisar(m); recargar(); } };
+        return escribir === "nota" ? <NuevaNota {...comun} /> : escribir === "aviso" ? <NuevoAviso {...comun} /> : <NuevaJunta key={escribir} {...comun} tipoInicial={escribir} />;
+      })()}
+
+      {ver === "notas" && (d.notas.length === 0 ? <Vacio texto={d.gestiona ? "Aún no hay notas de dirección. Escribe la primera." : "No tienes notas de dirección."} /> : d.notas.map((n) => <NotaCard key={n.id} n={n} ocupado={ocupado === n.id} atender={(r, deshacer) => correr(n.id, () => atenderNota(n.id, r, deshacer), deshacer ? "Nota pendiente otra vez." : "Nota atendida.", recargar)} />))}
 
       {ver === "juntas" && (d.juntas.length === 0 ? <Vacio texto="No hay juntas." /> : [...proximas, ...pasadas].map((j) => (
         <div key={j.id} className="tarjeta" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>

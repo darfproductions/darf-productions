@@ -1,5 +1,6 @@
 import type { MemberRequest } from "@/lib/request-rules";
-import type { Acuerdo, TeamAudience } from "@/lib/team-rules";
+import { parseNoteTargets, parseTeamAudience, type Acuerdo, type TeamAudience } from "@/lib/team-rules";
+import { localMxToIso } from "@/lib/dates";
 import { supabase } from "~/lib/supabase";
 
 // "Mi equipo" (0065) y la revisión de solicitudes del elenco (0070) en la app. Lo mismo que /cuenta/equipo/[id]
@@ -13,6 +14,7 @@ export type Junta = {
   id: string; tipo: string; titulo: string; inicia: string; termina: string | null; lugar: string | null; enlace: string | null; agenda: string | null;
   estado: "programada" | "realizada"; resumen: string | null; acuerdos: Acuerdo[] | null; transcript_path: string | null; transcript_texto: string | null; grabacion_url: string | null;
 };
+export type Persona = { user_id: string; nombre: string; role_ids: string[] | null };
 export type MiEquipo = { production_id: string | null; nombre: string; roles: string[] };
 
 export async function misEquipos(): Promise<MiEquipo[]> {
@@ -25,7 +27,7 @@ export async function leerEspacio(pid: string | null, uid: string) {
   const a0 = supabase.from("team_announcements").select("id, titulo, cuerpo, importante, created_at");
   const n0 = supabase.from("team_notes").select("id, contexto, cuerpo, prioridad, atendida_at, respuesta, created_at");
   const j0 = supabase.from("team_meetings").select("*");
-  const [mios, gestiona, m, a, n, j, leidos, gente] = await Promise.all([
+  const [mios, gestiona, m, a, n, j, leidos, gente, roles] = await Promise.all([
     misEquipos(),
     supabase.rpc("team_can_manage", { pid }),
     (pid ? m0.eq("production_id", pid) : m0.is("production_id", null)).order("created_at", { ascending: false }),
@@ -34,6 +36,7 @@ export async function leerEspacio(pid: string | null, uid: string) {
     (pid ? j0.eq("production_id", pid) : j0.is("production_id", null)).order("inicia", { ascending: false }).limit(100),
     supabase.from("team_announcement_reads").select("announcement_id").eq("user_id", uid),
     supabase.rpc("team_roster_public", { pid }),
+    supabase.from("panel_roles").select("id, nombre"),
   ]);
   const yo = mios.find((x) => x.production_id === pid) ?? null;
   let nombre = yo?.nombre ?? null;
@@ -48,6 +51,10 @@ export async function leerEspacio(pid: string | null, uid: string) {
     notas: (n.data ?? []) as Nota[],
     juntas: (j.data ?? []) as Junta[],
     nombres: new Map(((gente.data ?? []) as { user_id: string; nombre: string }[]).map((g) => [g.user_id, g.nombre])),
+    // Para escribir notas, juntas y avisos: la gente del equipo y los roles que sí hay en él (sin "Integrante").
+    gente: ((gente.data ?? []) as Persona[]).sort((x, y) => x.nombre.localeCompare(y.nombre, "es")),
+    roles: ((roles.data ?? []) as { id: string; nombre: string }[])
+      .filter((r) => r.id !== "integrante" && ((gente.data ?? []) as Persona[]).some((g) => (g.role_ids ?? []).includes(r.id))),
   };
 }
 
@@ -98,4 +105,54 @@ export async function leerSolicitudesElenco(pid: string) {
 export async function revisarSolicitud(id: string, aprobar: boolean, respuesta: string | null, monto: number | null) {
   const { error } = await supabase.rpc("request_review", { p_id: id, p_aprobar: aprobar, p_respuesta: respuesta, p_monto: monto });
   if (error) throw new Error(error.code === "P0001" ? error.message : "No se pudo guardar. Intenta de nuevo.");
+}
+
+// ── Escribir al equipo (quien gestiona: Dirección de la obra o, en el espacio general, el Director) ─────────────
+// Mismas reglas que web/src/lib/team-actions.ts; la base revisa el permiso equipo.gestionar con RLS.
+
+/** Arma el FormData que leen las reglas puras de la web (team-rules.ts), para validar igual que el panel. */
+function forma(campos: Record<string, string | string[]>): FormData {
+  const f = new FormData();
+  for (const [k, v] of Object.entries(campos)) for (const x of Array.isArray(v) ? v : [v]) f.append(k, x);
+  return f;
+}
+
+async function idsDeRoles(): Promise<string[]> {
+  const { data } = await supabase.from("panel_roles").select("id");
+  return ((data ?? []) as { id: string }[]).map((r) => r.id);
+}
+
+export type Para = { audiencia: TeamAudience["audiencia"]; roles: string[]; personas: string[] };
+
+export async function crearNota(pid: string | null, n: { contexto: string; cuerpo: string; urgente: boolean; roles: string[]; personas: string[] }) {
+  if (!n.cuerpo.trim()) throw new Error("Escribe la nota.");
+  const para = parseNoteTargets(forma({ para_roles: n.roles, para_personas: n.personas }), await idsDeRoles());
+  if ("error" in para) throw new Error(para.error);
+  const { error } = await supabase.from("team_notes").insert({
+    production_id: pid, contexto: n.contexto.trim() || null, cuerpo: n.cuerpo.trim(), prioridad: n.urgente ? "urgente" : "normal", ...para,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function crearJunta(pid: string | null, j: { tipo: string; titulo: string; inicia: string; lugar: string; enlace: string; agenda: string; para: Para }) {
+  if (!j.titulo.trim() || !j.inicia) throw new Error("Escribe el título y la fecha.");
+  const enlace = j.enlace.trim();
+  if (enlace && !/^https:\/\/\S+$/i.test(enlace)) throw new Error("El enlace debe empezar con https://");
+  const iso = localMxToIso(j.inicia);
+  if (!iso) throw new Error("Revisa la fecha y hora.");
+  const aud = parseTeamAudience(forma({ audiencia: j.para.audiencia, roles: j.para.roles, personas: j.para.personas }), await idsDeRoles());
+  if ("error" in aud) throw new Error(aud.error);
+  const { error } = await supabase.from("team_meetings").insert({
+    production_id: pid, tipo: j.tipo || "junta", titulo: j.titulo.trim(), inicia: iso,
+    lugar: j.lugar.trim() || null, enlace: enlace || null, agenda: j.agenda.trim() || null, ...aud,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function crearAviso(pid: string | null, a: { titulo: string; cuerpo: string; importante: boolean; para: Para }) {
+  if (!a.titulo.trim() || !a.cuerpo.trim()) throw new Error("Escribe el título y el mensaje.");
+  const aud = parseTeamAudience(forma({ audiencia: a.para.audiencia, roles: a.para.roles, personas: a.para.personas }), await idsDeRoles());
+  if ("error" in aud) throw new Error(aud.error);
+  const { error } = await supabase.from("team_announcements").insert({ production_id: pid, titulo: a.titulo.trim(), cuerpo: a.cuerpo.trim(), importante: a.importante, ...aud });
+  if (error) throw new Error(error.message);
 }
