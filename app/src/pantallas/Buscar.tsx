@@ -7,6 +7,7 @@ import { leerAudiciones } from "~/lib/audiciones";
 import { leerCartelera } from "~/lib/datos";
 import { env } from "~/lib/env";
 import { leerEventosCartelera } from "~/lib/fanzone";
+import { useAcademy } from "~/lib/academy";
 import { useSesion } from "~/lib/sesion";
 import { supabase } from "~/lib/supabase";
 import { useCarga } from "~/lib/usar";
@@ -62,6 +63,7 @@ async function leerArtistas(): Promise<Artista[]> {
 export function Buscar() {
   const navegar = useNavigate();
   const { sesion } = useSesion();
+  const { visible: conAcademy } = useAcademy();
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get("q") ?? "");
   const campo = useRef<HTMLInputElement>(null);
   useEffect(() => { const t = setTimeout(() => campo.current?.focus(), 350); return () => clearTimeout(t); }, []);
@@ -70,15 +72,16 @@ export function Buscar() {
     const [cartelera, artistas, aud, eventos] = await Promise.all([
       leerCartelera().catch(() => null), leerArtistas().catch(() => []), leerAudiciones(null).catch(() => null), leerEventosCartelera(40).catch(() => []),
     ]);
-    return { obras: cartelera?.obras ?? [], artistas, audiciones: aud?.convocatorias.filter((a) => a.estado === "abierta") ?? [], eventos };
-  }, []);
+    const academy = conAcademy ? (cartelera?.academy ?? []).filter((o) => !(cartelera?.obras ?? []).includes(o)) : [];
+    return { obras: [...(cartelera?.obras ?? []), ...academy], artistas, audiciones: aud?.convocatorias.filter((a) => a.estado === "abierta") ?? [], eventos };
+  }, [conAcademy]);
 
   const r = useMemo(() => {
     const atajos = ATAJOS.filter((a) => (!a.sesion || sesion) && coincide(q, a.texto, a.claves));
     if (!datos) return { atajos, obras: [], artistas: [], audiciones: [], eventos: [] };
     return {
       atajos,
-      obras: datos.obras.filter((o) => coincide(q, o.nombre, o.temporada, o.venue, ETIQUETA_ESTADO[o.estadoPublico])),
+      obras: datos.obras.filter((o) => coincide(q, o.nombre, o.temporada, o.venue, ETIQUETA_ESTADO[o.estadoPublico], o.empresa === "academy" ? "academy taller" : null)),
       artistas: datos.artistas.filter((a) => coincide(q, a.nombre)).slice(0, 12),
       audiciones: datos.audiciones.filter((a) => coincide(q, a.titulo, a.productions?.nombre, a.sede)),
       eventos: datos.eventos.filter((e) => coincide(q, e.titulo, e.obra, e.lugar, e.categoria)),
@@ -201,7 +204,7 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
 
 function FilaObra({ o }: { o: Awaited<ReturnType<typeof leerCartelera>>["obras"][number] }) {
   return (
-    <Link to={`/obras/${o.id}`} className="fila">
+    <Link to={o.empresa === "academy" ? `/academy/${o.id}` : `/obras/${o.id}`} className="fila">
       <span style={{ position: "relative", width: 44, height: 56, borderRadius: 10, overflow: "hidden", flexShrink: 0, background: o.color_fondo ?? "var(--linea)" }}>
         <ArteObra obra={o} uso="tarjeta-celular" />
       </span>

@@ -19,6 +19,7 @@ import { DiaFuncion, PuertaLocal } from "~/pantallas/DiaFuncion";
 import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
 import { Buscar } from "~/pantallas/Buscar";
+import { Academy } from "~/pantallas/Academy";
 import { Notificaciones, rutaEnApp } from "~/pantallas/Notificaciones";
 import { escucharPush, renovarPush } from "~/lib/push";
 import { Credencial } from "~/pantallas/Credencial";
@@ -114,6 +115,8 @@ function Marco() {
         <Route path="/cuenta" element={<Cuenta />} />
         <Route path="/cuenta/eliminar" element={<EliminarCuenta />} />
         <Route path="/buscar" element={<Buscar />} />
+        <Route path="/academy" element={<Academy />} />
+        <Route path="/academy/:id" element={<Obra />} />
         <Route path="/notificaciones" element={<Notificaciones />} />
         <Route path="/cuenta/credencial" element={<Credencial />} />
         <Route path="/cuenta/perfil" element={<EditarPerfil />} />

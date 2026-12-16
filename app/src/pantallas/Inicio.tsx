@@ -1,5 +1,7 @@
 import { Link } from "react-router";
 import { ETIQUETA_ESTADO } from "@/lib/home-rules";
+import { ACADEMY } from "@/lib/academy-rules";
+import { useAcademy } from "~/lib/academy";
 import { ArteObra } from "~/componentes/ArteObra";
 import { Icono, type NombreIcono } from "~/componentes/Icono";
 import { leerCartelera, poster } from "~/lib/datos";
@@ -23,6 +25,7 @@ export function Inicio() {
   const nombre = nombreDe(sesion);
   const { datos: noLeidas } = useCarga(async () => (sesion ? Number((await supabase.rpc("notifications_unread_count")).data ?? 0) : 0), [sesion?.user.id]);
   const sinLeer = noLeidas ?? 0;
+  const { visible: academy } = useAcademy();
 
   return (
     <main className="pantalla">
@@ -79,6 +82,17 @@ export function Inicio() {
               : <button key={a.texto} className="tarjeta" style={{ ...estilo, textAlign: "left" }} onClick={() => abrirWeb((a.ir as { web: string }).web)}>{contenido}</button>;
           })}
         </div>
+
+        {academy && (
+          <Link to="/academy" className="presionable aparece" style={{ marginTop: 16, position: "relative", overflow: "hidden", borderRadius: 22, padding: 18, display: "flex", alignItems: "center", gap: 14, background: ACADEMY.luz, color: "#ffffff" }}>
+            <img src="/academy/DARF-Academy-principal-blanco.svg" alt="DARF Academy" style={{ width: 96, flexShrink: 0 }} />
+            <span className="crece" style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+              <span style={{ fontSize: 15, fontWeight: 900 }}>{ACADEMY.lema}</span>
+              <span style={{ fontSize: 12, fontWeight: 600, opacity: 0.9 }}>Talleres de teatro musical · Young y Adult</span>
+            </span>
+            <Icono nombre="derecha" tamano={20} color="#ffffff" grosor={2.2} />
+          </Link>
+        )}
 
         {otras.length > 0 && (
           <>

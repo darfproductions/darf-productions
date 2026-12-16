@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
+import { esDeAcademy, grupoAcademy, mostrarPresentadoPor } from "@/lib/academy-rules";
+import { useAcademy } from "~/lib/academy";
+import { CintaGrupo } from "~/pantallas/Academy";
 import { Share } from "@capacitor/share";
 import { Capacitor } from "@capacitor/core";
 import { Icono } from "~/componentes/Icono";
@@ -113,6 +116,7 @@ export function Obra() {
           {obra.temporada && <span className="pildora" style={{ background: "var(--boton)", color: "var(--sobre-boton)" }}>Temporada {obra.temporada}</span>}
           {lugar && <span className="suave" style={{ fontSize: 13, fontWeight: 600 }}>{lugar}</span>}
         </div>
+        {esDeAcademy(obra) && <ExtraAcademy obra={obra} />}
         {obra.frase && <p style={{ margin: "14px 0 0", fontSize: 16, lineHeight: 1.6 }}>{obra.frase}</p>}
 
         <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
@@ -335,5 +339,19 @@ function Video({ v }: { v: Contenido["videos"][number] }) {
       <div style={{ borderRadius: 16, overflow: "hidden" }}><VideoYoutube id={v.youtube} titulo={v.titulo} /></div>
       <figcaption style={{ fontSize: 13, fontWeight: 700 }}>{v.titulo}</figcaption>
     </figure>
+  );
+}
+
+/** Obra de DARF Academy: su grupo y, ya abierta al público, "Presentado por DARF Productions". */
+function ExtraAcademy({ obra }: { obra: Parameters<typeof esDeAcademy>[0] }) {
+  const { visible, config } = useAcademy();
+  const g = grupoAcademy(obra);
+  if (!visible) return null;
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
+      <Link to="/academy" className="presionable" style={{ display: "inline-flex" }}><img src="/academy/DARF-Academy-avatar-degradado.svg" alt="DARF Academy" style={{ width: 28, height: 28 }} /></Link>
+      {g && <CintaGrupo grupo={g} />}
+      {mostrarPresentadoPor(obra, !!config?.publica) && <span className="suave" style={{ fontSize: 12, fontWeight: 600 }}>Presentado por DARF Productions</span>}
+    </div>
   );
 }

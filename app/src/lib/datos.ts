@@ -1,3 +1,4 @@
+import { esDeAcademy, saleEnProductions } from "@/lib/academy-rules";
 import { clasificar, elegirPortada, ordenarObras, type ConEstado, type Featured } from "@/lib/home-rules";
 import { elegir, POSTER_COLUMNS, type PosterColumns, type Uso } from "@/lib/poster";
 import type { KitColumns } from "@/lib/themes";
@@ -22,6 +23,9 @@ export type Obra = KitColumns & PosterColumns & {
   funciones_publicadas?: boolean;
   modo_venta?: "web" | "hibrido" | "whatsapp";
   mostrar_precios?: boolean;
+  empresa?: string | null;
+  academy_en_productions?: boolean | null;
+  academy_grupo?: string | null;
 };
 
 export type ObraPublica = ConEstado<Obra>;
@@ -37,7 +41,7 @@ export type Funcion = {
 
 export type Zona = { nombre: string; price: number; color: string | null; orden: number };
 
-const COLUMNAS_OBRA = `id, nombre, venue, temporada, price, on_sale, concluded, destacada, created_at, estado, frase, color_fondo, color_superficie, color_texto, color_acento, logo_path, ambiente_path, icono_path, funciones_publicadas, modo_venta, mostrar_precios, ${POSTER_COLUMNS}`;
+const COLUMNAS_OBRA = `id, nombre, venue, temporada, price, on_sale, concluded, destacada, created_at, estado, frase, color_fondo, color_superficie, color_texto, color_acento, logo_path, ambiente_path, icono_path, funciones_publicadas, modo_venta, mostrar_precios, ${POSTER_COLUMNS}, empresa, academy_en_productions, academy_grupo`;
 const ESTADOS_PUBLICOS = ["publicada", "archivada"];
 
 /** URL de una imagen de la obra: del bucket `producciones` o, si empieza con "/", un archivo propio de la web
@@ -54,7 +58,7 @@ export function poster(o: Obra, uso: Uso): string | null {
   return e ? imagen(e.path) : imagen(o.ambiente_path);
 }
 
-export type Cartelera = { obras: ObraPublica[]; destacada: Featured<Obra> | null };
+export type Cartelera = { obras: ObraPublica[]; destacada: Featured<Obra> | null; academy: ObraPublica[] };
 
 /** Portada y lista de obras (misma regla que getHomeData de la web). */
 export async function leerCartelera(): Promise<Cartelera> {
@@ -68,8 +72,10 @@ export async function leerCartelera(): Promise<Cartelera> {
   const conPrecio = ((prods.data ?? []) as unknown as Obra[]).map((p) => ({ ...p, price: minimo.get(p.id) ?? 0 }));
   const publicadas = new Set(conPrecio.filter((p) => p.funciones_publicadas !== false).map((p) => p.id));
   const funciones = ((funcs.data ?? []) as { production_id: string; starts_at: string | null; on_sale: boolean }[]).filter((f) => publicadas.has(f.production_id));
-  const obras = ordenarObras(clasificar(conPrecio, funciones));
-  return { obras, destacada: elegirPortada(obras) };
+  const todas = ordenarObras(clasificar(conPrecio, funciones));
+  // DARF Academy (0187): en Productions salen las suyas y las de Academy con "mostrar también en Productions".
+  const obras = todas.filter(saleEnProductions);
+  return { obras, destacada: elegirPortada(obras), academy: todas.filter(esDeAcademy) };
 }
 
 export type DetalleObra = { obra: Obra; funciones: Funcion[]; zonas: Zona[] };

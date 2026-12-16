@@ -22,6 +22,8 @@ export function rutaEnApp(href: string | null): string | null {
   const fan = /^\/(fan-zone|club-fan)(?:\/([^/?#]+))?/.exec(href);
   if (fan) return fan[2] ? `/fan-zone?obra=${fan[2]}` : "/fan-zone";
   if (href.startsWith("/eventos")) return "/eventos";
+  const academy = /^\/academy(?:\/([^/?#]+))?/.exec(href);
+  if (academy) return academy[1] ? `/academy/${academy[1]}` : "/academy";
   const comprar = /^\/comprar\/([0-9a-f-]{36})/.exec(href);
   if (comprar) return `/comprar/${comprar[1]}`;
   const audicion = /^\/audiciones(\/[0-9a-f-]{36})?/.exec(href);

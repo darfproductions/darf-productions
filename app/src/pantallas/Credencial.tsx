@@ -7,7 +7,9 @@ import { agregarAWallet, guardarPdf, walletDelTelefono } from "~/lib/archivos";
 import { Icono } from "~/componentes/Icono";
 import { Lealtad } from "~/componentes/Lealtad";
 import { fotoPerfil, leerCredencial, leerPerfil } from "~/lib/cuenta";
+import { leerCredencialAcademy, useAcademy } from "~/lib/academy";
 import { useSesion } from "~/lib/sesion";
+import { TarjetaAcademy } from "~/pantallas/Academy";
 import { supabase } from "~/lib/supabase";
 import { abrir, useCarga } from "~/lib/usar";
 
@@ -29,6 +31,8 @@ export function Credencial() {
     const [c, perfil] = await Promise.all([leerCredencial(), leerPerfil(uid)]);
     return c ? { c, perfil, foto: await fotoPerfil(perfil?.foto_path) } : null;
   }, [uid, version]);
+  const { visible: conAcademy } = useAcademy();
+  const { datos: alumno } = useCarga(() => (uid && conAcademy ? leerCredencialAcademy() : Promise.resolve(null)), [uid, conAcademy, version]);
   const [compartir, setCompartir] = useState({ telefono: false, correo: false, instagram: false, perfil: false });
   useEffect(() => {
     if (datos?.c) setCompartir({ telefono: datos.c.compartir_telefono, correo: datos.c.compartir_correo, instagram: datos.c.compartir_instagram, perfil: datos.c.compartir_perfil });
@@ -99,6 +103,14 @@ export function Credencial() {
                 ))}
                 <p style={{ margin: 0, fontSize: 12, color: "#8d8d99" }}>Si eres menor de edad, tu teléfono y correo no se comparten aunque los marques.</p>
                 <button className="boton principal" onClick={guardar} style={{ minHeight: 44, alignSelf: "flex-start" }}>Guardar</button>
+              </div>
+            )}
+
+            {alumno && (
+              <div className="aparece" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, marginTop: 10 }}>
+                <span style={{ fontSize: 12, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: "#8d8d99" }}>DARF Academy</span>
+                <TarjetaAcademy c={alumno} nombre={datos.perfil?.nombre ?? ""} foto={datos.foto} qr={datos.c.qr} />
+                <p style={{ margin: 0, maxWidth: 320, textAlign: "center", fontSize: 13, lineHeight: 1.5, color: "#bbbbbb" }}>Es el mismo QR de tu credencial DARF: sirve para tus ensayos del taller.</p>
               </div>
             )}
 

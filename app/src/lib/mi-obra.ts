@@ -40,6 +40,8 @@ export type MiObraDatos = {
   ensayos: Rehearsal[]; asistencia: Asistencia[]; confirmados: Set<string>;
   solicitudes: MemberRequest[]; horasAviso: number; tolerancia: number;
   obra: ObraPortal | null; materiales: Material[]; comunicados: Comunicado[]; cumples: Cumple[];
+  /** DARF Academy (0187/0188): la obra es un taller y cómo se paga la mensualidad. */
+  academy: { grupo: string | null; transferencia: string | null; efectivo: string | null } | null;
 };
 
 const SOL = "id, production_id, user_id, tipo, estado, motivo, archivo_path, doc_type_id, doc_nombre, concepto, periodo, monto, metodo, monto_aprobado, respuesta, revisado_at, created_at, llegada_hora, para, member_request_rehearsals(rehearsals(id, titulo, inicia))";
@@ -71,10 +73,18 @@ export async function leerMiObra(pid: string, uid: string): Promise<MiObraDatos 
     supabase.from("announcement_reads").select("announcement_id").eq("user_id", uid),
     supabase.rpc("birthdays", { pid }),
   ]);
+  const { data: emp } = await supabase.from("productions").select("empresa, academy_grupo").eq("id", pid).maybeSingle();
+  const e = emp as { empresa?: string | null; academy_grupo?: string | null } | null;
+  let academy: MiObraDatos["academy"] = null;
+  if (e?.empresa === "academy") {
+    const { data: ap } = await supabase.from("academy_pago").select("transferencia, efectivo").maybeSingle();
+    const a = ap as { transferencia: string | null; efectivo: string | null } | null;
+    academy = { grupo: e.academy_grupo ?? null, transferencia: a?.transferencia ?? null, efectivo: a?.efectivo ?? null };
+  }
   const leidos = new Set(((reads.data ?? []) as { announcement_id: string }[]).map((r) => r.announcement_id));
   const d = disc.data as { limite_advertencias?: number; aviso_falta_horas?: number; tolerancia_min?: number } | null;
   return {
-    prod,
+    prod, academy,
     person: (person.data as PersonFile) ?? null,
     member: (member.data as MemberFile) ?? null,
     terms: (terms.data as FeeTerms) ?? { beca: false, cuota_especial: null },
@@ -126,6 +136,20 @@ export async function subirExpediente(pid: string, uid: string, prefijo: string,
   const { error } = await supabase.storage.from("expedientes").upload(path, file, { contentType: file.type });
   if (error) throw new Error("No se pudo subir el archivo. Intenta de nuevo.");
   return path;
+}
+
+/** 0191 "Ya pagué": avisa un pago de mensualidad o inscripción (efectivo sin archivo; transferencia con comprobante). */
+export async function yaPague(pid: string, p: { concepto: "mensualidad" | "inscripcion"; periodo: string | null; monto: number; metodo: "efectivo" | "transferencia"; fecha: string; archivo: string | null; nota: string | null }) {
+  const { error } = await supabase.rpc("pago_ya_pague", {
+    pid, p_concepto: p.concepto, p_periodo: p.periodo, p_monto: p.monto, p_metodo: p.metodo, p_fecha: p.fecha, p_archivo: p.archivo, p_nota: p.nota,
+  });
+  if (error) throw new Error(error.message);
+}
+
+/** ¿Hay un "Ya pagué" (o comprobante) en revisión para ese mes o para la inscripción? */
+export function pagoEnRevision(sol: MemberRequest[], concepto: "mensualidad" | "inscripcion", periodo?: string): boolean {
+  return sol.some((q) => q.tipo === "pago" && q.estado === "pendiente" && (q.concepto ?? "mensualidad") === concepto
+    && (concepto === "inscripcion" || (q.periodo ?? "").slice(0, 7) === (periodo ?? "").slice(0, 7)));
 }
 
 /** Guarda un documento de mi expediente (el archivo ya subido). */
