@@ -25,11 +25,11 @@ import { mensajeError } from "@/lib/errores";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 import { publico } from "@/lib/supabase/publico";
 import { asientosOcupados } from "@/lib/ocupados";
-import { Icono } from "@/components/Icono";
 import { env } from "@/lib/env";
 import { whatsappPedirUrl } from "@/lib/tickets";
 import { getLogistica } from "@/lib/logistica";
 import { hora, horario } from "@/lib/logistica-rules";
+import { Volver } from "@/components/Volver";
 
 const mapaDeVenta = publico("mapa-venta", async (supabase, pid: string, fid: string) => {
   const [seats, prices, diseno, beneficios] = await Promise.all([
@@ -130,14 +130,14 @@ export default async function ComprarPage({ params, searchParams }: PageProps<"/
         {!vendible ? (
           <div className="rounded-2xl bg-telon p-8">
             <p className="text-lg">{yaPaso ? "Esta función ya pasó." : "Esta función no está a la venta en este momento."}</p>
-            <Link href={`/producciones/${p.id}`} className="mt-4 inline-block font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Volver a la obra</Link>
+            <Volver href={`/producciones/${p.id}`} className="mt-4 inline-block font-bold text-violeta-claro">Volver a la obra</Volver>
           </div>
         ) : porWhatsApp ? (
           <div className="flex max-w-2xl flex-col items-start gap-4 rounded-2xl bg-telon p-8">
             <p className="text-2xl font-black uppercase tracking-[-0.02em]">Boletos por WhatsApp</p>
             <p className="text-texto-2">Los lugares de esta función se apartan por WhatsApp. Escríbenos y te ayudamos a elegirlos; al confirmar tu pago te llega tu boleto con QR.</p>
             <a href={whatsappPedirUrl(env.whatsapp, p.nombre, formatPerformanceDate(f.starts_at)) || "/contacto"} target="_blank" rel="noopener" className="fb fb-luz">Pedir boletos por WhatsApp</a>
-            <Link href={`/producciones/${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto"><Icono nombre="flecha-izq" /> Volver a la obra</Link>
+            <Volver href={`/producciones/${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto">Volver a la obra</Volver>
           </div>
         ) : abre ? (
           <div className="flex max-w-2xl flex-col items-start gap-4 rounded-2xl bg-telon p-8">
@@ -149,7 +149,7 @@ export default async function ComprarPage({ params, searchParams }: PageProps<"/
             {!privadaAbre && f.preventa_hasta && !(await getCredencial()) && (session ? <UnirseClub /> : (
               <Link href={`/entrar?next=${encodeURIComponent(`/comprar/${f.id}`)}`} className="fb fb-fz">Entra o crea tu cuenta para unirte</Link>
             ))}
-            <Link href={`/producciones/${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto"><Icono nombre="flecha-izq" /> Volver a la obra</Link>
+            <Volver href={`/producciones/${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto">Volver a la obra</Volver>
           </div>
         ) : bloqueada ? (
           <div className="flex max-w-2xl flex-col items-start gap-4 rounded-[22px] border border-oro/40 bg-[#120f17] p-8">
@@ -160,7 +160,7 @@ export default async function ComprarPage({ params, searchParams }: PageProps<"/
             {session ? <UnirseClub /> : (
               <Link href={`/entrar?next=${encodeURIComponent(`/comprar/${f.id}`)}`} className="fb fb-fz">Entra o crea tu cuenta para unirte</Link>
             )}
-            <Link href={`/producciones/${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto"><Icono nombre="flecha-izq" /> Volver a la obra</Link>
+            <Volver href={`/producciones/${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto">Volver a la obra</Volver>
           </div>
         ) : loadError ? (
           <p role="alert" className="rounded-2xl bg-telon p-8">No se pudo cargar el mapa de asientos. Recarga la página.</p>

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/PageHeading";
-import { Icono } from "@/components/Icono";
 import { getSession } from "@/lib/auth";
 import { precioTexto } from "@/lib/showcase-rules";
 import { getShowcases } from "@/lib/showcases";
 import { ContratarForm } from "./ContratarForm";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Contratar showcase", robots: { index: false } };
 
@@ -22,7 +21,7 @@ export default async function ContratarPage({ params }: PageProps<"/showcases/co
       </PageHeading>
       <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-5 md:px-16">
         <ContratarForm planId={p.id} planNombre={p.nombre} nombre={session?.profile?.nombre ?? ""} telefono={session?.profile?.telefono ?? ""} correo={session?.email ?? ""} />
-        <Link href={`/showcases#plan-${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto"><Icono nombre="flecha-izq" /> Volver a los planes</Link>
+        <Volver href={`/showcases#plan-${p.id}`} className="text-sm font-bold text-texto-3 hover:text-texto">Volver a los planes</Volver>
       </div>
     </main>
   );

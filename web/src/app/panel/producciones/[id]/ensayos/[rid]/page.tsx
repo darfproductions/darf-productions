@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { EquipoEncargados, type Persona } from "@/components/ensayos/EquipoEncargados";
 import { ListaAsistencia, type FilaLista } from "@/components/ensayos/ListaAsistencia";
@@ -15,6 +14,7 @@ import { input } from "@/components/panel/ui";
 import { TIPO_CREDITO } from "@/lib/casting-rules";
 import { isoToLocalMx } from "@/lib/dates";
 import { TITULOS_ENSAYO } from "@/lib/rehearsal-rules";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Asistencia" };
 
@@ -42,7 +42,7 @@ export default async function Asistencia({ params }: PageProps<"/panel/produccio
     <div className="flex flex-col gap-4">
       <AutoRefresh seconds={30} />
       <div>
-        <Link href={`/panel/producciones/${id}/ensayos`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Ensayos</Link>
+        <Volver href={`/panel/producciones/${id}/ensayos`} className="text-sm font-bold text-violeta-claro">Ensayos</Volver>
         <p className="mt-2 text-xl font-bold">{e.titulo}{e.estado === "cancelado" && <span className="ml-2 text-sm text-[#fecdd3]">Cancelado</span>}</p>
         <p className="text-sm text-texto-2">{fechaEnsayo(e.inicia, e.termina)}{e.lugar ? ` · ${e.lugar}` : ""} · {citados(e)}</p>
         {confirmaron.size > 0 && <p className="text-sm text-exito"><Icono nombre="check" /> {confirmaron.size === 1 ? "1 persona confirmó" : `${confirmaron.size} personas confirmaron`} que van: {((rows ?? []) as FilaLista[]).filter((x) => confirmaron.has(x.user_id)).map((x) => x.nombre).join(", ")}</p>}

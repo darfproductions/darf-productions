@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card } from "@/components/panel/ui";
 import { Icono } from "@/components/Icono";
 import { PrintButton } from "@/components/PrintButton";
@@ -7,6 +6,7 @@ import { requireAudition } from "@/lib/panel-auditions";
 import { createClient } from "@/lib/supabase/server";
 import type { Tablero } from "../CastBoard";
 import { SECCIONES } from "../secciones";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Documento del cast" };
 
@@ -35,7 +35,7 @@ export default async function DocumentoCast({ params }: PageProps<"/panel/audici
   return (
     <div className="flex flex-col gap-6 print:gap-4 print:text-black">
       <Card className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/panel/audiciones/${aid}/cast`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Cast</Link>
+        <Volver href={`/panel/audiciones/${aid}/cast`} className="text-sm font-bold text-violeta-claro">Cast</Volver>
         <div className="flex flex-wrap items-center gap-3">
           <a href={`/panel/audiciones/${aid}/exportar/cast`} className="text-sm font-bold text-violeta-claro">Excel <Icono nombre="flecha-abajo" /></a>
           <PrintButton label="Guardar como PDF" />

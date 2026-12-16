@@ -26,6 +26,7 @@ import { Icono } from "@/components/Icono";
 import { ContratosPersona } from "@/components/panel/ContratosPersona";
 import { getContratosDe, obrasParaContratos, signPersonales } from "@/lib/personales";
 import { TIPOS_IDENTIFICACION } from "@/lib/requisitos-rules";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Expediente" };
 
@@ -85,7 +86,7 @@ export default async function MemberPage({ params }: PageProps<"/panel/produccio
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <Link href={`/panel/producciones/${id}/expedientes`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Expedientes</Link>
+        <Volver href={`/panel/producciones/${id}/expedientes`} className="text-sm font-bold text-violeta-claro">Expedientes</Volver>
         <p className="mt-2 text-xl font-bold">{persona.nombre} <span className="text-sm font-normal text-texto-3">· {persona.email}{e !== null ? ` · ${e} años` : ""}</span></p>
         <p className="text-sm text-texto-2">{persona.papeles.join(", ")} · <Link href={`/panel/talento/${uid}`} className="font-bold text-violeta-claro">Ficha de talento (todo su historial) <Icono nombre="flecha-der" /></Link></p>
       </div>

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/PageHeading";
-import { Icono } from "@/components/Icono";
 import { requireSession } from "@/lib/auth";
 import { formatPerformanceDate } from "@/lib/productions";
 import { origenSitio } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 import { boletosPasables, puedePasar } from "@/lib/traspaso-rules";
 import { PasarForm } from "./PasarForm";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Pasar boletos" };
 
@@ -38,7 +37,7 @@ export default async function PasarBoletos({ params }: PageProps<"/cuenta/boleto
     <main className="pb-10">
       <PageHeading eyebrow="Mis boletos" title="Pasar boletos a otra persona">{obra} · {funcion} · Orden {o.order_code}</PageHeading>
       <div className="mx-auto flex max-w-[720px] flex-col gap-5 px-5 md:px-16">
-        <Link href={`/cuenta#o-${o.order_code}`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+        <Volver href={`/cuenta#o-${o.order_code}`} className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
         {ok ? <PasarForm order={o.id} boletos={boletos} obra={obra} funcion={funcion} origen={origen} />
           : <p className="rounded-2xl bg-telon p-5 text-sm text-texto-2">Estos boletos ya no se pueden pasar: solo se pasan boletos pagados, sin usar y antes de que empiece la función.</p>}
       </div>

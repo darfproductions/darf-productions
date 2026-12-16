@@ -7,6 +7,7 @@ import { ESTADO_SOLICITUD } from "@/lib/audition-rules";
 import { ORDENES, armarLista, ordenValido, primeraDelTurno, type Orden } from "@/lib/lista-audicion-rules";
 import { requireAudition } from "@/lib/panel-auditions";
 import { cargarLista } from "./datos";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Lista para imprimir" };
 
@@ -36,7 +37,7 @@ export default async function ListaImprimir({ params, searchParams }: PageProps<
       <style>{"@page { size: landscape; margin: 12mm; }"}</style>
       <Card className="flex flex-col gap-3 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link href={`/panel/audiciones/${aid}/solicitudes`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Solicitudes</Link>
+          <Volver href={`/panel/audiciones/${aid}/solicitudes`} className="text-sm font-bold text-violeta-claro">Solicitudes</Volver>
           <div className="flex flex-wrap items-center gap-3">
             <a href={`/panel/audiciones/${aid}/exportar?orden=${orden}${soloAprobadas ? "&solo=aprobadas" : ""}`} className="text-sm font-bold text-violeta-claro">Descargar en Excel ({ORDENES[orden].toLowerCase()}) <Icono nombre="flecha-abajo" /></a>
             <PrintButton />

@@ -13,6 +13,7 @@ import { Icono } from "@/components/Icono";
 import { ExpedienteAviso } from "@/components/ExpedienteAviso";
 import { getMiDatosPagoFalta, getMiExpedienteFalta } from "@/lib/expediente-aviso";
 import { DatosPagoAviso } from "@/components/DatosPagoAviso";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mis notificaciones" };
 
@@ -33,7 +34,7 @@ export default async function MisNotificaciones({ searchParams }: PageProps<"/cu
       </PageHeading>
       <div className="mx-auto flex max-w-[900px] flex-col gap-5 px-5 md:px-16">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <Link href="/cuenta" className="font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+          <Volver href="/cuenta" className="font-bold text-violeta-claro">Mi cuenta</Volver>
           {panel && <Link href="/panel/notificaciones" className="font-bold text-violeta-claro">Ver en el panel <Icono nombre="flecha-der" /></Link>}
         </div>
         <ExpedienteAviso faltan={expFalta} />

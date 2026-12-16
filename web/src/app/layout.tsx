@@ -7,6 +7,7 @@ import { FueraDelPanel } from "@/components/FueraDelPanel";
 import { JpjBar } from "@/components/JpjBar";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { HistorialSitio } from "@/components/Volver";
 import { env, isDev } from "@/lib/env";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <DarfyChat whatsapp={env.whatsapp} />
         <EnvBanner />
         <ServiceWorkerRegister />
+        <HistorialSitio />
       </body>
     </html>
   );

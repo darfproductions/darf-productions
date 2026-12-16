@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Icono } from "@/components/Icono";
 import { PageHeading } from "@/components/PageHeading";
 import { TareaCard } from "@/components/tareas/TareaCard";
 import { requireSession } from "@/lib/auth";
 import { misTareas } from "@/lib/tareas-datos";
 import { hoyMexico } from "@/lib/tareas-rules";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mis tareas" };
 
@@ -21,7 +20,7 @@ export default async function MisTareas() {
       <PageHeading eyebrow="Mi cuenta" title="Mis tareas">
         Lo que te pidieron en tus obras. Cuando la termines, márcala como lista; las fotos son opcionales.
       </PageHeading>
-      <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+      <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">Pendientes ({pendientes.length})</h2>
         {pendientes.length === 0 && <p className="text-sm text-texto-2">No tienes tareas pendientes.</p>}

@@ -36,6 +36,7 @@ import { mayus } from "@/lib/dates";
 import { MiniAction } from "@/components/panel/MiniAction";
 import { AgregarCalendario } from "@/components/AgregarCalendario";
 import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mi producción" };
 
@@ -181,7 +182,7 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
     <main className="pb-10 [&_section[aria-labelledby]]:scroll-mt-16">
       <PageHeading eyebrow="Mis producciones" title={prod.nombre}>{prod.papeles.join(" · ")}</PageHeading>
       <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-5 md:px-16">
-        <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+        <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
 
         {d.alta?.baja_at && (
           <section role="status" className="rounded-2xl border border-[#ff8fa3]/40 bg-[#ff8fa3]/10 p-5 text-sm">

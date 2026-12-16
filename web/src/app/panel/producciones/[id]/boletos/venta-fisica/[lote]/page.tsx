@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Card } from "@/components/panel/ui";
-import { Icono } from "@/components/Icono";
 import { can, salidaBoletos } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
 import { formatPerformanceDate } from "@/lib/productions";
@@ -10,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { precioBoleto, type LoteFisico } from "@/lib/venta-fisica-rules";
 import { MarcarLote } from "./MarcarLote";
 import { OpcionesImprimir } from "./OpcionesImprimir";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Lote de venta física" };
 
@@ -27,7 +26,7 @@ export default async function Lote({ params, searchParams }: PageProps<"/panel/p
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={`/panel/producciones/${id}/boletos/venta-fisica`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Venta física</Link>
+      <Volver href={`/panel/producciones/${id}/boletos/venta-fisica`} className="text-sm font-bold text-violeta-claro">Venta física</Volver>
       {omitidos > 0 && <Card className="text-sm text-aviso">{omitidos} {omitidos === 1 ? "asiento ya no estaba libre (alguien lo compró mientras tanto) y no se apartó" : "asientos ya no estaban libres (alguien los compró mientras tanto) y no se apartaron"}.</Card>}
       <Card className="flex flex-col gap-2">
         <h2 className="titular text-2xl">{l.nombre}</h2>

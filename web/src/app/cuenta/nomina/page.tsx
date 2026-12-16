@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Icono } from "@/components/Icono";
 import { PageHeading } from "@/components/PageHeading";
 import { requireSession } from "@/lib/auth";
 import { mayus } from "@/lib/dates";
@@ -8,6 +6,7 @@ import { CONTRATOS, MOVIMIENTOS, PERIODOS, mesDe, nombreEmpresa, totalesNomina, 
 import { pesos } from "@/lib/member-rules";
 import { createClient } from "@/lib/supabase/server";
 import { confirmarNomina, noMeLlegoNomina } from "./actions";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mi trabajo en DARF" };
 
@@ -34,7 +33,7 @@ export default async function MiNomina() {
       <PageHeading eyebrow="Mi cuenta" title="Mi trabajo en DARF">
         Tu puesto en la empresa y todo lo que te han pagado: sueldo, comisiones, bonos, adelantos y descuentos.
       </PageHeading>
-      <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+      <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
       {emps.length === 0 && <p className="rounded-2xl bg-telon p-6 text-texto-2">No estás dado de alta como empleado de DARF.</p>}
       {emps.map((x) => (
         <section key={x.id} className="flex flex-col gap-1 rounded-2xl bg-telon p-6">

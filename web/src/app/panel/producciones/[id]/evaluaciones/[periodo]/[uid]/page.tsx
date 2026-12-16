@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { Card, input } from "@/components/panel/ui";
@@ -10,6 +9,7 @@ import { asistenciaPct, promedio, siguiente, type Nivel } from "@/lib/rubric-rul
 import { createClient } from "@/lib/supabase/server";
 import { proponerCalificacion, resolverPropuesta, retirarPropuesta, saveEvaluation } from "../../actions";
 import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Evaluar alumno" };
 
@@ -45,7 +45,7 @@ async function ProponerAlumno({ id, periodo, uid, me }: { id: string; periodo: s
   const base = `/panel/producciones/${id}/evaluaciones/${periodo}`;
   return (
     <div className="flex flex-col gap-4">
-      <Link href={base} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> {per.nombre}</Link>
+      <Volver href={base} className="text-sm font-bold text-violeta-claro">{per.nombre}</Volver>
       <Card className="flex flex-col gap-4">
         <div>
           <h2 className="titular text-2xl">{a.nombre}</h2>
@@ -212,7 +212,7 @@ export default async function EvaluarAlumno({ params }: PageProps<"/panel/produc
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={base} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> {per.nombre}</Link>
+      <Volver href={base} className="text-sm font-bold text-violeta-claro">{per.nombre}</Volver>
       <Card className="flex flex-col gap-4">
         <div>
           <h2 className="titular text-2xl">{a.nombre}</h2>

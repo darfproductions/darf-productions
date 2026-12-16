@@ -12,6 +12,7 @@ import { requireCabeza } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
 import { BolsaCard, ListaPersonas } from "../../BolsaCard";
 import { guardarCuota, guardarObra, guardarReglas, usarSabados } from "../../actions";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Honorarios de la obra" };
 
@@ -41,7 +42,7 @@ export default async function HonorariosObra({ params }: PageProps<"/panel/honor
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/panel/honorarios" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Obras y reglas</Link>
+      <Volver href="/panel/honorarios" className="text-sm font-bold text-violeta-claro">Obras y reglas</Volver>
       <PanelTitle eyebrow="Honorarios" title={o.nombre}>
         {o.mensual ? `Con mensualidad (${pesos(o.mensualidad)}; la inscripción no entra al reparto): reparte cada mes y al cierre de temporada.` : "Solo reparte al cierre de temporada."}
       </PanelTitle>

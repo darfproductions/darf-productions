@@ -7,6 +7,7 @@ import { getMisRequisitos, signPersonales } from "@/lib/personales";
 import { listaFalta, pasoHref, TIPOS_IDENTIFICACION } from "@/lib/requisitos-rules";
 import { createClient } from "@/lib/supabase/server";
 import { IdentificacionForm } from "./IdentificacionForm";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Antes de empezar" };
 
@@ -26,7 +27,7 @@ export default async function Requisitos() {
       <PageHeading eyebrow="Mi cuenta" title="Antes de empezar">
         Lo que necesitamos de ti para formar parte de un taller u obra de DARF. Lo llenas una vez y sirve para todas.
       </PageHeading>
-      <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+      <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
 
       {!r ? (
         <p className="rounded-2xl bg-telon p-5 text-texto-2">Cuando entres a un taller u obra, aquí te diremos qué necesitamos de ti.</p>
