@@ -1,6 +1,8 @@
 import { Volver } from "~/componentes/Volver";
 import { useEffect, useState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useNavigate, useSearchParams } from "react-router";
+import { ESTILO_NIVEL, nivelTarjeta } from "~/lib/credencial-nivel";
+import { Rayos } from "~/componentes/TarjetaCredencial";
 import { NIVEL, paseCredencial } from "@/lib/credencial-rules";
 import { paseEnPdf } from "@/components/gafete/gafete-canvas";
 import { Gafete } from "~/componentes/Gafete";
@@ -39,6 +41,16 @@ export function Credencial() {
     if (datos?.c) setCompartir({ telefono: datos.c.compartir_telefono, correo: datos.c.compartir_correo, instagram: datos.c.compartir_instagram, perfil: datos.c.compartir_perfil });
   }, [datos]);
 
+  const [params, setParams] = useSearchParams();
+  const aWallet = async () => {
+    setOcupado("wallet"); setAviso(null);
+    try { const m = await agregarAWallet("credencial"); if (m) setAviso(m); } catch (e) { setAviso(e instanceof Error ? e.message : String(e)); } finally { setOcupado(null); }
+  };
+  // "Agregar a Wallet" desde la tarjeta de Cuenta: abre la credencial y la manda a Wallet.
+  useEffect(() => {
+    if (datos && wallet && params.get("wallet") === "1") { setParams({}, { replace: true }); void aWallet(); }
+  }, [datos]); // eslint-disable-line react-hooks/exhaustive-deps
+
   if (!cargandoSesion && !sesion) return <Navigate to="/acceso" replace />;
 
   const regenerar = async () => {
@@ -52,14 +64,17 @@ export function Credencial() {
     setAviso(error ? error.message : "Listo: así se verá tu credencial al escanearla.");
   };
 
+  const nivel = datos ? nivelTarjeta(datos.c) : "cliente";
   const pase = datos ? paseCredencial({ ...datos.c, nombre: datos.perfil?.nombre ?? "", fotoUrl: datos.foto }) : null;
 
   return (
-    <main className="pantalla sin-barra" style={{ background: "#050407", color: "#ffffff", minHeight: "100dvh" }}>
-      <div className="contenido" style={{ alignItems: "center", gap: 18 }}>
+    <main className="pantalla sin-barra" style={{ background: "#060509", color: "#ffffff", minHeight: "100dvh", position: "relative", overflowX: "hidden" }}>
+      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto 0", height: 620, background: ESTILO_NIVEL[nivel].ambiente, pointerEvents: "none" }} />
+      <div aria-hidden="true" style={{ position: "absolute", inset: "0 0 auto 0", height: 620, opacity: 0.18, pointerEvents: "none", WebkitMaskImage: "linear-gradient(180deg, #000, transparent)", maskImage: "linear-gradient(180deg, #000, transparent)" }}><Rayos nivel={nivel} alto="200%" /></div>
+      <div className="contenido" style={{ position: "relative", alignItems: "center", gap: 18 }}>
         <div style={{ alignSelf: "stretch", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Volver a="/cuenta" className="circulo vidrio" etiqueta="Volver" />
-          <span style={{ fontSize: 15, fontWeight: 800 }}>{datos ? NIVEL[datos.c.nivel].boton : "Mi credencial"}</span>
+          <span style={{ fontSize: 15, fontWeight: 800 }}>Mi credencial</span>
           <span style={{ width: 44 }} />
         </div>
 
@@ -69,13 +84,10 @@ export function Credencial() {
 
         {datos && pase && (
           <>
-            <Gafete p={pase} />
+            <Gafete p={pase} nivel={nivel} />
             {wallet && (
-              <button onClick={async () => {
-                setOcupado("wallet"); setAviso(null);
-                try { const m = await agregarAWallet("credencial"); if (m) setAviso(m); } catch (e) { setAviso(e instanceof Error ? e.message : String(e)); } finally { setOcupado(null); }
-              }} disabled={!!ocupado} aria-label={wallet === "apple" ? "Añadir a Apple Wallet" : "Agregar a Google Wallet"}
-                style={{ minHeight: 52, padding: "0 22px", borderRadius: 14, border: "1px solid rgba(255,255,255,0.35)", background: "#000000", color: "#ffffff", display: "flex", alignItems: "center", gap: 10, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
+              <button onClick={() => void aWallet()} disabled={!!ocupado} aria-label={wallet === "apple" ? "Añadir a Apple Wallet" : "Agregar a Google Wallet"}
+                style={{ minHeight: 52, padding: "0 24px", borderRadius: 26, border: "1px solid rgba(255,255,255,0.28)", background: "#000000", color: "#ffffff", display: "flex", alignItems: "center", gap: 10, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>
                 <Icono nombre="wallet" tamano={22} />{ocupado === "wallet" ? "Preparando tu pase…" : wallet === "apple" ? "Añadir a Apple Wallet" : "Agregar a Google Wallet"}
               </button>
             )}
@@ -84,18 +96,18 @@ export function Credencial() {
             </p>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
               {datos.c.nivel === "equipo" && (
-                <button className="boton" onClick={() => setAjustes(!ajustes)} aria-expanded={ajustes} style={{ minHeight: 44, background: "transparent", border: "1.5px solid rgba(255,255,255,0.3)", color: "#ffffff", fontSize: 12 }}>Qué compartir</button>
+                <button className="boton vidrio" onClick={() => setAjustes(!ajustes)} aria-expanded={ajustes} style={{ minHeight: 44, color: "#ffffff", fontSize: 12 }}>Qué compartir</button>
               )}
-              <button className="boton" disabled={!!ocupado} onClick={async () => {
+              <button disabled={!!ocupado} onClick={async () => {
                 setOcupado("pdf"); setAviso(null);
                 const nombre = datos.c.nivel === "equipo" ? `gafete-darf-${datos.c.codigo}.pdf` : datos.c.nivel === "club" ? `credencial-club-fan-${datos.c.codigo}.pdf` : `credencial-darf-${datos.c.codigo}.pdf`;
                 try { await guardarPdf(await paseEnPdf(pase), nombre); } catch { setAviso("No se pudo preparar el PDF. Intenta de nuevo."); } finally { setOcupado(null); }
-              }} style={{ minHeight: 44, background: "transparent", border: "1.5px solid rgba(255,255,255,0.3)", color: "#ffffff", fontSize: 12 }}>{ocupado === "pdf" ? "Preparando…" : "Descargar PDF"}</button>
-              <button className="boton" onClick={() => abrir(datos.c.liga)} style={{ minHeight: 44, background: "transparent", border: "1.5px solid rgba(255,255,255,0.3)", color: "#ffffff", fontSize: 12 }}>Ver cómo la ven</button>
+              }} className="boton vidrio" style={{ minHeight: 44, color: "#ffffff", fontSize: 12 }}>{ocupado === "pdf" ? "Preparando…" : "Descargar PDF"}</button>
+              <button className="boton vidrio" onClick={() => abrir(datos.c.liga)} style={{ minHeight: 44, color: "#ffffff", fontSize: 12 }}>Ver cómo la ven</button>
             </div>
 
             {ajustes && datos.c.nivel === "equipo" && (
-              <div style={{ width: "min(420px, 92vw)", display: "flex", flexDirection: "column", gap: 12, padding: 18, borderRadius: 22, background: "#16141c", border: "1px solid #2a2a33", fontSize: 14 }}>
+              <div style={{ width: "min(420px, 92vw)", display: "flex", flexDirection: "column", gap: 12, padding: 18, borderRadius: 22, background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.14)", backdropFilter: "blur(24px) saturate(180%)", WebkitBackdropFilter: "blur(24px) saturate(180%)", fontSize: 14 }}>
                 <p style={{ margin: 0, color: "#bbbbbb", lineHeight: 1.5 }}>Cuando alguien escanee tu credencial con su celular verá tu nombre y tu papel, y además:</p>
                 {([["telefono", "Mi teléfono"], ["correo", "Mi correo"], ["instagram", "Mi Instagram (de mi perfil profesional)"], ["perfil", "Liga a mi perfil profesional (si es público)"]] as const).map(([k, t]) => (
                   <label key={k} style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 32 }}>
