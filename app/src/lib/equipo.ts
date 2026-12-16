@@ -26,7 +26,7 @@ export async function leerAcceso(): Promise<PanelAccessData> {
 export const tieneEquipo = (a: PanelAccessData | null) => !!a && hasAnyAccess(a);
 
 export type ObraEquipo = { id: string; nombre: string; estado: string; logo_path: string | null; color_fondo: string | null };
-export type FuncionHoy = { id: string; starts_at: string; venue: string | null; production_id: string; obra: string };
+export type FuncionHoy = { id: string; starts_at: string; venue: string | null; production_id: string; obra: string; puertas_at?: string | null };
 export type EnsayoHoy = {
   id: string; titulo: string; inicia: string; termina: string | null; lugar: string | null; estado: string; production_id: string; obra: string;
   encargados: string[] | null; abierto_at: string | null; cerrado_at: string | null;
@@ -51,7 +51,7 @@ export async function leerHoy(a: PanelAccessData) {
   const [pend, ordenes, funcs, ens] = await Promise.all([
     supabase.rpc("panel_pendientes"),
     supabase.from("orders").select("performances(production_id)").eq("status", "pendiente").limit(1000),
-    ids.length ? supabase.from("performances").select("id, starts_at, venue, production_id").in("production_id", ids).is("cancelada_at", null).gte("starts_at", desde).lt("starts_at", hasta).order("starts_at") : Promise.resolve({ data: [] }),
+    ids.length ? supabase.from("performances").select("id, starts_at, venue, production_id, puertas_at").in("production_id", ids).is("cancelada_at", null).gte("starts_at", desde).lt("starts_at", hasta).order("starts_at") : Promise.resolve({ data: [] }),
     supabase.from("rehearsals").select("id, titulo, inicia, termina, lugar, estado, production_id, encargados, abierto_at, cerrado_at").gte("inicia", desde).lt("inicia", hasta).neq("estado", "cancelado").order("inicia").limit(30),
   ]);
 

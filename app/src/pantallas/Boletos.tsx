@@ -14,6 +14,7 @@ import { mensajeError } from "@/lib/errores";
 import { crearPdf, imagenesBoletos } from "@/components/tickets/ticket-canvas";
 import { dibujar as dibujarVoyAIr } from "@/components/tickets/VoyAIr";
 import { Icono } from "~/componentes/Icono";
+import { BoletoWallet } from "~/componentes/BoletoWallet";
 import { agregarAWallet, aBase64, guardarPdf, walletDelTelefono } from "~/lib/archivos";
 import { boletosVista, estiloObra, fechaFuncion, leerOrdenes, type OrdenBoletos } from "~/lib/boletos";
 import { funcionPasada, imagen, poster } from "~/lib/datos";
@@ -35,60 +36,57 @@ const ESTADO: Record<OrdenBoletos["status"], { fondo: string; texto: string }> =
 
 export function Boletos() {
   const { sesion, cargando: cargandoSesion } = useSesion();
-  const [pestana, setPestana] = useState<"proximos" | "pasados">("proximos");
   const uid = sesion?.user.id ?? null;
   const [version, setVersion] = useState(0);
   const { datos, error, cargando } = useCarga(() => (uid ? leerOrdenes(uid) : Promise.resolve({ ordenes: [], traspasos: [] })), [uid, version]);
   const recargar = () => setVersion((v) => v + 1);
+  const [cual, setCual] = useState(0);
 
-  const { proximas, pasadas } = useMemo(() => {
+  const { proximas, pasadas, destacada } = useMemo(() => {
     const ordenes = (datos?.ordenes ?? []).filter((o) => o.status !== "rechazado" || !funcionPasada(o.funcion?.starts_at ?? null));
     const futura = (o: OrdenBoletos) => !funcionPasada(o.funcion?.starts_at ?? null);
-    return { proximas: ordenes.filter(futura), pasadas: ordenes.filter((o) => !futura(o) && o.status === "aprobado") };
+    const proximas = ordenes.filter(futura).sort((a, b) => (a.funcion?.starts_at ?? "9").localeCompare(b.funcion?.starts_at ?? "9"));
+    // La próxima función con boletos pagados va en grande, como en Wallet.
+    const destacada = proximas.find((o) => o.status === "aprobado" && !o.funcion?.cancelada_at && o.boletos.some((b) => b.is_active)) ?? null;
+    return { proximas: proximas.filter((o) => o !== destacada), pasadas: ordenes.filter((o) => !futura(o) && o.status === "aprobado"), destacada };
   }, [datos]);
+  const totalDestacada = destacada?.boletos.filter((b) => b.is_active).length ?? 0;
 
   return (
     <main className="pantalla">
-      <div className="contenido">
-        <h1 className="titulo-grande" style={{ minHeight: 44, display: "flex", alignItems: "center" }}>Mis boletos</h1>
+      <div className="contenido" style={{ gap: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 44 }}>
+          <h1 className="titulo-grande" style={{ margin: 0 }}>Boletos</h1>
+          {totalDestacada > 1 && <span className="pildora vidrio-pildora" style={{ padding: "8px 14px", color: "var(--texto)", letterSpacing: 0, textTransform: "none" }}>{cual + 1} de {totalDestacada}</span>}
+        </div>
         {!cargandoSesion && !sesion && (
-          <div className="tarjeta" style={{ marginTop: 16, padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
+          <div className="tarjeta" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
             <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>Entra a tu cuenta para ver tus boletos y mostrarlos en la entrada.</p>
             <Link to="/acceso" className="boton principal">Entrar</Link>
           </div>
         )}
-        {sesion && (
+        {sesion && cargando && !datos && <div className="esqueleto" style={{ height: 600, borderRadius: 30 }} />}
+        {error && <p className="aviso error" style={{ margin: 0 }}>No pudimos cargar tus boletos. Revisa tu conexión.</p>}
+        {datos && (
           <>
-            <div role="tablist" aria-label="Boletos" className="segmentos" style={{ marginTop: 14 }}>
-              <button role="tab" aria-selected={pestana === "proximos"} onClick={() => setPestana("proximos")}>Próximos</button>
-              <button role="tab" aria-selected={pestana === "pasados"} onClick={() => setPestana("pasados")}>Pasados</button>
-            </div>
-            {cargando && !datos && <div className="esqueleto" style={{ marginTop: 16, height: 260, borderRadius: 24 }} />}
-            {error && <p className="aviso error" style={{ marginTop: 16 }}>No pudimos cargar tus boletos. Revisa tu conexión.</p>}
-            {datos && pestana === "proximos" && (
-              <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 16 }}>
+            {destacada && <TarjetaOrden key={destacada.id} o={destacada} traspasos={datos.traspasos} recargar={recargar} destacado alCambiar={setCual} />}
+            {proximas.length > 0 && (
+              <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+                {destacada && <h2 className="titulo-seccion" style={{ fontSize: 22 }}>Más boletos</h2>}
                 {proximas.map((o) => <TarjetaOrden key={o.id} o={o} traspasos={datos.traspasos} recargar={recargar} />)}
-                {!proximas.length && (
-                  <div className="tarjeta" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
-                    <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>Aún no tienes boletos para próximas funciones.</p>
-                    <Link to="/obras" className="boton contorno">Ver obras</Link>
-                  </div>
-                )}
+              </section>
+            )}
+            {!destacada && !proximas.length && (
+              <div className="tarjeta" style={{ padding: 20, display: "flex", flexDirection: "column", gap: 14 }}>
+                <p style={{ margin: 0, fontSize: 15, lineHeight: 1.5 }}>Aún no tienes boletos para próximas funciones.</p>
+                <Link to="/obras" className="boton contorno">Ver obras</Link>
               </div>
             )}
-            {datos && pestana === "pasados" && (
-              <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-                {pasadas.map((o) => (
-                  <div key={o.id} className="tarjeta" style={{ padding: 12, display: "flex", alignItems: "center", gap: 12 }}>
-                    {o.obra && poster(o.obra, "boleto") && <img src={poster(o.obra, "boleto")!} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover" }} />}
-                    <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-                      <span style={{ fontSize: 14, fontWeight: 800 }}>{o.obra?.nombre ?? "Función"}</span>
-                      <span className="suave" style={{ fontSize: 12 }}>{fechaFuncion(o.funcion?.starts_at ?? null)} · Orden {o.order_code}</span>
-                    </div>
-                  </div>
-                ))}
-                {!pasadas.length && <p className="suave" style={{ fontSize: 14 }}>Aquí aparecerán las funciones a las que vayas.</p>}
-              </div>
+            {pasadas.length > 0 && (
+              <section style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <h2 className="titulo-seccion" style={{ fontSize: 22 }}>Ya fuiste</h2>
+                {pasadas.map((o) => <YaFuiste key={o.id} o={o} />)}
+              </section>
             )}
           </>
         )}
@@ -97,14 +95,40 @@ export function Boletos() {
   );
 }
 
+/** Función a la que ya fuiste: el arte de la obra con su logo, el mes y cuántos boletos. */
+function YaFuiste({ o }: { o: OrdenBoletos }) {
+  const estilo = estiloObra(o.obra);
+  const foto = o.obra ? poster(o.obra, "boleto") : null;
+  const logo = imagen(o.obra?.logo_path);
+  const n = o.boletos.length;
+  const mes = o.funcion?.starts_at ? new Intl.DateTimeFormat("es-MX", { month: "short", year: "numeric", timeZone: "America/Mexico_City" }).format(new Date(o.funcion.starts_at)).replace(".", "") : "";
+  return (
+    <Link to={o.obra ? `/obras/${o.obra.id}` : "/obras"} className="presionable" aria-label={`${o.obra?.nombre ?? "Función"}, ${mes}`}
+      style={{ position: "relative", height: 104, borderRadius: 22, overflow: "hidden", background: estilo.fondo, color: estilo.texto, display: "flex", alignItems: "center", padding: "0 18px", gap: 12, border: "1px solid rgba(255,255,255,0.1)" }}>
+      {foto && <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.45 }} />}
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(90deg, ${estilo.fondo} 15%, color-mix(in srgb, ${estilo.fondo} 40%, transparent) 60%, ${estilo.fondo} 100%)` }} />
+      <span style={{ position: "relative", flex: 1, minWidth: 0 }}>
+        {logo ? <img src={logo} alt={o.obra?.nombre ?? ""} style={{ height: 54, maxWidth: 160, objectFit: "contain", objectPosition: "left center" }} /> : <b style={{ fontSize: 18 }}>{o.obra?.nombre}</b>}
+      </span>
+      <span style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 2 }}>
+        <b style={{ fontSize: 15, textTransform: "capitalize" }}>{mes}</b>
+        <span style={{ fontSize: 12, opacity: 0.75 }}>{n} {n === 1 ? "boleto" : "boletos"}</span>
+      </span>
+    </Link>
+  );
+}
+
 // ── Una orden ────────────────────────────────────────────────────────────────────────────────────────────────────
-function TarjetaOrden({ o, traspasos, recargar }: { o: OrdenBoletos; traspasos: Traspaso[]; recargar: () => void }) {
+function TarjetaOrden({ o, traspasos, recargar, destacado = false, alCambiar }: { o: OrdenBoletos; traspasos: Traspaso[]; recargar: () => void; destacado?: boolean; alCambiar?: (i: number) => void }) {
   const navegar = useNavigate();
   const estilo = estiloObra(o.obra);
   const activos = o.boletos.filter((b) => b.is_active);
   const [visor, setVisor] = useState(false);
   const [ocupado, setOcupado] = useState<"pdf" | "voy" | "cancelar" | null>(null);
   const [aviso, setAviso] = useState("");
+  const [actual, setActual] = useState(0);
+  const [walletOcupado, setWalletOcupado] = useState(false);
+  const wallet = walletDelTelefono();
   const enviados = traspasos.filter((t) => t.direccion === "enviado" && t.order_id === o.id && t.estado !== "cancelada");
   const recibido = traspasos.find((t) => t.direccion === "recibido" && t.new_order_id === o.id) ?? null;
   const logo = imagen(o.obra?.logo_path);
@@ -151,6 +175,33 @@ function TarjetaOrden({ o, traspasos, recargar }: { o: OrdenBoletos; traspasos: 
   }) : "";
   const accion: CSSProperties = { flex: 1, minWidth: 0, minHeight: 64, padding: "8px 6px", borderRadius: 16, border: "1px solid var(--linea)", background: "transparent", color: "var(--texto)",
     display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 4, fontSize: 11, fontWeight: 800, cursor: "pointer" };
+
+  if (destacado) {
+    const boleto = activos[actual] ?? activos[0];
+    return (
+      <section style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+        <BoletoWallet o={o} alCambiar={(k) => { setActual(k); alCambiar?.(k); }} />
+        <div style={{ display: "flex", gap: 10 }}>
+          {wallet && boleto && (
+            <button className="boton" disabled={!!ocupado || walletOcupado} style={{ flex: 1, background: "#000000", color: "#ffffff", border: "1px solid rgba(255,255,255,0.3)", textTransform: "none", letterSpacing: 0, fontSize: 14 }}
+              onClick={async () => { setWalletOcupado(true); setAviso(""); try { setAviso(await agregarAWallet(`boleto/${boleto.id}`)); } catch (e) { setAviso(e instanceof Error ? e.message : String(e)); } finally { setWalletOcupado(false); } }}>
+              <Icono nombre="wallet" tamano={20} />{walletOcupado ? "Preparando…" : "Agregar a Wallet"}
+            </button>
+          )}
+          {pasable && <button className="boton vidrio" style={{ flex: 1, textTransform: "none", letterSpacing: 0, fontSize: 14 }} onClick={() => navegar(`/boletos/${encodeURIComponent(o.order_code)}/pasar`)}>Pasar boleto</button>}
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button style={accion} onClick={() => setVisor(true)}><Icono nombre="boletos" tamano={20} color="var(--acento)" />Pantalla completa</button>
+          <button style={accion} disabled={!!ocupado} onClick={pdf}><Icono nombre="documento" tamano={20} color="var(--acento)" />{ocupado === "pdf" ? "Preparando…" : "PDF"}</button>
+          <button style={accion} disabled={!!ocupado} onClick={voyAIr}><Icono nombre="compartir" tamano={20} color="var(--acento)" />{ocupado === "voy" ? "Armando…" : "Voy a ir"}</button>
+        </div>
+        {recibido && <span className="suave" style={{ fontSize: 13 }}>{textoRecibido(recibido)}</span>}
+        {enviados.map((t) => <span key={t.id} className="suave" style={{ fontSize: 13 }}>{textoEnviado(t)}{t.etiquetas?.length ? ` (${t.etiquetas.join(", ")})` : ""}</span>)}
+        {aviso && <p className="aviso" role="status" style={{ margin: 0 }}>{aviso}</p>}
+        {visor && createPortal(<Visor o={o} cerrar={() => setVisor(false)} />, document.body)}
+      </section>
+    );
+  }
 
   return (
     <article className="tarjeta" style={{ overflow: "hidden" }}>

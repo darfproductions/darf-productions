@@ -33,3 +33,9 @@ export function saludo(ahora = new Date()): string {
   const h = Number(new Intl.DateTimeFormat("es-MX", { timeZone: ZONA, hour: "numeric", hour12: false }).format(ahora));
   return h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
 }
+
+/** "19:00" en hora de México (para columnas angostas y boletos). */
+export function hora24(iso: string): string {
+  const p = partesFecha(iso);
+  return `${p.hora}:${String(p.minutos).padStart(2, "0")}`;
+}
