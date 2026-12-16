@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { App as AppNativa } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { Barra } from "~/componentes/Barra";
+import { useTransicion } from "~/lib/transicion";
 import { AparienciaProvider } from "~/lib/apariencia";
 import { completarRegreso, REGRESO } from "~/lib/entrar-social";
 import { SesionProvider, useSesion } from "~/lib/sesion";
@@ -17,6 +18,7 @@ import { MiObra, MiObraInicio } from "~/pantallas/MiObra";
 import { DiaFuncion, PuertaLocal } from "~/pantallas/DiaFuncion";
 import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
 import { EliminarCuenta } from "~/pantallas/EliminarCuenta";
+import { Buscar } from "~/pantallas/Buscar";
 import { Notificaciones, rutaEnApp } from "~/pantallas/Notificaciones";
 import { escucharPush, renovarPush } from "~/lib/push";
 import { Credencial } from "~/pantallas/Credencial";
@@ -46,8 +48,7 @@ const CON_BARRA = new Set(["/", "/obras", "/boletos", "/equipo", "/cuenta"]);
 function Marco() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
-
-  useEffect(() => window.scrollTo(0, 0), [pathname]);
+  const vista = useTransicion(CON_BARRA);
 
   // Regreso de "Continuar con Google" (com.darfproductions.app://auth/callback?code=…): abre la sesión.
   useEffect(() => {
@@ -104,7 +105,7 @@ function Marco() {
 
   return (
     <>
-      <Routes>
+      <Routes location={vista}>
         <Route path="/" element={<Inicio />} />
         <Route path="/obras" element={<Obras />} />
         <Route path="/obras/:id" element={<Obra />} />
@@ -112,6 +113,7 @@ function Marco() {
         <Route path="/boletos/:orden/pasar" element={<PasarBoletos />} />
         <Route path="/cuenta" element={<Cuenta />} />
         <Route path="/cuenta/eliminar" element={<EliminarCuenta />} />
+        <Route path="/buscar" element={<Buscar />} />
         <Route path="/notificaciones" element={<Notificaciones />} />
         <Route path="/cuenta/credencial" element={<Credencial />} />
         <Route path="/cuenta/perfil" element={<EditarPerfil />} />
@@ -159,7 +161,7 @@ function Marco() {
         <Route path="/acceso" element={<Acceso />} />
         <Route path="*" element={<Inicio />} />
       </Routes>
-      {CON_BARRA.has(pathname) && <><div className="barra-estado" aria-hidden="true" /><Barra /></>}
+      {CON_BARRA.has(vista.pathname) && <><div className="barra-estado" aria-hidden="true" /><Barra /></>}
     </>
   );
 }

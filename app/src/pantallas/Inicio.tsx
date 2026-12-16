@@ -2,7 +2,6 @@ import { Link } from "react-router";
 import { ETIQUETA_ESTADO } from "@/lib/home-rules";
 import { ArteObra } from "~/componentes/ArteObra";
 import { Icono, type NombreIcono } from "~/componentes/Icono";
-import { useApariencia } from "~/lib/apariencia";
 import { leerCartelera, poster } from "~/lib/datos";
 import { saludo } from "~/lib/formato";
 import { supabase } from "~/lib/supabase";
@@ -17,7 +16,6 @@ const ACCESOS: { texto: string; icono: NombreIcono; fondo: string; ir: { app: st
 ];
 
 export function Inicio() {
-  const { modo, alternar } = useApariencia();
   const { sesion } = useSesion();
   const { datos, error, cargando } = useCarga(leerCartelera, []);
   const destacada = datos?.destacada?.production ?? null;
@@ -35,9 +33,9 @@ export function Inicio() {
             <span className="suave" style={{ fontSize: 13, fontWeight: 600 }}>{saludo()}</span>
             <h1 style={{ margin: 0, fontSize: 22, fontWeight: 900, letterSpacing: "-0.02em" }}>{nombre ? `Hola, ${nombre}` : "Hola"}</h1>
           </div>
-          <button className="circulo" onClick={alternar} aria-label={modo === "dia" ? "Cambiar a modo noche" : "Cambiar a modo día"}>
-            <Icono nombre={modo === "dia" ? "luna" : "sol"} tamano={20} />
-          </button>
+          <Link to="/buscar" className="circulo" aria-label="Buscar">
+            <Icono nombre="buscar" tamano={20} />
+          </Link>
           {sesion && (
             <Link to="/notificaciones" className="circulo" aria-label={sinLeer ? `Notificaciones, ${sinLeer} sin leer` : "Notificaciones"} style={{ position: "relative" }}>
               <Icono nombre="campana" tamano={20} />
