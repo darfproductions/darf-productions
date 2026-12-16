@@ -95,14 +95,15 @@ El flujo `.github/workflows/app-movil.yml` compila en las computadoras de GitHub
   `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Con el secreto `PLAY_SERVICE_ACCOUNT_JSON` (cuenta de servicio con
   acceso a la app en Play Console) además se sube solo a **Prueba interna** como borrador. La primera versión se
   sube a mano en Play Console.
-- **Avisos push:** el secreto `GOOGLE_SERVICES_JSON` (Firebase) activa los avisos en Android; en iPhone usan la
-  llave APNs del servidor (variables de Vercel).
+- **Avisos push:** el secreto `GOOGLE_SERVICES_JSON` (Firebase) activa los avisos en Android; el envío lo hace la
+  Edge Function `push-app` de Supabase (trigger en `notifications`), con sus secretos `APNS_KEY_P8`, `APNS_KEY_ID`,
+  `APNS_TEAM_ID`, `APNS_BUNDLE_ID` (opcional) y `FCM_SERVICE_ACCOUNT`.
 
 ## Pendientes antes de publicar
 
 1. **Probar el captcha en un iPhone.** En iOS la dirección de la app es `capacitor://app.darfproductions.com`; hay
    que confirmar que Turnstile la acepte (en Android es `https://app.darfproductions.com`, ya permitido en
    Cloudflare). Google no pasa por el captcha; correo y Apple sí.
-2. **Avisos push del servidor:** la app ya registra el teléfono (`push_registrar`); falta el envío desde la web y
-   las llaves (APNs y Firebase).
+2. **Avisos push del servidor:** la app ya registra el teléfono (`push_registrar`, migración 0193); falta aplicar
+   0193, desplegar `push-app` y poner las llaves (APNs y Firebase) en sus secretos.
 3. Cuenta de Google Play, fichas de las tiendas y revisión de Apple. Lista de pruebas: `PRUEBAS.md`.
