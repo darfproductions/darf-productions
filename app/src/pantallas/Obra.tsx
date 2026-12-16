@@ -1,5 +1,5 @@
 import { Volver } from "~/componentes/Volver";
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { esDeAcademy, grupoAcademy, mostrarPresentadoPor } from "@/lib/academy-rules";
 import { useAcademy } from "~/lib/academy";
@@ -12,7 +12,7 @@ import { useApariencia } from "~/lib/apariencia";
 import { leerContenido, type Contenido } from "~/lib/contenido";
 import { funcionPasada, imagen, leerObra, poster, type Funcion } from "~/lib/datos";
 import { env } from "~/lib/env";
-import { dinero, fechaLarga, hora } from "~/lib/formato";
+import { dinero, fechaLarga, hora, partesFecha } from "~/lib/formato";
 import { paletaObra, variables } from "~/lib/tema";
 import { abrir, useCarga } from "~/lib/usar";
 
@@ -20,14 +20,18 @@ import { abrir, useCarga } from "~/lib/usar";
 // el mismo contenido que la página de la web: funciones y precios, historia, ficha, canciones, elenco, equipos,
 // galería, videos y agradecimientos. Cada sección aparece solo si la obra la tiene.
 
-type Seccion = { id: string; titulo: string };
-
 export function Obra() {
   const navegar = useNavigate();
   // Al bajar, una franja con el color de la obra tapa la barra de estado (la navegación de secciones se pega debajo).
   const [bajo, setBajo] = useState(false);
+  // Parallax del póster: se mueve directo en el DOM para no volver a pintar toda la página en cada cuadro del scroll.
+  const fotoHero = useRef<HTMLImageElement>(null);
   useEffect(() => {
-    const ver = () => setBajo(window.scrollY > 300);
+    const ver = () => {
+      setBajo(window.scrollY > 300);
+      const y = Math.max(0, Math.min(window.scrollY, 600));
+      if (fotoHero.current) fotoHero.current.style.transform = `translateY(${y * 0.35}px) scale(1.08)`;
+    };
     window.addEventListener("scroll", ver, { passive: true });
     return () => window.removeEventListener("scroll", ver);
   }, []);
@@ -49,6 +53,10 @@ export function Obra() {
     return () => { document.body.style.background = antes; };
   }, [paleta]);
 
+  useEffect(() => {
+    if (!cargando && window.location.hash === "#funciones") setTimeout(() => document.getElementById("funciones")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+  }, [cargando]);
+
   if (cargando) return <main className="pantalla"><div className="esqueleto" style={{ height: 420, margin: "0 -20px", borderRadius: 0 }} /></main>;
   if (error || !detalle || !c) {
     return (
@@ -67,19 +75,7 @@ export function Obra() {
   const desde = zonas.length ? Math.min(...zonas.map((z) => z.price)) : 0;
   const lugar = funcion?.venue ?? obra.venue;
   const mostrarPrecios = obra.mostrar_precios !== false && zonas.length > 0;
-  const hayFunciones = vendibles.length > 0 || mostrarPrecios;
 
-  const secciones: Seccion[] = [
-    hayFunciones && { id: "funciones", titulo: "Funciones" },
-    c.sinopsis.length > 0 && { id: "historia", titulo: "Historia" },
-    c.ficha.length > 0 && { id: "ficha", titulo: "Ficha" },
-    c.actos.length > 0 && { id: "canciones", titulo: "Canciones" },
-    (c.reparto.length > 0 || c.ensamble.length > 0) && { id: "elenco", titulo: "Elenco" },
-    c.equipos.length > 0 && { id: "equipos", titulo: "Equipos" },
-    c.galeria.length > 0 && { id: "galeria", titulo: "Galería" },
-    c.videos.length > 0 && { id: "videos", titulo: "Videos" },
-    c.agradecimientos.length > 0 && { id: "gracias", titulo: "Gracias" },
-  ].filter((s): s is Seccion => !!s);
 
   const compartir = async () => {
     const url = `${env.siteUrl}/producciones/${obra.id}`;
@@ -95,69 +91,61 @@ export function Obra() {
     }
     if (funcion) navegar(`/comprar/${funcion.id}`);
   };
+  const elenco = c.reparto.length > 0 || c.ensamble.length > 0;
   const ir = (sid: string) => document.getElementById(sid)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
     <main className="pantalla completa sin-barra" style={paleta ? (variables(paleta) as React.CSSProperties) : undefined}>
       <div aria-hidden="true" style={{ position: "fixed", top: 0, left: 0, right: 0, height: "var(--arriba)", zIndex: 16, pointerEvents: "none", transition: "opacity .2s",
         opacity: bajo ? 1 : 0, background: "color-mix(in srgb, var(--fondo) 90%, transparent)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }} />
-      <div style={{ position: "relative", height: "calc(380px + var(--arriba))", overflow: "hidden", background: obra.color_fondo ?? "#0b0b0b" }}>
-        {hero && <img src={hero} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top" }} />}
-        <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.25) 0%, transparent 30%, color-mix(in srgb, var(--fondo) 55%, transparent) 62%, var(--fondo) 100%)" }} />
-        {logo && <img src={logo} alt={obra.nombre} style={{ position: "absolute", left: "50%", bottom: 24, transform: "translateX(-50%)", maxWidth: "82%", maxHeight: 160, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />}
-        <div style={{ position: "absolute", top: "calc(var(--arriba) + 12px)", left: 16, right: 16, display: "flex", justifyContent: "space-between" }}>
+      <section style={{ position: "relative", height: "calc(540px + var(--arriba))", overflow: "hidden", background: obra.color_fondo ?? "#0b0b0b" }}>
+        {hero && <img ref={fotoHero} src={hero} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: "scale(1.08)", willChange: "transform" }} />}
+        <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, color-mix(in srgb, var(--fondo) 50%, transparent) 0%, transparent 25%, color-mix(in srgb, var(--fondo) 20%, transparent) 55%, var(--fondo) 100%)" }} />
+        <div style={{ position: "absolute", top: "calc(var(--arriba) + 12px)", left: 20, right: 20, display: "flex", justifyContent: "space-between" }}>
           <Volver a="/obras" className="circulo vidrio" etiqueta="Volver" />
           <button className="circulo vidrio" onClick={compartir} aria-label="Compartir"><Icono nombre="compartir" tamano={20} /></button>
         </div>
-      </div>
+        <div style={{ position: "absolute", left: 20, right: 20, bottom: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
+          {logo
+            ? <img src={logo} alt={obra.nombre} style={{ width: 300, maxWidth: "88%", height: 140, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />
+            : <h1 className="titulo-grande" style={{ textTransform: "uppercase" }}>{obra.nombre}</h1>}
+          {logo && <h1 className="oculto">{obra.nombre}</h1>}
+          {obra.frase && <p style={{ margin: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.5, opacity: 0.92 }}>{obra.frase}</p>}
+        </div>
+      </section>
 
-      <div className="contenido" style={{ padding: "0 20px" }}>
-        <h1 className={logo ? "oculto" : "titulo-grande"}>{obra.nombre}</h1>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {obra.temporada && <span className="pildora" style={{ background: "var(--boton)", color: "var(--sobre-boton)" }}>Temporada {obra.temporada}</span>}
-          {lugar && <span className="suave" style={{ fontSize: 13, fontWeight: 600 }}>{lugar}</span>}
+      <div className="contenido" style={{ padding: "6px 20px 0", gap: 14 }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+          {obra.temporada && <span className="pildora" style={{ padding: "8px 14px", background: "var(--acento)", color: "var(--sobre-acento, var(--sobre-boton))", letterSpacing: "0.06em" }}>TEMPORADA {obra.temporada}</span>}
+          {lugar && <span className="pildora vidrio-pildora" style={{ padding: "8px 14px", color: "var(--texto)", textTransform: "none", letterSpacing: 0 }}>{lugar}</span>}
         </div>
         {esDeAcademy(obra) && <ExtraAcademy obra={obra} />}
-        {obra.frase && <p style={{ margin: "14px 0 0", fontSize: 16, lineHeight: 1.6 }}>{obra.frase}</p>}
-
-        <div style={{ marginTop: 16, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-          <button className="boton tarjeta" onClick={comoLlegar} disabled={!destino} style={{ minHeight: 56, fontSize: 13 }}><Icono nombre="mapa" tamano={20} color="var(--acento)" />Cómo llegar</button>
-          <button className="boton tarjeta" onClick={compartir} style={{ minHeight: 56, fontSize: 13 }}><Icono nombre="compartir" tamano={20} color="var(--acento)" />Compartir</button>
-        </div>
       </div>
 
-      {secciones.length > 1 && (
-        <nav aria-label="Secciones de la obra" style={{ position: "sticky", top: "var(--arriba)", zIndex: 15, marginTop: 18, padding: "8px 0", background: "color-mix(in srgb, var(--fondo) 90%, transparent)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}>
-          <div style={{ display: "flex", gap: 8, overflowX: "auto", padding: "0 20px", scrollbarWidth: "none" }}>
-            {secciones.map((s) => (
-              <button key={s.id} onClick={() => ir(s.id)} style={{ flexShrink: 0, height: 36, padding: "0 14px", borderRadius: 18, border: "1px solid var(--linea)", background: "var(--superficie)", color: "var(--texto)", fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{s.titulo}</button>
-            ))}
-          </div>
-        </nav>
-      )}
+      <div className="contenido" style={{ padding: "0 20px", gap: 30, marginTop: 24 }}>
+        {vendibles.length > 0 && (
+          <section id="funciones" style={{ display: "flex", flexDirection: "column", gap: 12, scrollMarginTop: "calc(var(--arriba) + 20px)" }}>
+            <h2 className="titulo-seccion">Funciones</h2>
+            <div role="radiogroup" aria-label="Funciones" style={{ display: "flex", gap: 10, overflowX: "auto", margin: "0 -20px", padding: "0 20px 6px", scrollbarWidth: "none" }}>
+              {vendibles.map((f) => <ChipFuncion key={f.id} f={f} elegida={f.id === elegida} elegir={() => setElegida(f.id)} />)}
+            </div>
+          </section>
+        )}
 
-      <div className="contenido" style={{ padding: "0 20px", gap: 34, marginTop: 14 }}>
-        {hayFunciones && (
-          <Bloque id="funciones" etiqueta={obra.concluded ? "Así se presentó" : "Elige tu función"} titulo={mostrarPrecios ? "Funciones y precios" : "Funciones"}>
-            {vendibles.length > 0 && (
-              <div role="radiogroup" aria-label="Funciones" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 10 }}>
-                {vendibles.map((f) => <ChipFuncion key={f.id} f={f} elegida={f.id === elegida} elegir={() => setElegida(f.id)} />)}
-              </div>
-            )}
-            {mostrarPrecios && (
-              <div>
-                {zonas.map((z) => (
-                  <div key={z.nombre} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", minHeight: 44, borderBottom: "1px solid var(--linea)" }}>
-                    <span style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 600 }}>
-                      <span style={{ width: 10, height: 10, borderRadius: 5, background: z.color ?? "var(--acento)" }} />{z.nombre}
-                    </span>
-                    <span style={{ fontSize: 14, fontWeight: 800 }}>{dinero(z.price)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+        {mostrarPrecios && (
+          <section id={vendibles.length ? "zonas" : "funciones"} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <h2 className="titulo-seccion">Zonas</h2>
+            <div className="grupo">
+              {zonas.map((z, i) => (
+                <div key={z.nombre} style={{ minHeight: 54, padding: "0 16px", display: "flex", alignItems: "center", gap: 12, borderTop: i ? "1px solid var(--vidrio-borde)" : "none" }}>
+                  <span style={{ width: 12, height: 12, borderRadius: 6, background: z.color ?? "var(--acento)" }} />
+                  <span style={{ flex: 1, fontSize: 14, fontWeight: 700 }}>{z.nombre}</span>
+                  <span style={{ fontSize: 15, fontWeight: 900 }}>{dinero(z.price)}</span>
+                </div>
+              ))}
+            </div>
             {c.logistica?.indicaciones && <p className="suave" style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{c.logistica.indicaciones}</p>}
-          </Bloque>
+          </section>
         )}
 
         {c.sinopsis.length > 0 && (
@@ -165,6 +153,12 @@ export function Obra() {
             {c.sinopsis.map((t, i) => <p key={i} style={{ margin: 0, fontSize: 15, lineHeight: 1.7 }}>{t}</p>)}
           </Bloque>
         )}
+
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(${[elenco, c.videos.length > 0, !!destino].filter(Boolean).length || 1}, minmax(0, 1fr))`, gap: 10 }}>
+          {elenco && <button className="boton tarjeta azulejo" onClick={() => ir("elenco")}><Icono nombre="equipo" tamano={22} />Elenco</button>}
+          {c.videos.length > 0 && <button className="boton tarjeta azulejo" onClick={() => ir("videos")}><Icono nombre="play" tamano={22} />Videos</button>}
+          {destino && <button className="boton tarjeta azulejo" onClick={comoLlegar}><Icono nombre="mapa" tamano={22} />Cómo llegar</button>}
+        </div>
 
         {c.ficha.length > 0 && (
           <Bloque id="ficha" etiqueta="Ficha" titulo="Datos de la obra">
@@ -278,14 +272,12 @@ export function Obra() {
           <p style={{ margin: 0, flex: 1, fontSize: 14, fontWeight: 700 }}>Esta obra ya concluyó. Gracias por ser parte de su historia.</p>
         ) : funcion ? (
           <>
-            {mostrarPrecios && (
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span className="suave" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase" }}>Desde</span>
-                <span style={{ fontSize: 22, fontWeight: 900 }}>{dinero(desde)}</span>
-              </div>
-            )}
-            <button className="boton acento" style={{ flex: 1 }} onClick={comprar}>
-              {obra.modo_venta === "whatsapp" ? "Pedir por WhatsApp" : "Elegir asientos"}<Icono nombre="flecha" tamano={18} grosor={2.2} />
+            <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+              {funcion.starts_at && <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.75, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{fechaLarga(funcion.starts_at)} · {hora(funcion.starts_at)}</span>}
+              <span style={{ fontSize: 18, fontWeight: 900 }}>{mostrarPrecios ? `Desde ${dinero(desde)}` : obra.nombre}</span>
+            </div>
+            <button className="boton principal" style={{ minHeight: 58, padding: "0 22px", borderRadius: 29, fontSize: 13 }} onClick={comprar}>
+              {obra.modo_venta === "whatsapp" ? "WhatsApp" : "Comprar"}
             </button>
           </>
         ) : (
@@ -308,15 +300,20 @@ function Bloque({ id, etiqueta, titulo, children }: { id: string; etiqueta: stri
   );
 }
 
+const DIAS = ["DOM", "LUN", "MAR", "MIÉ", "JUE", "VIE", "SÁB"];
+const MESES = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+
+/** Función como fecha grande deslizable (diseño "Escenario vivo"); la elegida se llena con el color de la obra. */
 function ChipFuncion({ f, elegida, elegir }: { f: Funcion; elegida: boolean; elegir: () => void }) {
+  const d = f.starts_at ? partesFecha(f.starts_at) : null;
   return (
-    <button role="radio" aria-checked={elegida} onClick={elegir} style={{
-      display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "12px 14px", borderRadius: 16, cursor: "pointer", textAlign: "left",
-      background: elegida ? "color-mix(in srgb, var(--boton) 22%, var(--superficie))" : "var(--superficie)",
-      border: `1.5px solid ${elegida ? "var(--acento)" : "var(--linea)"}`, color: "var(--texto)",
-    }}>
-      <span style={{ fontSize: 15, fontWeight: 800 }}>{f.starts_at ? fechaLarga(f.starts_at) : "Fecha por anunciar"}</span>
-      {f.starts_at && <span className="suave" style={{ fontSize: 12, fontWeight: 600 }}>{hora(f.starts_at)}</span>}
+    <button role="radio" aria-checked={elegida} aria-label={f.starts_at ? `${fechaLarga(f.starts_at)}, ${hora(f.starts_at)}` : "Fecha por anunciar"} onClick={elegir}
+      className={elegida ? "presionable" : "presionable vidrio-pildora"}
+      style={{ width: 92, flexShrink: 0, borderRadius: 22, padding: "14px 0", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, cursor: "pointer",
+        background: elegida ? "var(--acento)" : undefined, color: elegida ? "var(--sobre-acento, var(--sobre-boton))" : "var(--texto)", border: elegida ? "1px solid transparent" : undefined }}>
+      <span style={{ fontSize: 11, fontWeight: 800, opacity: elegida ? 1 : 0.75 }}>{d ? DIAS[d.semana] : "—"}</span>
+      <span style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.1 }}>{d ? d.dia : "?"}</span>
+      <span style={{ fontSize: 11, fontWeight: 700, opacity: elegida ? 1 : 0.75 }}>{d ? `${MESES[d.mes]} · ${d.hora}:${String(d.minutos).padStart(2, "0")}` : ""}</span>
     </button>
   );
 }
