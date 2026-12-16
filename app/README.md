@@ -104,6 +104,6 @@ El flujo `.github/workflows/app-movil.yml` compila en las computadoras de GitHub
 1. **Probar el captcha en un iPhone.** En iOS la dirección de la app es `capacitor://app.darfproductions.com`; hay
    que confirmar que Turnstile la acepte (en Android es `https://app.darfproductions.com`, ya permitido en
    Cloudflare). Google no pasa por el captcha; correo y Apple sí.
-2. **Avisos push del servidor:** la app ya registra el teléfono (`push_registrar`, migración 0193); falta aplicar
-   0193, desplegar `push-app` y poner las llaves (APNs y Firebase) en sus secretos.
+2. **Avisos push del servidor:** la app ya registra el teléfono (`push_registrar`, migración 0193); 0193 ya está
+   aplicada y `push-app` publicada; solo faltan las llaves (APNs y Firebase) en sus secretos.
 3. Cuenta de Google Play, fichas de las tiendas y revisión de Apple. Lista de pruebas: `PRUEBAS.md`.
