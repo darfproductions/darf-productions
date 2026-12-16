@@ -6,6 +6,15 @@
     <string name="custom_url_scheme">com.darfproductions.app</string>
     <string name="widget_funcion">Mi próxima función</string>
     <string name="widget_funcion_desc">Cuánto falta para tu función, tu lugar y la fecha. Sin boletos, la cartelera.</string>
-    <string name="widget_equipo">Equipo DARF</string>
+    <string name="widget_equipo">Hoy en DARF</string>
     <string name="widget_equipo_desc">Tus pendientes y la siguiente función con lugares vendidos.</string>
+    <string name="widget_agenda">Lo que sigue</string>
+    <string name="widget_show">Mi siguiente show</string>
+    <string name="widget_llamado">Próximo llamado</string>
+    <string name="widget_pendientes">Pendientes por sección</string>
+    <string name="widget_semaforo">Semáforo del show</string>
+    <string name="widget_ocupacion">Ocupación de la sala</string>
+    <string name="widget_apartados">Apartados por vencer</string>
+    <string name="widget_honorarios">Mis honorarios</string>
+    <string name="widget_clase">Pase de lista</string>
 </resources>

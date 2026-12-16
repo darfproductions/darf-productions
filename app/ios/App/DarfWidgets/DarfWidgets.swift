@@ -5,15 +5,19 @@ import Security
 // Widgets de DARF (fase 6e). La app guarda un resumen en el llavero compartido (DarfNativoPlugin.guardarWidget);
 // aquí solo se dibuja. Sin red ni sesión: lo que se ve es lo último que la app supo.
 //   - "Mi próxima función": cuenta regresiva, obra, lugar y fecha. Sin boletos, la cartelera.
-//   - "Equipo": pendientes y la siguiente función con lugares vendidos (privados: se tapan con el teléfono bloqueado).
+//   - "Equipo": Hoy en DARF (funciones, ensayos, pendientes y mi tarea); sin eso, pendientes y lugares vendidos.
+//   - Fase 1 (widgets-vistas.ts): lo que sigue, mi siguiente show, próximo llamado, pendientes por sección, semáforo,
+//     ocupación, apartados por vencer, mis honorarios y pase de lista o siguiente clase. Cada uno llega ya armado
+//     (etiqueta, cifra, renglones, color y liga) y aquí se dibuja con un mismo diseño. El dinero va con privacySensitive.
 
 struct Instantanea: Codable {
-    struct Boleto: Codable { let obra: String; let lugar: String; let lugares: Int; let inicia: String; let venue: String?; let fondo: String?; let acento: String?; let texto: String? }
+    struct Boleto: Codable { let obra: String; let lugar: String; let lugares: Int; let inicia: String; let venue: String?; let zona: String?; let fondo: String?; let acento: String?; let texto: String? }
     struct Cartelera: Codable { let id: String; let obra: String; let venue: String?; let desde: Double; let inicia: String? }
     struct Equipo: Codable { let pendientes: Int; let obra: String?; let vendidos: Int?; let funcion: String? }
     let boleto: Boleto?
     let cartelera: Cartelera?
     let equipo: Equipo?
+    let vistas: [String: Vista]?
 
     static func leer() -> Instantanea? {
         guard let grupo = Bundle.main.object(forInfoDictionaryKey: "DarfLlavero") as? String else { return nil }
@@ -51,8 +55,8 @@ func faltan(_ d: Date, desde ahora: Date) -> (numero: String, etiqueta: String) 
     var cal = Calendar(identifier: .gregorian)
     cal.timeZone = MX
     let dias = cal.dateComponents([.day], from: cal.startOfDay(for: ahora), to: cal.startOfDay(for: d)).day ?? 0
-    if dias <= 0 { return ("Hoy", texto(d, "h:mm a").lowercased()) }
-    if dias == 1 { return ("Mañana", texto(d, "h:mm a").lowercased()) }
+    if dias <= 0 { return ("Hoy", texto(d, "HH:mm")) }
+    if dias == 1 { return ("Mañana", texto(d, "HH:mm")) }
     return ("\(dias)", "días")
 }
 
@@ -98,6 +102,8 @@ struct VistaFuncion: View {
     var body: some View {
         if let b = entrada.datos?.boleto, let d = fecha(b.inicia) {
             boleto(b, d)
+        } else if esBloqueo(familia) {
+            marco(Text(entrada.datos?.cartelera?.obra ?? "DARF").font(.system(size: 13, weight: .heavy)), fondo: AnyView(Color.clear), liga: "com.darfproductions.app://ir/obras")
         } else if let c = entrada.datos?.cartelera {
             cartelera(c)
         } else {
@@ -106,20 +112,67 @@ struct VistaFuncion: View {
     }
 
     @ViewBuilder func boleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
+        if esBloqueo(familia) {
+            bloqueoBoleto(b, d)
+        } else {
+            tarjetaBoleto(b, d)
+        }
+    }
+
+    /// Pantalla de bloqueo: círculo con los días; rectángulo con obra, fecha y lugar. El QR nunca va aquí.
+    @ViewBuilder func bloqueoBoleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
         let f = faltan(d, desde: entrada.date)
+        let liga = "com.darfproductions.app://ir/boletos"
+        if #available(iOSApplicationExtension 16.0, *) {
+            if familia == .accessoryCircular {
+                marco(ZStack {
+                    AccessoryWidgetBackground()
+                    VStack(spacing: 0) {
+                        Text(f.numero == "Mañana" ? "1" : f.numero).font(.system(size: f.numero == "Hoy" ? 15 : 20, weight: .black)).minimumScaleFactor(0.5).widgetAccentable()
+                        Text(f.numero == "Hoy" ? texto(d, "HH:mm") : f.numero == "Mañana" ? "día" : "días").font(.system(size: 9, weight: .semibold))
+                    }
+                }, fondo: AnyView(Color.clear), liga: liga)
+            } else if familia == .accessoryInline {
+                marco(Text(b.obra + " · " + (f.numero == "Hoy" ? "hoy " + texto(d, "HH:mm") : f.numero == "Mañana" ? "mañana" : "en " + f.numero + " días")),
+                      fondo: AnyView(Color.clear), liga: liga)
+            } else {
+                rectanguloBoleto(b, d)
+            }
+        } else {
+            rectanguloBoleto(b, d)
+        }
+    }
+
+    @ViewBuilder func rectanguloBoleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
+        marco(VStack(alignment: .leading, spacing: 1) {
+            Text(b.obra).font(.system(size: 14, weight: .heavy)).lineLimit(1).widgetAccentableSi()
+            Text(texto(d, "EEE d MMM · HH:mm").capitalized).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+            Text(b.lugar + (b.zona.map { " · " + $0 } ?? "")).font(.system(size: 12)).lineLimit(1)
+        }.frame(maxWidth: .infinity, alignment: .leading), fondo: AnyView(Color.clear), liga: "com.darfproductions.app://ir/boletos")
+    }
+
+    @ViewBuilder func tarjetaBoleto(_ b: Instantanea.Boleto, _ d: Date) -> some View {
+        let f = faltan(d, desde: entrada.date)
+        let esHoy = f.numero == "Hoy" && d > entrada.date
         let tinta = Color(hex: b.texto) ?? .white
         let acento = Color(hex: b.acento) ?? Color(red: 0.98, green: 0.8, blue: 0.3)
         let contenido = VStack(alignment: .leading, spacing: 2) {
             Text("TU BOLETO").font(.system(size: 10, weight: .heavy)).tracking(1.2).foregroundColor(acento)
             Spacer(minLength: 0)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(f.numero).font(.system(size: familia == .systemSmall ? 34 : 40, weight: .black)).minimumScaleFactor(0.6).lineLimit(1)
-                Text(f.etiqueta).font(.system(size: 13, weight: .bold)).opacity(0.85)
+            if esHoy {
+                // El día de la función: horas y minutos que corren solos, sin abrir la app.
+                Text(d, style: .timer).font(.system(size: familia == .systemSmall ? 28 : 34, weight: .black)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi()
+                Text("para tu función · \(texto(d, "HH:mm"))").font(.system(size: 11, weight: .bold)).opacity(0.85).lineLimit(1)
+            } else {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(f.numero).font(.system(size: familia == .systemSmall ? 34 : 40, weight: .black)).minimumScaleFactor(0.6).lineLimit(1).widgetAccentableSi()
+                    Text(f.etiqueta).font(.system(size: 13, weight: .bold)).opacity(0.85)
+                }
             }
             Text(b.obra).font(.system(size: 15, weight: .heavy)).lineLimit(1)
-            Text(b.lugar).font(.system(size: 12, weight: .semibold)).opacity(0.85).lineLimit(1)
+            Text(b.lugar + (familia != .systemSmall ? (b.zona.map { " · \($0)" } ?? "") : "")).font(.system(size: 12, weight: .semibold)).opacity(0.85).lineLimit(1)
             if familia != .systemSmall {
-                Text(texto(d, "EEEE d 'de' MMMM · h:mm a").capitalized + (b.venue.map { " · \($0)" } ?? "")).font(.system(size: 11)).opacity(0.75).lineLimit(1)
+                Text(texto(d, "EEEE d 'de' MMMM · HH:mm").capitalized + (b.venue.map { " · \($0)" } ?? "")).font(.system(size: 11)).opacity(0.75).lineLimit(1)
             }
         }
         .foregroundColor(tinta)
@@ -133,7 +186,7 @@ struct VistaFuncion: View {
             Spacer(minLength: 0)
             Text(c.obra).font(.system(size: 20, weight: .black)).lineLimit(2).minimumScaleFactor(0.7)
             if let v = c.venue { Text(v).font(.system(size: 12, weight: .semibold)).opacity(0.85).lineLimit(1) }
-            if let d = fecha(c.inicia) { Text(texto(d, "d MMM · h:mm a")).font(.system(size: 11)).opacity(0.8) }
+            if let d = fecha(c.inicia) { Text(texto(d, "d MMM · HH:mm")).font(.system(size: 11)).opacity(0.8) }
             if c.desde > 0 { Text("Desde $\(Int(c.desde))").font(.system(size: 13, weight: .heavy)) }
         }
         .foregroundColor(.white)
@@ -157,6 +210,14 @@ struct VistaEquipo: View {
     let entrada: Entrada
 
     var body: some View {
+        if let hoy = entrada.datos?.vistas?["hoy"] {
+            VistaGenerica(vista: hoy, vacio: "", fondo: AnyView(FONDO))
+        } else {
+            anterior
+        }
+    }
+
+    @ViewBuilder var anterior: some View {
         let e = entrada.datos?.equipo
         let contenido = VStack(alignment: .leading, spacing: 2) {
             Text("EQUIPO DARF").font(.system(size: 10, weight: .heavy)).tracking(1.2).opacity(0.8)
@@ -167,7 +228,7 @@ struct VistaEquipo: View {
                     Text(e.pendientes == 1 ? "pendiente" : "pendientes").font(.system(size: 13, weight: .bold)).opacity(0.85)
                 }
                 if let obra = e.obra {
-                    Text(obra + (fecha(e.funcion).map { " · " + texto($0, "d MMM h:mm a") } ?? "")).font(.system(size: 12, weight: .semibold)).lineLimit(1).opacity(0.9)
+                    Text(obra + (fecha(e.funcion).map { " · " + texto($0, "d MMM HH:mm") } ?? "")).font(.system(size: 12, weight: .semibold)).lineLimit(1).opacity(0.9)
                     if let v = e.vendidos { privado(Text("\(v) lugares vendidos").font(.system(size: 12, weight: .heavy))) }
                 }
             } else {
@@ -194,30 +255,314 @@ struct VistaEquipo: View {
     }
 }
 
+// MARK: - Vistas armadas por la app (fase 1)
+
+struct Vista: Codable {
+    struct Fila: Codable { let t: String; let d: String?; let c: String?; let p: Bool?; let l: String? }
+    let etiqueta: String
+    let numero: String?
+    let unidad: String?
+    let titulo: String?
+    let filas: [Fila]
+    let avance: Double?
+    let privado: Bool?
+    let cuenta: String?
+    let color: String?
+    let corto: String?
+    let liga: String
+}
+
+func esBloqueo(_ f: WidgetFamily) -> Bool {
+    if #available(iOSApplicationExtension 16.0, *) {
+        return f == .accessoryCircular || f == .accessoryRectangular || f == .accessoryInline
+    }
+    return false
+}
+
+func ligaApp(_ ruta: String) -> String {
+    "com.darfproductions.app://ir/" + (ruta.hasPrefix("/") ? String(ruta.dropFirst()) : ruta)
+}
+
+extension View {
+    /// La cifra principal toma el color de acento en el modo tintado o transparente (iOS 18 y Liquid Glass).
+    @ViewBuilder func widgetAccentableSi() -> some View {
+        if #available(iOSApplicationExtension 16.0, *) { self.widgetAccentable() } else { self }
+    }
+    @ViewBuilder func privadoSi(_ si: Bool) -> some View {
+        if si { self.privacySensitive() } else { self }
+    }
+}
+
+/// Un mismo diseño para todos los widgets nuevos: etiqueta, cifra grande, título y renglones con punto de color.
+struct VistaGenerica: View {
+    @Environment(\.widgetFamily) var familia
+    let vista: Vista?
+    let vacio: String
+    let fondo: AnyView
+
+    var body: some View {
+        if let v = vista {
+            if esBloqueo(familia) { bloqueo(v) } else { tarjeta(v) }
+        } else if esBloqueo(familia) {
+            marco(Text("DARF").font(.system(size: 12, weight: .heavy)), fondo: AnyView(Color.clear), liga: ligaApp("/"))
+        } else {
+            marco(VStack(alignment: .leading, spacing: 4) {
+                Text("DARF").font(.system(size: 20, weight: .black))
+                Spacer(minLength: 0)
+                Text(vacio).font(.system(size: 12, weight: .semibold)).opacity(0.9)
+            }.foregroundColor(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading), fondo: fondo, liga: ligaApp("/"))
+        }
+    }
+
+    var maxFilas: Int {
+        switch familia {
+        case .systemSmall: return 2
+        case .systemLarge: return 7
+        default: return 3
+        }
+    }
+
+    @ViewBuilder func cifra(_ v: Vista) -> some View {
+        if let c = fecha(v.cuenta), c > Date() {
+            Text(c, style: .timer).font(.system(size: familia == .systemSmall ? 28 : 32, weight: .black)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi()
+        } else if let n = v.numero {
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(n).font(.system(size: familia == .systemSmall ? 30 : 34, weight: .black)).minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi().privadoSi(v.privado == true)
+                if let u = v.unidad { Text(u).font(.system(size: 12, weight: .bold)).opacity(0.85).lineLimit(1) }
+            }
+        }
+    }
+
+    @ViewBuilder func renglon(_ f: Vista.Fila) -> some View {
+        let fila = HStack(spacing: 6) {
+            if let c = Color(hex: f.c) { Circle().fill(c).frame(width: 7, height: 7) }
+            Text(f.t).font(.system(size: 12, weight: .semibold)).lineLimit(1).privadoSi(f.p == true && f.d == nil)
+            Spacer(minLength: 4)
+            if let d = f.d { Text(d).font(.system(size: 11)).opacity(0.75).lineLimit(1).privadoSi(f.p == true) }
+        }
+        if familia != .systemSmall, let l = f.l, let url = URL(string: ligaApp(l)) {
+            Link(destination: url) { fila }
+        } else {
+            fila
+        }
+    }
+
+    @ViewBuilder func tarjeta(_ v: Vista) -> some View {
+        let contenido = VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 6) {
+                if let c = Color(hex: v.color) { Circle().fill(c).frame(width: 10, height: 10) }
+                Text(v.etiqueta).font(.system(size: 10, weight: .heavy)).tracking(1.1).opacity(0.85).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if familia == .systemSmall, v.numero == nil, v.cuenta == nil, let c = Color(hex: v.color) {
+                Circle().fill(c).frame(width: 34, height: 34).widgetAccentableSi()
+            }
+            cifra(v)
+            if let a = v.avance {
+                ProgressView(value: max(0, min(1, a))).tint(Color(hex: v.color) ?? Color(red: 0.13, green: 0.77, blue: 0.37)).privadoSi(v.privado == true)
+            }
+            if let t = v.titulo { Text(t).font(.system(size: 14, weight: .heavy)).lineLimit(familia == .systemSmall ? 2 : 1).minimumScaleFactor(0.8) }
+            ForEach(Array(v.filas.prefix(maxFilas).enumerated()), id: \.offset) { _, f in renglon(f) }
+        }
+        .foregroundColor(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        marco(contenido, fondo: fondo, liga: ligaApp(v.liga))
+    }
+
+    @ViewBuilder func bloqueo(_ v: Vista) -> some View {
+        if #available(iOSApplicationExtension 16.0, *) {
+            if familia == .accessoryCircular {
+                circulo(v)
+            } else if familia == .accessoryInline {
+                marco(Text(v.corto ?? v.etiqueta), fondo: AnyView(Color.clear), liga: ligaApp(v.liga))
+            } else {
+                rectangulo(v)
+            }
+        } else {
+            rectangulo(v)
+        }
+    }
+
+    @available(iOSApplicationExtension 16.0, *)
+    @ViewBuilder func circulo(_ v: Vista) -> some View {
+        if let a = v.avance {
+            marco(Gauge(value: max(0, min(1, a))) {
+                Text("")
+            } currentValueLabel: {
+                Text(v.numero ?? "").font(.system(size: 12, weight: .heavy)).minimumScaleFactor(0.5)
+            }.gaugeStyle(.accessoryCircularCapacity).widgetAccentable().privadoSi(v.privado == true), fondo: AnyView(Color.clear), liga: ligaApp(v.liga))
+        } else {
+            marco(ZStack {
+                AccessoryWidgetBackground()
+                VStack(spacing: 0) {
+                    Text(v.numero ?? "·").font(.system(size: 17, weight: .black)).minimumScaleFactor(0.5).widgetAccentable().privadoSi(v.privado == true)
+                    if let u = v.unidad { Text(u).font(.system(size: 9, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6) }
+                }.padding(4)
+            }, fondo: AnyView(Color.clear), liga: ligaApp(v.liga))
+        }
+    }
+
+    @ViewBuilder func rectangulo(_ v: Vista) -> some View {
+        marco(VStack(alignment: .leading, spacing: 1) {
+            Text(v.etiqueta).font(.system(size: 10, weight: .heavy)).lineLimit(1).opacity(0.8)
+            if let t = v.titulo {
+                Text(t).font(.system(size: 14, weight: .heavy)).lineLimit(1).widgetAccentableSi()
+                if let n = v.numero { Text([n, v.unidad ?? ""].joined(separator: " ")).font(.system(size: 12, weight: .semibold)).lineLimit(1).privadoSi(v.privado == true) }
+            } else if let f = v.filas.first {
+                Text(f.t).font(.system(size: 13, weight: .heavy)).lineLimit(1).widgetAccentableSi().privadoSi(f.p == true)
+                if let d = f.d { Text(d).font(.system(size: 12)).lineLimit(1).privadoSi(f.p == true) }
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading), fondo: AnyView(Color.clear), liga: ligaApp(v.liga))
+    }
+}
+
 // MARK: - Widgets
+
+/// Tamaños: los de inicio siempre; los de la pantalla de bloqueo desde iOS 16.
+func tamanos(_ inicio: [WidgetFamily], circulo: Bool = false, rectangulo: Bool = false, linea: Bool = false) -> [WidgetFamily] {
+    var f = inicio
+    if #available(iOSApplicationExtension 16.0, *) {
+        if circulo { f.append(.accessoryCircular) }
+        if rectangulo { f.append(.accessoryRectangular) }
+        if linea { f.append(.accessoryInline) }
+    }
+    return f
+}
 
 struct FuncionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DarfFuncion", provider: Proveedor()) { VistaFuncion(entrada: $0) }
             .configurationDisplayName("Mi próxima función")
             .description("Cuánto falta para tu función, tu lugar y la fecha. Sin boletos, la cartelera.")
-            .supportedFamilies([.systemSmall, .systemMedium])
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium], circulo: true, rectangulo: true, linea: true))
     }
 }
 
 struct EquipoWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DarfEquipo", provider: Proveedor()) { VistaEquipo(entrada: $0) }
-            .configurationDisplayName("Equipo DARF")
-            .description("Tus pendientes y la siguiente función. Las ventas se ocultan con el teléfono bloqueado.")
+            .configurationDisplayName("Hoy en DARF")
+            .description("Funciones y ensayos de hoy, tus pendientes y tu siguiente tarea.")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+    }
+}
+
+/// Un widget nuevo de la fase 1: misma línea de tiempo, su vista y su descripción.
+struct VistaWidget: View {
+    let entrada: Entrada
+    let clave: String
+    let vacio: String
+    let fondo: AnyView
+    var body: some View { VistaGenerica(vista: entrada.datos?.vistas?[clave], vacio: vacio, fondo: fondo) }
+}
+
+struct AgendaWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfAgenda", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "agenda", vacio: "Abre la app para ver lo que sigue en tu calendario.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Lo que sigue")
+            .description("Tus ensayos, funciones, juntas y montajes de los próximos días.")
+            .supportedFamilies(tamanos([.systemMedium, .systemLarge], rectangulo: true, linea: true))
+    }
+}
+
+struct ShowWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfShow", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "show", vacio: "Aquí verás cuánto falta para tu siguiente show.", fondo: AnyView(DEGRADADO)) }
+            .configurationDisplayName("Mi siguiente show")
+            .description("Cuánto falta para la siguiente función de tu obra y, ese día, tu llamado.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium], circulo: true, rectangulo: true, linea: true))
+    }
+}
+
+struct LlamadoWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfLlamado", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "llamado", vacio: "Aquí verás tu próximo ensayo o llamado.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Próximo llamado")
+            .description("Tu siguiente ensayo o llamado: hora, lugar, qué traer y si ya confirmaste.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium], rectangulo: true, linea: true))
+    }
+}
+
+struct PendientesWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfPendientes", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "pendientes", vacio: "Para el equipo de DARF: tus pendientes del panel.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Pendientes por sección")
+            .description("Lo que falta por hacer, agrupado por sección del panel.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium, .systemLarge], circulo: true))
+    }
+}
+
+struct SemaforoWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfSemaforo", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "semaforo", vacio: "Para producción y dirección: cómo va cada obra.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Semáforo del show")
+            .description("Rojo, amarillo o verde por obra, según sus pendientes y la venta contra la meta.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium, .systemLarge], linea: true))
+    }
+}
+
+struct OcupacionWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfOcupacion", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "ocupacion", vacio: "Para quien ve ventas: la ocupación de la sala.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Ocupación de la sala")
+            .description("Lugares ocupados de las siguientes funciones. Se ocultan con el teléfono bloqueado.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium], circulo: true))
+    }
+}
+
+struct ApartadosWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfApartados", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "apartados", vacio: "Para quien opera ventas: apartados por vencer.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Apartados por vencer")
+            .description("Cuántos apartados vencen esta semana, cuántos ya vencieron y cuánto suman.")
             .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+struct HonorariosWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfHonorarios", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "honorarios", vacio: "Aquí verás tus honorarios cuando tengas pagos.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Mis honorarios")
+            .description("Tu último pago y los que faltan por confirmar. Los montos se ocultan con el teléfono bloqueado.")
+            .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+struct ClaseWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfClase", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "clase", vacio: "Para maestros y encargados: tu pase de lista o tu siguiente clase.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Pase de lista")
+            .description("Hoy, cuántos llegaron a tu ensayo o clase; si no hay, tu siguiente clase.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium], circulo: true, rectangulo: true))
+    }
+}
+
+// WidgetBundle acepta pocos widgets por bloque: se agrupan en dos.
+struct WidgetsPublico: WidgetBundle {
+    var body: some Widget {
+        FuncionWidget()
+        AgendaWidget()
+        ShowWidget()
+        LlamadoWidget()
+        HonorariosWidget()
+    }
+}
+
+struct WidgetsEquipo: WidgetBundle {
+    var body: some Widget {
+        EquipoWidget()
+        PendientesWidget()
+        SemaforoWidget()
+        OcupacionWidget()
+        ApartadosWidget()
+        ClaseWidget()
     }
 }
 
 @main
 struct DarfWidgets: WidgetBundle {
     var body: some Widget {
-        FuncionWidget()
-        EquipoWidget()
+        WidgetsPublico().body
+        WidgetsEquipo().body
     }
 }

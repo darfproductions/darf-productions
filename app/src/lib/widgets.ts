@@ -4,6 +4,7 @@ import { leerOrdenes } from "~/lib/boletos";
 import { leerCartelera } from "~/lib/datos";
 import { DarfNativo, type NombreIcono } from "~/lib/nativo";
 import { supabase } from "~/lib/supabase";
+import { armarVistas, type Vistas } from "~/lib/widgets-vistas";
 
 // Widgets (fase 6e). La app arma un resumen pequeño y lo guarda en el teléfono (llavero compartido en iOS,
 // SharedPreferences en Android); los widgets solo lo dibujan, sin red ni sesión propia. Se actualiza al abrir
@@ -11,11 +12,13 @@ import { supabase } from "~/lib/supabase";
 
 export type Instantanea = {
   /** Mi próximo boleto (la función más cercana que no ha pasado). */
-  boleto: { obra: string; lugar: string; lugares: number; inicia: string; venue: string | null; fondo: string | null; acento: string | null; texto: string | null } | null;
+  boleto: { obra: string; lugar: string; lugares: number; inicia: string; venue: string | null; zona: string | null; fondo: string | null; acento: string | null; texto: string | null } | null;
   /** La obra en cartelera con la función más próxima (para quien no tiene boletos). */
   cartelera: { id: string; obra: string; venue: string | null; desde: number; inicia: string | null } | null;
   /** Solo para el equipo. */
   equipo: { pendientes: number; obra: string | null; vendidos: number | null; funcion: string | null } | null;
+  /** Fase 1 de widgets: la vista ya armada de cada widget nuevo (widgets-vistas.ts). */
+  vistas: Vistas;
   actualizado: string;
 };
 
@@ -33,7 +36,7 @@ export async function miBoleto(uid: string): Promise<Instantanea["boleto"]> {
   const lugares = p.activos.map((b) => b.etiqueta);
   return {
     obra: p.o.obra?.nombre ?? "DARF", lugar: lugares.length > 2 ? `${lugares.slice(0, 2).join(", ")} y ${lugares.length - 2} más` : lugares.join(", "),
-    lugares: lugares.length, inicia: p.o.funcion!.starts_at!, venue: p.o.funcion!.venue ?? p.o.obra?.venue ?? null,
+    lugares: lugares.length, inicia: p.o.funcion!.starts_at!, zona: [...new Set(p.activos.map((b) => b.zona).filter(Boolean))].join(", ") || null, venue: p.o.funcion!.venue ?? p.o.obra?.venue ?? null,
     fondo: p.o.obra?.color_fondo ?? null, acento: p.o.obra?.color_acento ?? null, texto: p.o.obra?.color_texto ?? null,
   };
 }
@@ -67,12 +70,15 @@ async function equipo(a: PanelAccessData): Promise<Instantanea["equipo"]> {
 export async function actualizarWidgets(uid: string | null, acceso: PanelAccessData | null): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   try {
-    const [boleto, cart, eq] = await Promise.all([
+    const conEquipo = !!acceso && hasAnyAccess(acceso);
+    const [boleto, cart, eq, vistas] = await Promise.all([
       uid ? miBoleto(uid).catch(() => null) : Promise.resolve(null),
       cartelera().catch(() => null),
-      acceso && hasAnyAccess(acceso) ? equipo(acceso).catch(() => null) : Promise.resolve(null),
+      acceso && conEquipo ? equipo(acceso).catch(() => null) : Promise.resolve(null),
+      armarVistas(uid, uid ? acceso : null, conEquipo).catch(() => ({})),
     ]);
-    const datos: Instantanea = { boleto, cartelera: cart, equipo: eq, actualizado: new Date().toISOString() };
+    // Sin sesión (al cerrarla) todo lo personal va vacío, para que el widget no siga con datos de la cuenta anterior.
+    const datos: Instantanea = { boleto, cartelera: cart, equipo: uid ? eq : null, vistas, actualizado: new Date().toISOString() };
     await DarfNativo.guardarWidget({ datos: JSON.stringify(datos) });
   } catch { /* los widgets se quedan con lo último que tenían */ }
 }

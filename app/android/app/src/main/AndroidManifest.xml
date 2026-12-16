@@ -88,6 +88,60 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_equipo" />
         </receiver>
+        <receiver android:name=".WidgetDarf$Agenda" android:label="@string/widget_agenda" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Show" android:label="@string/widget_show" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Llamado" android:label="@string/widget_llamado" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Pendientes" android:label="@string/widget_pendientes" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Semaforo" android:label="@string/widget_semaforo" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Ocupacion" android:label="@string/widget_ocupacion" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Apartados" android:label="@string/widget_apartados" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Honorarios" android:label="@string/widget_honorarios" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
+        <receiver android:name=".WidgetDarf$Clase" android:label="@string/widget_clase" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"
