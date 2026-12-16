@@ -95,7 +95,7 @@ function ObraGrande({ o }: { o: ObraPublica }) {
       {foto && <img src={foto} alt="" loading="lazy" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
       <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, transparent 30%, color-mix(in srgb, ${fondo} 96%, transparent) 85%)` }} />
       {esDeAcademy(o) && <SelloAcademy style={{ top: 16, left: 16 }} />}
-      <span className="pildora vidrio-pildora" style={{ position: "absolute", top: 16, ...(esDeAcademy(o) ? { right: 16 } : { left: 16 }), padding: "8px 14px", fontSize: 11, letterSpacing: "0.08em", color: "#ffffff" }}>{ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}</span>
+      <span className="pildora vidrio-pildora" style={{ position: "absolute", top: esDeAcademy(o) ? 58 : 16, left: 16, padding: "8px 14px", fontSize: 11, letterSpacing: "0.08em", color: "#ffffff" }}>{ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}</span>
       <div style={{ position: "absolute", left: 20, right: 20, bottom: 20, display: "flex", flexDirection: "column", gap: 10 }}>
         {logo
           ? <img src={logo} alt={o.nombre} style={{ width: 220, maxWidth: "100%", height: 96, objectFit: "contain", objectPosition: "left center", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.45))" }} />
