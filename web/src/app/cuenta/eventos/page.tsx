@@ -11,6 +11,7 @@ import { getEventosAsistidos, getTheme } from "@/lib/historial";
 import { formatPerformanceDate } from "@/lib/productions";
 import { AgregarCalendario } from "@/components/AgregarCalendario";
 import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mis eventos" };
 
@@ -35,7 +36,7 @@ export default async function Eventos() {
         Los eventos que apartaste (y su pago) y las funciones a las que ya fuiste.
       </PageHeading>
       <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-5 md:px-16">
-        <Link href="/cuenta" className="text-sm font-bold text-lila"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+        <Volver href="/cuenta" className="text-sm font-bold text-lila">Mi cuenta</Volver>
         <section aria-labelledby="mios-t" className="flex flex-col gap-4">
           <h2 id="mios-t" className="text-xl font-black">Eventos DARF</h2>
           {mios.length === 0 ? (

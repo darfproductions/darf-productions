@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/panel/ActionForm";
-import { Icono } from "@/components/Icono";
 import { Card, PanelTitle, input } from "@/components/panel/ui";
 import { datosPagoDe, getCierre } from "@/lib/honorarios";
 import { lineaParte, type CierreResultado, type PagoPersona } from "@/lib/honorarios-rules";
@@ -10,6 +8,7 @@ import { requireCabeza } from "@/lib/permissions";
 import { agregarPartida, cerrarCierre, guardarCierre, quitarPartida } from "../../actions";
 import { DatoPagoPersona, EstadoPagoPersona } from "../../DatoPagoPersona";
 import { Comprobante } from "../../mes/Comprobante";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Cierre de temporada" };
 
@@ -38,7 +37,7 @@ export default async function Cierre({ params }: PageProps<"/panel/honorarios/ci
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/panel/honorarios/cierres" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Cierres de temporada</Link>
+      <Volver href="/panel/honorarios/cierres" className="text-sm font-bold text-violeta-claro">Cierres de temporada</Volver>
       <PanelTitle eyebrow={`Honorarios · ${d.obra?.nombre ?? c.production_id}`} title={c.nombre}>
         {cerrado ? `Cerrado el ${new Date(c.cerrado_at!).toLocaleDateString("es-MX", { timeZone: "America/Mexico_City", dateStyle: "long" })}: ya no se recalcula.` : "En captura: revisa los números y el reparto, y ciérralo cuando Patricio presente el reporte final."}
       </PanelTitle>

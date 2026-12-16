@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ExpedienteForm } from "@/components/ExpedienteForm";
 import { ExpedienteAviso } from "@/components/ExpedienteAviso";
 import { Icono } from "@/components/Icono";
@@ -8,6 +7,7 @@ import { requireSession } from "@/lib/auth";
 import { getMiExpedienteFalta } from "@/lib/expediente-aviso";
 import { edad, type PersonFile } from "@/lib/member-rules";
 import { createClient } from "@/lib/supabase/server";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mi expediente" };
 
@@ -24,7 +24,7 @@ export default async function MiExpediente() {
       <PageHeading eyebrow="Mi cuenta" title="Mi expediente">
         Tus datos personales, de salud y de emergencia. Es uno solo y se usa en todas tus producciones; solo lo ve la producción.
       </PageHeading>
-      <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+      <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
       <ExpedienteAviso faltan={faltan} />
       {faltan && faltan.length === 0 && <p className="rounded-2xl bg-telon px-4 py-3 text-sm font-bold text-exito"><Icono nombre="check" /> Tu expediente está completo.</p>}
       <section className="rounded-2xl bg-telon p-6">

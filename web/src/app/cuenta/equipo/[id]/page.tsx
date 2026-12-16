@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { PageHeading } from "@/components/PageHeading";
@@ -14,6 +13,7 @@ import { getTeamSpace, signTeamFiles, teamRoles, teamRosterPublic } from "@/lib/
 import { attendNote, markTeamRead, removeTeamMaterial, saveTeamMaterial } from "@/lib/team-actions";
 import { espacioPid, separarJuntas, TIPO_JUNTA } from "@/lib/team-rules";
 import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mi equipo" };
 
@@ -52,7 +52,7 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
         {yo?.roles?.length ? `Tu rol: ${yo.roles.join(", ")}.` : gestiona ? "Lo ves porque manejas el portal del equipo." : ""}
       </PageHeading>
       <div className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 md:px-16">
-        <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+        <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
         <ul className="grid gap-3 sm:grid-cols-3">
           <li className={caja}><span className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Notas pendientes</span><span className="text-3xl font-black">{notasPend.length}</span></li>
           <li className={caja}><span className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Avisos sin leer</span><span className="text-3xl font-black">{sinLeer.length}</span></li>

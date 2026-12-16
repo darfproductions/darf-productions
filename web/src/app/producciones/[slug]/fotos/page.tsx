@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/PageHeading";
-import { Icono } from "@/components/Icono";
 import { formatPerformanceDate, getProduction } from "@/lib/productions";
 import { createClient } from "@/lib/supabase/server";
+import { Volver } from "@/components/Volver";
 
 // 0114: fotos de cada función. El aviso "Ya están las fotos de tu función" trae aquí con ?funcion=<id>.
 
@@ -56,7 +56,7 @@ export default async function FotosFuncion({ params, searchParams }: PageProps<"
             ))}
           </ul>
         )}
-        <Link href={`/producciones/${p.id}`} className="self-start text-sm font-bold text-lila"><Icono nombre="flecha-izq" /> Volver a {p.nombre}</Link>
+        <Volver href={`/producciones/${p.id}`} className="self-start text-sm font-bold text-lila">Volver a {p.nombre}</Volver>
       </div>
     </main>
   );

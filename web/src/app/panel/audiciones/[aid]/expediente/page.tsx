@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card } from "@/components/panel/ui";
 import { Icono } from "@/components/Icono";
 import { PrintButton } from "@/components/PrintButton";
@@ -10,6 +9,7 @@ import { requireAudition } from "@/lib/panel-auditions";
 import { createClient } from "@/lib/supabase/server";
 import { LoQuePusieron } from "../votacion/LoQuePusieron";
 import { Encabezado, Seccion, Votos, celda, fechaMx, th } from "./Secciones";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Expediente" };
 
@@ -35,7 +35,7 @@ export default async function ExpedientePage({ params }: PageProps<"/panel/audic
     <div className="flex flex-col gap-7 print:gap-5 print:text-black">
       <Card className="flex flex-col gap-2 print:hidden">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={`/panel/audiciones/${aid}/cast`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Cast</Link>
+          <Volver href={`/panel/audiciones/${aid}/cast`} className="text-sm font-bold text-violeta-claro">Cast</Volver>
           <div className="flex flex-wrap items-center gap-3">
             <a href={`/panel/audiciones/${aid}/exportar/evaluaciones`} className="text-sm font-bold text-violeta-claro">Evaluaciones en Excel <Icono nombre="flecha-abajo" /></a>
             <PrintButton label="Guardar como PDF" />

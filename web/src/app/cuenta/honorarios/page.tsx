@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Icono } from "@/components/Icono";
 import { PageHeading } from "@/components/PageHeading";
 import { requireSession } from "@/lib/auth";
 import { mayus } from "@/lib/dates";
@@ -10,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { noMeLlego, yaMeLlego, yaMeLlegoCierre } from "./actions";
 import { DatosPago, type DatosPagoFila } from "./DatosPago";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Mis honorarios" };
 
@@ -102,7 +102,7 @@ export default async function MisHonorarios() {
       <PageHeading eyebrow="Mi cuenta" title="Mis honorarios">
         Cómo quieres cobrar y lo que DARF te ha pagado: cuánto, cuándo, cómo y de qué obra (cada mes y en los cierres de temporada).
       </PageHeading>
-      <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+      <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
       {(empleos.length > 0 || (enCasa ?? 0) > 0) && (
         <section aria-labelledby="de-darf" className="flex flex-col gap-3 rounded-2xl bg-telon p-6">
           <h2 id="de-darf" className="titular text-xl">Lo que recibes de DARF</h2>

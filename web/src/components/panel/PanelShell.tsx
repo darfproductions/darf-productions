@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { logout } from "@/app/entrar/actions";
 import { FormSinBorrar } from "@/components/FormSinBorrar";
+import { anteriorDelSitio } from "@/components/Volver";
 import { Icono, type IconoNombre } from "@/components/Icono";
 import type { NavSection } from "@/lib/panel-nav";
 import { areaAbierta, empresaMenu, obraDeRuta, type AreaMenu } from "@/lib/panel-shell-rules";
@@ -227,14 +228,13 @@ function MenuLateral({ path, obra, obras, base, menu, pendientes, avisos, nombre
 }
 
 // Regresar a la pantalla anterior (Diego 2026-12-15: en celular había que abrir el menú para volver).
-// Si se entró directo por una liga y no hay pantalla anterior del panel, va al Inicio.
+// Si se entró directo por una liga y no hay pantalla anterior del sitio, va al Inicio.
 function Regresar() {
   const router = useRouter();
   return (
     <button type="button" aria-label="Regresar" title="Regresar"
       onClick={() => {
-        const delPanel = document.referrer.startsWith(window.location.origin) && window.history.length > 1;
-        if (delPanel) router.back(); else router.push("/panel");
+        if (anteriorDelSitio()) router.back(); else router.push("/panel");
       }}
       className="grid size-10 shrink-0 place-items-center rounded-full border border-linea-2 text-texto-2 hover:border-white/50 hover:text-texto">
       <Icono nombre="flecha-izq" />

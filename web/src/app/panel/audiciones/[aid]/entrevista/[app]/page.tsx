@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icono } from "@/components/Icono";
 import { requireAudition } from "@/lib/panel-auditions";
 import { createClient } from "@/lib/supabase/server";
 import { EnEscenaHost } from "../EnEscenaHost";
 import { EntrevistaForm } from "../EntrevistaForm";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Entrevista" };
 
@@ -24,7 +23,7 @@ export default async function EntrevistaAspirante({ params }: PageProps<"/panel/
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={`/panel/audiciones/${aid}/entrevista`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Lista de entrevistas</Link>
+      <Volver href={`/panel/audiciones/${aid}/entrevista`} className="text-sm font-bold text-violeta-claro">Lista de entrevistas</Volver>
       <EnEscenaHost aid={aid} actual={actual} esta={{ app, nombre: (data as { nombre: string }).nombre }} />
       <EntrevistaForm aid={aid} app={app} />
     </div>

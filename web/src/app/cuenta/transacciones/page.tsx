@@ -6,6 +6,7 @@ import { getTransacciones } from "@/lib/historial";
 import { formatPerformanceDate } from "@/lib/productions";
 import { formatMoney } from "@/lib/tickets";
 import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Transacciones" };
 
@@ -28,7 +29,7 @@ export default async function Transacciones() {
         Todas tus órdenes de boletos: pagadas, pendientes y canceladas.
       </PageHeading>
       <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-5 md:px-16">
-        <Link href="/cuenta" className="text-sm font-bold text-lila"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+        <Volver href="/cuenta" className="text-sm font-bold text-lila">Mi cuenta</Volver>
         {lista.length === 0 ? (
           <p className="tarjeta p-6 text-texto-2">Todavía no tienes compras. <Link href="/producciones?estado=cartelera" className="font-bold text-lila">Ver producciones <Icono nombre="flecha-der" /></Link></p>
         ) : (

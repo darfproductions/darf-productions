@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Icono } from "@/components/Icono";
 import { PrintButton } from "@/components/PrintButton";
 import { requireSession } from "@/lib/auth";
 import { mayus } from "@/lib/dates";
 import { lineaParte, type Parte } from "@/lib/honorarios-rules";
 import { createClient } from "@/lib/supabase/server";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Recibo de honorarios" };
 
@@ -48,7 +47,7 @@ export default async function Recibo({ params, searchParams }: PageProps<"/cuent
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-4 px-5 pb-16 pt-6 md:px-8 print:p-0">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-        <Link href="/cuenta/honorarios" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mis honorarios</Link>
+        <Volver href="/cuenta/honorarios" className="text-sm font-bold text-violeta-claro">Mis honorarios</Volver>
         {fila.folio && <PrintButton />}
       </div>
       {!fila.folio ? (

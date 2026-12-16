@@ -10,6 +10,7 @@ import { completa, filasBoleta, promedio } from "@/lib/rubric-rules";
 import { createClient } from "@/lib/supabase/server";
 import { Icono } from "@/components/Icono";
 import { entregarCalificaciones, publishPeriod, regresarEntrega } from "../actions";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Evaluar" };
 
@@ -35,7 +36,7 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
     const materias = criterios.filter((c) => mias.includes(c.id));
     return (
       <div className="flex flex-col gap-4">
-        <Link href={base} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Evaluaciones</Link>
+        <Volver href={base} className="text-sm font-bold text-violeta-claro">Evaluaciones</Volver>
         <Card className="flex flex-col gap-3">
           <h2 className="titular text-xl">{per.nombre}</h2>
           <p className="text-sm text-texto-2">Tus propuestas en {materias.map((c) => c.nombre).join(", ") || "—"}. El maestro de la materia las revisa.</p>
@@ -88,7 +89,7 @@ export default async function Periodo({ params }: PageProps<"/panel/producciones
   const porRevisar = (uid: string) => props.filter((q) => q.user_id === uid && q.estado === "pendiente").length;
   return (
     <div className="flex flex-col gap-4">
-      <Link href={base} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Evaluaciones</Link>
+      <Volver href={base} className="text-sm font-bold text-violeta-claro">Evaluaciones</Volver>
       <Card className="flex flex-col gap-3">
         <h2 className="titular text-xl">{per.nombre} {per.publicado_at && <span className="text-sm font-normal text-exito">· publicado</span>}</h2>
         {criterios.length === 0 && <p className="text-sm text-aviso">Primero agrega criterios a la rúbrica.</p>}

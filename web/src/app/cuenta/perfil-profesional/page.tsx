@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageHeading } from "@/components/PageHeading";
 import { ProProfileEditor } from "@/components/pro/ProProfileEditor";
 import { edad } from "@/lib/member-rules";
 import { requireSession } from "@/lib/auth";
 import { getPro } from "@/lib/pro-profile";
 import { createClient } from "@/lib/supabase/server";
-import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Perfil profesional" };
 
@@ -23,7 +22,7 @@ export default async function MiPerfilProfesional() {
         Lo que verán directores y público de ti como artista. Es distinto de tu foto personal de la cuenta.
       </PageHeading>
       <div className="mx-auto flex max-w-[900px] flex-col gap-4 px-5">
-        <Link href="/cuenta" className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Mi cuenta</Link>
+        <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
         {error || !pid ? <p className="text-[#ff8fa3]">No se pudo abrir tu perfil. Intenta de nuevo.</p> : (
           <ProProfileEditor pid={pid as string} nombre={session.profile?.nombre || session.email} pro={pro} fotos={fotos} team={false} esMenor={e !== null && e < 18} />
         )}

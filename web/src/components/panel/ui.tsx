@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Icono } from "@/components/Icono";
+import { Volver } from "@/components/Volver";
 
 // Piezas visuales comunes del panel. Toman los tokens del Kit de Marca (globals.css):
 // el panel conserva su acomodo oscuro; aquí solo cambia la piel.
@@ -71,5 +71,5 @@ export function Segmentos({ label, items }: { label: string; items: { href: stri
 export const botonIcono = "grid size-9 shrink-0 place-items-center rounded-full border border-linea-2 text-texto-2 hover:border-white/50 hover:text-texto";
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return <Link href={href} className="text-sm font-bold text-lila hover:text-[#c6b8ff]"><Icono nombre="flecha-izq" /> {children}</Link>;
+  return <Volver href={href} className="text-sm font-bold text-lila hover:text-[#c6b8ff]">{children}</Volver>;
 }

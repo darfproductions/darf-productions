@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Card } from "@/components/panel/ui";
-import { Icono } from "@/components/Icono";
 import { PrintButton } from "@/components/PrintButton";
 import type { Expediente } from "@/lib/evaluaciones-rules";
 import { requireAudition } from "@/lib/panel-auditions";
 import { createClient } from "@/lib/supabase/server";
 import { Encabezado, Votos } from "../../expediente/Secciones";
+import { Volver } from "@/components/Volver";
 
 export const metadata: Metadata = { title: "Votación en PDF" };
 
@@ -20,7 +19,7 @@ export default async function VotacionPdf({ params }: PageProps<"/panel/audicion
   return (
     <div className="flex flex-col gap-5 print:gap-4 print:text-black">
       <Card className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link href={`/panel/audiciones/${aid}/votacion`} className="text-sm font-bold text-violeta-claro"><Icono nombre="flecha-izq" /> Votación</Link>
+        <Volver href={`/panel/audiciones/${aid}/votacion`} className="text-sm font-bold text-violeta-claro">Votación</Volver>
         <PrintButton label="Guardar como PDF" />
       </Card>
       <Encabezado e={e} que="Votación del cast" />
