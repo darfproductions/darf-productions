@@ -26,7 +26,7 @@ export function SeccionObras({ id, titulo, nota, children }: { id: string; titul
 }
 
 /** Obra en cartelera: tarjeta panorámica con ambiente, logo, compra y próxima función. */
-export function ObraPanoramica({ p }: { p: PublicProduction }) {
+export function ObraPanoramica({ p, base = "/producciones" }: { p: PublicProduction; /** DARF Academy: "/academy". */ base?: string }) {
   const t = getTheme(p);
   const f = p.proxima ? partesFuncion(p.proxima) : null;
   // Póster oficial limpio (0093): 16:9 en computadora; en celular (tarjeta alta) el 3:4.
@@ -58,12 +58,12 @@ export function ObraPanoramica({ p }: { p: PublicProduction }) {
           {p.price > 0 && <li className="chip chip-obra num">Desde {formatPrice(p.price)}</li>}
         </ul>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/producciones/${p.id}#funciones`} className="fb fb-luz">{textosVenta(p.modo_venta).cta}</Link>
-          <Link href={`/producciones/${p.id}`} className="fb fb-obra">Conocer la obra</Link>
+          <Link href={`${base}/${p.id}#funciones`} className="fb fb-luz">{textosVenta(p.modo_venta).cta}</Link>
+          <Link href={`${base}/${p.id}`} className="fb fb-obra">Conocer la obra</Link>
         </div>
       </div>
       {f && (
-        <Link href={`/producciones/${p.id}#funciones`} className="glass absolute bottom-10 right-10 hidden gap-1 px-[22px] py-[18px] text-texto lg:grid">
+        <Link href={`${base}/${p.id}#funciones`} className="glass absolute bottom-10 right-10 hidden gap-1 px-[22px] py-[18px] text-texto lg:grid">
           <span className="text-[12.5px] text-texto-3">Próxima función</span>
           <strong className="text-lg">{mayus(f.dia)} {f.numero} {f.mes} · {f.hora}</strong>
         </Link>

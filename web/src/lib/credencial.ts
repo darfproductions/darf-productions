@@ -39,3 +39,18 @@ export async function esCuentaEmpresa(): Promise<boolean> {
   const { data } = await supabase.rpc("es_cuenta_empresa", { uid: auth.user.id });
   return data === true;
 }
+
+/** 0190: credencial de alumno de DARF Academy (lo que llega de credencial_academy_mia). */
+export type CredencialAcademy = { token: string; codigo: string; obra_id: string; obra: string; grupo: string | null; anio: number };
+export type MiCredencialAcademyVista = CredencialAcademy & { nombre: string; fotoUrl: string | null; qr: string };
+
+/** Mi credencial de alumno de DARF Academy, con el mismo QR personal de mi credencial de DARF. Null si no soy alumno. */
+export const getMiCredencialAcademy = cache(async function getMiCredencialAcademy(): Promise<MiCredencialAcademyVista | null> {
+  const supabase = await createClient();
+  const [{ data }, session] = await Promise.all([supabase.rpc("credencial_academy_mia"), getSession()]);
+  if (!data) return null;
+  const c = data as CredencialAcademy;
+  const fotoUrl = await avatarUrl(session?.profile?.foto_path);
+  const qr = await QRCode.toDataURL(ligaGafete(await origen(), c.token), { margin: 1, width: 480, errorCorrectionLevel: "M" });
+  return { ...c, nombre: session?.profile?.nombre ?? "", fotoUrl, qr };
+});

@@ -5,11 +5,17 @@ import type { PanelAccessData } from "@/lib/panel-nav";
 
 // DARF Academy (0187). Mientras no esté abierta al público, /academy y su parte del panel solo las ve Casa DARF.
 
-/** ¿DARF Academy ya está abierta al público? (público; guardado 60 s, se refresca al cambiarlo en el panel). */
-export const getAcademyPublica = publico("academy", async (supabase): Promise<boolean> => {
-  const { data } = await supabase.from("academy_config").select("publica").maybeSingle();
-  return !!(data as { publica?: boolean } | null)?.publica;
+/** Configuración pública de DARF Academy: si ya está abierta y su obra destacada (guardado 60 s, se refresca al cambiarla). */
+export const getAcademyConfig = publico("academy", async (supabase): Promise<{ publica: boolean; destacada: string | null }> => {
+  const { data } = await supabase.from("academy_config").select("publica, destacada").maybeSingle();
+  const d = data as { publica?: boolean; destacada?: string | null } | null;
+  return { publica: !!d?.publica, destacada: d?.destacada ?? null };
 });
+
+/** ¿DARF Academy ya está abierta al público? */
+export async function getAcademyPublica(): Promise<boolean> {
+  return (await getAcademyConfig()).publica;
+}
 
 /** Quién ve la sección: todos si está abierta; si no, solo Casa DARF. */
 export function puedeVerAcademy(publica: boolean, access: PanelAccessData | null): boolean {
