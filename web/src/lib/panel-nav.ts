@@ -359,7 +359,7 @@ export function tabActiva(grupos: GrupoTabs[], sub: string): { grupo: GrupoObra 
 export type Section = { href: string; label: string };
 
 export type NavSection = {
-  id: "hoy" | "obras" | "academy" | "personas" | "ventas" | "eventos" | "sitio" | "nomina" | "honorarios" | "ajustes";
+  id: "hoy" | "obras" | "academy" | "pagos" | "personas" | "ventas" | "eventos" | "sitio" | "nomina" | "honorarios" | "ajustes";
   label: string;
   /** A dónde lleva la sección (su primera subpestaña). */
   href: string;
@@ -368,6 +368,12 @@ export type NavSection = {
   /** Rutas que pertenecen a la sección (para marcarla como activa). */
   match: string[];
 };
+
+/** 0192: ¿me toca algo de la bandeja de pagos? Mensualidades, depósitos de boletos, nómina u honorarios. */
+export function hasPagosAccess(a: PanelAccessData): boolean {
+  return a.isDirector || !!a.cabeza || casa(a, "casa.nomina")
+    || Object.values(a.byProduction).some((p) => p.includes("mensualidades.gestionar") || p.includes("dinero.verificar"));
+}
 
 /** ¿Tengo reportes de al menos una obra? */
 export function hasReportAccess(a: PanelAccessData): boolean {
@@ -400,6 +406,10 @@ export function panelMenu(a: PanelAccessData): NavSection[] {
   // DARF Academy (0187): solo Casa DARF mientras se construye.
   if (esCasa(a)) {
     out.push({ id: "academy", label: "DARF Academy", href: "/panel/academy", subs: [{ href: "/panel/academy", label: "DARF Academy" }], match: ["/panel/academy"] });
+  }
+  // Pagos (0192): todo lo de dinero que espera a alguien, en una sola bandeja.
+  if (hasPagosAccess(a)) {
+    out.push({ id: "pagos", label: "Pagos", href: "/panel/pagos", subs: [{ href: "/panel/pagos", label: "Pagos" }], match: ["/panel/pagos"] });
   }
   const personas: Section[] = [
     ...(casa(a, "casa.personas") ? [{ href: "/panel/personas", label: "Directorio" }, { href: "/panel/cumpleanos", label: "Cumpleaños" }] : []),

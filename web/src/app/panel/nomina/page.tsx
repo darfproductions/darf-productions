@@ -20,7 +20,7 @@ type Empleado = {
   sueldo: number; periodicidad: string; comision_pct: number | null; notas: string | null; activo: boolean;
   profiles: { nombre: string | null } | null;
 };
-type Mov = Movimiento & { id: string; empleado_id: string; concepto: string | null };
+type Mov = Movimiento & { id: string; empleado_id: string; concepto: string | null; recibido_at: string | null; no_llego_at: string | null; no_llego_nota: string | null };
 
 const etiqueta = (xs: { id: string; label: string }[], id: string) => xs.find((x) => x.id === id)?.label ?? id;
 
@@ -39,7 +39,7 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
   const empleados = (emps ?? []) as unknown as Empleado[];
   const ids = empleados.map((e) => e.id);
   const { data: movsData } = ids.length
-    ? await supabase.from("empleado_movimientos").select("id, empleado_id, tipo, monto, pagado, fecha, concepto").in("empleado_id", ids).order("fecha", { ascending: false })
+    ? await supabase.from("empleado_movimientos").select("id, empleado_id, tipo, monto, pagado, fecha, concepto, recibido_at, no_llego_at, no_llego_nota").in("empleado_id", ids).order("fecha", { ascending: false })
     : { data: [] };
   const movs = (movsData ?? []) as Mov[];
   const delMes = movs.filter((m) => mesDe(m.fecha) === mes);
@@ -108,6 +108,9 @@ export default async function Nomina({ searchParams }: PageProps<"/panel/nomina"
                         <span className="min-w-0">
                           <b>{etiqueta(MOVIMIENTOS, x.tipo)}</b> <span className={x.tipo === "descuento" ? "text-[#ffb3be]" : "text-texto-2"}>{x.tipo === "descuento" ? "-" : ""}{pesos(Number(x.monto))}</span>
                           <span className="block text-xs text-texto-3">{x.fecha}{x.concepto ? ` · ${x.concepto}` : ""}</span>
+                          {/* 0192: lo que contestó el empleado. */}
+                          {x.pagado && x.recibido_at && <span className="block text-xs text-exito"><Icono nombre="check" /> Le llegó</span>}
+                          {x.pagado && !x.recibido_at && x.no_llego_at && <span className="block text-xs font-bold text-[#ffb3be]">Dice que no le llegó{x.no_llego_nota ? `: «${x.no_llego_nota}»` : ""}</span>}
                         </span>
                         <span className="flex items-center gap-2">
                           <FormSinBorrar action={marcarPagado}>{ocultos(e.id)}<input type="hidden" name="mid" value={x.id} /><input type="hidden" name="pagado" value={x.pagado ? "0" : "1"} />
