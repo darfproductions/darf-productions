@@ -1,4 +1,5 @@
 import { ActionForm } from "@/components/panel/ActionForm";
+import { SubirComprobante } from "@/components/ventas/SubirComprobante";
 import { input } from "@/components/panel/ui";
 import type { SaleOrder } from "@/lib/sales";
 import { formatMoney } from "@/lib/tickets";
@@ -22,7 +23,7 @@ function Motivo({ id, placeholder }: { id: string; placeholder: string }) {
 
 // Acciones de una orden (0088): aprobar con método y referencia, rechazar o cancelar con motivo,
 // cancelar un boleto y dar más tiempo a un apartado (también a uno vencido).
-export function OrderActions({ pid, o, obra, funcion, limite, ligaCuenta, puertas }: { pid: string; o: SaleOrder; obra: string; funcion: string; limite?: string | null; ligaCuenta: string; puertas?: string | null }) {
+export function OrderActions({ pid, o, obra, funcion, limite, ligaCuenta, puertas, comprobante = false }: { pid: string; o: SaleOrder; obra: string; funcion: string; limite?: string | null; ligaCuenta: string; puertas?: string | null; comprobante?: boolean }) {
   const activos = o.tickets.filter((t) => t.is_active);
   const h = { pid, order: o.id };
   // WhatsApp con un toque (Bloque 4A): mensaje ya escrito al teléfono del comprador.
@@ -36,6 +37,11 @@ export function OrderActions({ pid, o, obra, funcion, limite, ligaCuenta, puerta
         <details className="group">
           <summary className={`${resumen} border-transparent bg-[#22c55e] text-[#052e16]`}>Aprobar</summary>
           <div className={panel}>
+            {/* Diego 2026-12-16: el comprobante nunca lo sube el público; aquí el equipo lo puede guardar (opcional). */}
+            <div className="flex flex-col gap-1 text-xs font-semibold text-texto-2">
+              Comprobante (opcional)
+              <SubirComprobante pid={pid} order={o.id} tiene={comprobante} />
+            </div>
             <ActionForm action={approveOrder} hidden={h} confirm={`¿Aprobar ${o.order_code} por ${formatMoney(o.total)}? Confirma antes que recibiste el pago.`} submit="Aprobar orden" submitClass="rounded-full bg-[#22c55e] px-4 py-2 text-xs font-bold text-[#052e16] disabled:opacity-60">
               <label htmlFor={`m-${o.id}`} className="flex flex-col gap-1 text-xs font-semibold text-texto-2">
                 Cómo pagó
