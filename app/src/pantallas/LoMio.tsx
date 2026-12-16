@@ -16,12 +16,14 @@ import { Fila, Titulo } from "~/pantallas/Cuenta";
 //   - /cuenta/mio: quien no tiene cuarta pestaña pero sí algo de esto (p. ej. vendedor o perfil profesional).
 
 /** Selector "Hoy · Lo mío" arriba de la pestaña Equipo. */
-export function SegmentoEquipo({ actual }: { actual: "hoy" | "mio" }) {
+export function SegmentoEquipo({ actual }: { actual: "hoy" | "mio" | "calendario" }) {
   const navegar = useNavigate();
+  const ir = (a: typeof actual, ruta: string) => actual !== a && navegar(ruta, { replace: true });
   return (
     <div role="tablist" aria-label="Equipo" className="segmentos">
-      <button role="tab" aria-selected={actual === "hoy"} onClick={() => actual !== "hoy" && navegar("/equipo", { replace: true })}>Hoy</button>
-      <button role="tab" aria-selected={actual === "mio"} onClick={() => actual !== "mio" && navegar("/equipo/mio", { replace: true })}>Lo mío</button>
+      <button role="tab" aria-selected={actual === "hoy"} onClick={() => ir("hoy", "/equipo")}>Hoy</button>
+      <button role="tab" aria-selected={actual === "mio"} onClick={() => ir("mio", "/equipo/mio")}>Lo mío</button>
+      <button role="tab" aria-selected={actual === "calendario"} onClick={() => ir("calendario", "/equipo/calendario")}>Calendario</button>
     </div>
   );
 }
@@ -70,6 +72,7 @@ export function LoMio({ donde }: { donde: "equipo" | "obra" | "cuenta" }) {
         <Titulo>{donde === "obra" ? "Lo mío" : "Lo tuyo como parte de DARF"}</Titulo>
         {cargando && !datos ? <div className="esqueleto" style={{ height: 180, borderRadius: 20 }} /> : (
           <div className="tarjeta lista">
+            <Fila icono="calendario" texto="Mi calendario" ayuda="Ensayos, funciones, juntas y tus boletos" onClick={() => navegar(donde === "equipo" ? "/equipo/calendario" : "/cuenta/calendario")} />
             {datos?.nomina && <Fila icono="tarjeta" texto="Mi trabajo en DARF" ayuda="Tu puesto y lo que te han pagado" onClick={() => navegar("/cuenta/nomina")} />}
             {datos?.honorarios && <Fila icono="wallet" texto="Mis honorarios" ayuda="Cómo cobras y lo que te han pagado" onClick={() => navegar("/cuenta/honorarios")} />}
             {(datos?.contratos ?? 0) > 0 && <Fila icono="documento" texto="Mis contratos" ayuda={`${datos!.contratos} ${datos!.contratos === 1 ? "contrato" : "contratos"}`} onClick={() => navegar("/cuenta/contratos")} />}

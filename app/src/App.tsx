@@ -16,6 +16,7 @@ import { Boletos, PasarBoletos } from "~/pantallas/Boletos";
 import { Ajustes, Ayuda, Cuenta } from "~/pantallas/Cuenta";
 import { LoMio } from "~/pantallas/LoMio";
 import { Atencion } from "~/pantallas/Atencion";
+import { Calendario } from "~/pantallas/Calendario";
 import { MiObra, MiObraInicio } from "~/pantallas/MiObra";
 import { DiaFuncion, PuertaLocal } from "~/pantallas/DiaFuncion";
 import { EspacioEquipo, SolicitudesElenco } from "~/pantallas/EquipoEspacio";
@@ -136,6 +137,8 @@ function Marco() {
         <Route path="/cuenta/ayuda" element={<Ayuda />} />
         <Route path="/cuenta/mio" element={<LoMio donde="cuenta" />} />
         <Route path="/equipo/mio" element={<LoMio donde="equipo" />} />
+        <Route path="/equipo/calendario" element={<Calendario donde="equipo" />} />
+        <Route path="/cuenta/calendario" element={<Calendario donde="cuenta" />} />
         <Route path="/mi-obra" element={<MiObraInicio lista={<LoMio donde="obra" />} />} />
         <Route path="/mi-obra/todo" element={<LoMio donde="obra" />} />
         <Route path="/mi-obra/:pid" element={<MiObra />} />
