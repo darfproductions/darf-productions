@@ -9,7 +9,7 @@ import { PageHeading } from "@/components/PageHeading";
 import { requireSession } from "@/lib/auth";
 import { ESTADO_SOLICITUD } from "@/lib/audition-rules";
 import { formatSlot, listMyApplications, listMyInvites, numeroVisible } from "@/lib/auditions";
-import { listMyOffers, offerLabel } from "@/lib/casting";
+import { listMyOffers, offerLabel, papelAsignado } from "@/lib/casting";
 import { OfferReplyForm } from "./OfferReplyForm";
 import { env } from "@/lib/env";
 import { assetUrl, formatPerformanceDate, getTheme, posterUrl } from "@/lib/productions";
@@ -507,9 +507,11 @@ export default async function CuentaPage({ searchParams }: PageProps<"/cuenta">)
                     <p className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">{o.obra}</p>
                     <p className="text-xl font-bold">{offerLabel(o)}</p>
                     {o.mensaje && <p className="mt-1 whitespace-pre-line text-texto-2">{o.mensaje}</p>}
-                    {o.responder_antes && <p className="mt-1 text-sm text-texto-2">Responde antes del {formatSlot(o.responder_antes).toLowerCase()}</p>}
+                    {o.responder_antes && !papelAsignado(o.tipo_obra) && <p className="mt-1 text-sm text-texto-2">Responde antes del {formatSlot(o.responder_antes).toLowerCase()}</p>}
                   </div>
-                  <OfferReplyForm id={o.id} label={`${offerLabel(o)} en ${o.obra}`} />
+                  {papelAsignado(o.tipo_obra)
+                    ? <p className="text-sm font-semibold text-texto-2">Tu papel: {offerLabel(o)}. No hace falta responder.</p>
+                    : <OfferReplyForm id={o.id} label={`${offerLabel(o)} en ${o.obra}`} />}
                 </li>
               ))}
             </ul>

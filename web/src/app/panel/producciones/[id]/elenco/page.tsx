@@ -9,7 +9,7 @@ import { requirePanel } from "@/lib/permissions";
 import { assetUrl } from "@/lib/productions";
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/panel/ActionForm";
-import { ESTADO_OFERTA, listOffers, offerLabel } from "@/lib/casting";
+import { ESTADO_OFERTA, listOffers, offerLabel, papelAsignado } from "@/lib/casting";
 import { AddCreditForm, ChecksPersonajes, type OpcionPersonaje } from "./AddCreditForm";
 import { PersonajesEditor } from "@/components/panel/obra/PersonajesEditor";
 import { AjustesSeccion } from "@/components/panel/AjustesSeccion";
@@ -47,11 +47,14 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
   const access = await requirePanel(`/panel/producciones/${id}/elenco`);
   if (!can(access, id, "elenco.gestionar") && !can(access, id, "obra.editar")) redirect(`/panel/producciones/${id}`);
   const supabase = await createClient();
-  const [{ data: credits }, { data: people }, { data: chars }] = await Promise.all([
+  const [{ data: credits }, { data: people }, { data: chars }, { data: obraTipo }] = await Promise.all([
     supabase.from("production_credits").select("id, tipo, papel, foto_path, orden, people(id, nombre, profile_id), activo, publicado, solo_credito, publicar_at, credit_characters(character_id)").eq("production_id", id).order("orden").order("id"),
     supabase.from("people").select("nombre").order("nombre").limit(2000),
     supabase.from("production_characters").select("id, nombre").eq("production_id", id).order("orden").order("created_at"),
+    supabase.from("productions").select("tipo").eq("id", id).maybeSingle(),
   ]);
+  // 0194: en taller o escuela el papel se asigna, no se ofrece.
+  const asigna = papelAsignado((obraTipo as { tipo?: string | null } | null)?.tipo);
   const rows = (credits ?? []) as unknown as Row[];
   // 0112: personajes de la lista y quién ya tiene cada uno.
   const ocupado = new Map<string, string>();
@@ -89,8 +92,8 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
             </ul>
           )}
           <details>
-            <summary className="cursor-pointer text-sm font-bold">+ Ofrecer por correo (equipo técnico, creativo o elenco sin audición)</summary>
-            <div className="mt-3"><OfferForm hidden={{ production_id: id }} porCorreo /></div>
+            <summary className="cursor-pointer text-sm font-bold">{asigna ? "+ Asignar papel por correo (elenco sin audición o equipo)" : "+ Ofrecer por correo (equipo técnico, creativo o elenco sin audición)"}</summary>
+            <div className="mt-3"><OfferForm hidden={{ production_id: id }} porCorreo asigna={asigna} /></div>
           </details>
         </Card>
       )}

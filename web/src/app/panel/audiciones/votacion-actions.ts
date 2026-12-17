@@ -138,6 +138,10 @@ export async function mandarCast(_p: VotState, f: FormData): Promise<VotState> {
   if (error) return { ok: false, message: mensajeError(error) };
   const r = (data ?? {}) as { ofertas?: number; sin_cuenta?: number; avisos?: number };
   revalidatePath(`/panel/audiciones/${aid}`, "layout");
+  // 0194: en taller o escuela la oferta se crea ya aceptada (el papel se asigna).
+  if (str(f, "asigna") === "1") {
+    return { ok: true, message: `Listo: ${r.ofertas ?? 0} papeles asignados y ${r.avisos ?? 0} avisos.${r.sin_cuenta ? ` ${r.sin_cuenta} sin cuenta: avísales tú.` : ""} Ya aparecen en Elenco.` };
+  }
   return { ok: true, message: `Listo: ${r.ofertas ?? 0} ofertas enviadas y ${r.avisos ?? 0} avisos.${r.sin_cuenta ? ` ${r.sin_cuenta} sin cuenta: avísales tú.` : ""} Las respuestas llegan a Elenco.` };
 }
 

@@ -2,11 +2,13 @@ import { createClient } from "@/lib/supabase/server";
 
 // Ofertas de papel (0040, etapa 3E). La base decide quién manda, ve y responde.
 
-export { ESTADO_OFERTA, TIPO_CREDITO, offerLabel } from "@/lib/casting-rules";
+export { ESTADO_OFERTA, TIPO_CREDITO, offerLabel, papelAsignado } from "@/lib/casting-rules";
 
 export type MyOffer = {
   id: string; production_id: string; obra: string; tipo: string; papel: string | null; mensaje: string | null;
   responder_antes: string | null; estado: string; created_at: string;
+  /** 0194: tipo de la obra (taller/escuela: el papel se asigna). */
+  tipo_obra?: string | null;
 };
 
 export async function listMyOffers(): Promise<MyOffer[]> {
