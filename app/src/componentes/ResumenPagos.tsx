@@ -140,7 +140,7 @@ function ObraDesplegable({ v, abierta, alternar }: { v: FilaVenta; abierta: bool
             <>
               <Barra c={{ ...c, bloqueados: c.bloqueados }} alto={8} />
               <span className="suave" style={{ fontSize: 12 }}>
-                Próximas {v.funciones} {v.funciones === 1 ? "función" : "funciones"}: <b style={{ color: VERDE }}>{c.pagados}</b> pagados · <b style={{ color: AMBAR }}>{c.apartados}</b> apartados · {c.quedan} quedan ({c.pctTotal}%)
+                Próximas {v.funciones} {v.funciones === 1 ? "función" : "funciones"}: <b style={{ color: VERDE }}>{c.pagados}</b> pagados · <b style={{ color: AMBAR }}>{c.apartados}</b> apartados · {c.quedan} quedan (<b style={{ color: VERDE }}>{Math.round(c.pctPagados)}%</b> · <b style={{ color: AMBAR }}>{c.pctTotal}%</b>)
               </span>
             </>
           )}

@@ -53,6 +53,16 @@ function Punto({ color }: { color: string }) {
   return <span aria-hidden="true" style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: color, marginRight: 5 }} />;
 }
 
+/** Los dos porcentajes: lo pagado en verde y, junto, lo pagado + apartado en ámbar. */
+export function Porcentajes({ c, chico }: { c: Conteo; chico?: boolean }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "baseline", gap: 6, fontWeight: 900, fontSize: chico ? 13 : 14 }} aria-label={`${Math.round(c.pctPagados)}% pagado, ${c.pctTotal}% con apartados`}>
+      <span style={{ color: VERDE }}>{Math.round(c.pctPagados)}%</span>
+      <span style={{ color: AMBAR, fontSize: chico ? 11 : 12 }}>{c.pctTotal}%</span>
+    </span>
+  );
+}
+
 export function Numeros({ c }: { c: Conteo }) {
   return (
     <p className="suave" style={{ margin: 0, fontSize: 12, display: "flex", flexWrap: "wrap", gap: "2px 12px" }}>
@@ -72,7 +82,7 @@ function Funcion({ f }: { f: FuncionProgreso }) {
       <button onClick={() => setAbierta((v) => !v)} aria-expanded={abierta} style={{ display: "flex", flexDirection: "column", gap: 8, background: "none", border: 0, padding: 0, color: "inherit", textAlign: "left", cursor: "pointer" }}>
         <span style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, width: "100%" }}>
           <span style={{ fontWeight: 800, fontSize: 14 }}>{nombreFuncion(f.starts_at)}{!f.on_sale && <span className="suave" style={{ fontSize: 11, fontWeight: 600, marginLeft: 6 }}>sin venta</span>}</span>
-          <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 900, fontSize: 14 }}>{t.pctTotal}%
+          <span style={{ display: "flex", alignItems: "center", gap: 6, fontWeight: 900, fontSize: 14 }}><Porcentajes c={t} />
             <span style={{ display: "inline-flex", transition: "transform .2s", transform: abierta ? "rotate(90deg)" : "none", opacity: 0.6 }}><Icono nombre="derecha" tamano={14} /></span>
           </span>
         </span>
@@ -87,7 +97,7 @@ function Funcion({ f }: { f: FuncionProgreso }) {
             return (
               <div key={z.id ?? "sin"} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 <span style={{ display: "flex", justifyContent: "space-between", fontSize: 13, fontWeight: 700 }}>
-                  <span>{z.color && <Punto color={z.color} />}{z.nombre}</span><span>{c.pctTotal}%</span>
+                  <span>{z.color && <Punto color={z.color} />}{z.nombre}</span><Porcentajes c={c} chico />
                 </span>
                 <Barra c={c} alto={8} />
                 <Numeros c={c} />
@@ -105,7 +115,7 @@ export function ComoVa({ p }: { p: { proximas: FuncionProgreso[]; pasadas: Funci
   return (
     <section className="tarjeta" style={{ padding: "16px 18px" }}>
       <h2 className="titulo-seccion" style={{ fontSize: 18 }}>Cómo va la venta</h2>
-      <p className="suave" style={{ margin: "4px 0 0", fontSize: 12 }}>Por función: verde pagado, ámbar apartado y gris reservado. Toca una para verla por zona.</p>
+      <p className="suave" style={{ margin: "4px 0 0", fontSize: 12 }}>Por función: verde pagado, ámbar apartado y gris reservado. El porcentaje verde es lo pagado y el ámbar, lo pagado más lo apartado. Toca una para verla por zona.</p>
       {p.proximas.length === 0 && <p className="suave" style={{ margin: "12px 0 0", fontSize: 13 }}>No hay funciones próximas.</p>}
       <div style={{ display: "flex", flexDirection: "column" }}>{p.proximas.map((f) => <Funcion key={f.id} f={f} />)}</div>
       {p.pasadas.length > 0 && (
