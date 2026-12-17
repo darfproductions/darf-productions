@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- retratos desde Storage (Fase 2) */
 import type { Credit } from "@/lib/production-content";
+import { agruparEnsamble } from "@/lib/elenco-orden-rules";
 
 // Elenco y equipos con fotos sin saturar la página:
 // - Reparto: tarjetas con retrato 3:4 (hasta 6 por fila); se ven las primeras 12, el resto al desplegar.
@@ -39,8 +40,15 @@ function Nombre({ persona, perfil, className }: { persona: string; perfil?: stri
   return perfil ? <a href={perfil} className={`${className} underline-offset-4 hover:underline`}>{persona}</a> : <span className={className}>{persona}</span>;
 }
 
-export function CastGrid({ reparto }: { reparto: { personaje: string; persona: string; foto?: string; perfil?: string }[] }) {
-  const card = (r: (typeof reparto)[number], i: number) => (
+type Papel = { personaje: string; persona: string; foto?: string; perfil?: string; principal?: boolean };
+
+const ETIQUETA = "text-[11px] font-bold uppercase tracking-[0.24em] text-obra-acento";
+
+/** Elenco con personaje (Diego 2026-12-17): "Principales" arriba y "Reparto" abajo, si la obra marca protagonistas. */
+export function CastGrid({ reparto }: { reparto: Papel[] }) {
+  const principales = reparto.filter((r) => r.principal);
+  const resto = reparto.filter((r) => !r.principal);
+  const card = (r: Papel, i: number) => (
     <li key={i} className="group/c flex min-w-0 flex-col gap-2 md:gap-3">
       <div className="overflow-hidden rounded-[18px]"><Avatar name={r.persona} foto={r.foto} size="lg" /></div>
       <div className="grid gap-0.5">
@@ -49,43 +57,71 @@ export function CastGrid({ reparto }: { reparto: { personaje: string; persona: s
       </div>
     </li>
   );
-  const first = reparto.slice(0, 12);
-  const rest = reparto.slice(12);
   const grid = "grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-7 xl:grid-cols-6";
+  const first = resto.slice(0, 12);
+  const rest = resto.slice(12);
   return (
-    <div className="flex flex-col gap-6">
-      <ul className={grid}>{first.map(card)}</ul>
-      {rest.length > 0 && (
-        <details className="group flex flex-col gap-6">
-          <summary className={`${MORE} self-start group-open:mb-6`}>
-            <span className="group-open:hidden">Ver todo el reparto ({reparto.length})</span>
-            <span className="hidden group-open:inline">Ver menos</span>
-          </summary>
-          <ul className={grid}>{rest.map((r, i) => card(r, i + 12))}</ul>
-        </details>
+    <div className="flex flex-col gap-10">
+      {principales.length > 0 && (
+        <div className="flex flex-col gap-4">
+          <p className={ETIQUETA}>Principales</p>
+          <ul className={grid}>{principales.map(card)}</ul>
+        </div>
+      )}
+      {resto.length > 0 && (
+        <div className="flex flex-col gap-4">
+          {principales.length > 0 && <p className={ETIQUETA}>Reparto</p>}
+          <ul className={grid}>{first.map(card)}</ul>
+          {rest.length > 0 && (
+            <details className="group flex flex-col gap-6">
+              <summary className={`${MORE} self-start group-open:mb-6`}>
+                <span className="group-open:hidden">Ver todo el reparto ({resto.length})</span>
+                <span className="hidden group-open:inline">Ver menos</span>
+              </summary>
+              <ul className={grid}>{rest.map((r, i) => card(r, i + 12))}</ul>
+            </details>
+          )}
+        </div>
       )}
     </div>
   );
 }
 
-export function Ensemble({ items }: { items: { persona: string; foto?: string; perfil?: string }[] }) {
-  const item = (n: { persona: string; foto?: string; perfil?: string }, i: number) => (
+type Integrante = { persona: string; foto?: string; perfil?: string; grupo?: string | null };
+
+/** Ensamble por grupo (Surfistas, Motociclistas…); quien no tiene grupo va bajo "Ensamble". */
+export function Ensemble({ items }: { items: Integrante[] }) {
+  const item = (n: Integrante, i: number) => (
     <li key={i} className="flex items-center gap-3"><Avatar name={n.persona} foto={n.foto} size="sm" /><Nombre persona={n.persona} perfil={n.perfil} className="text-sm font-semibold" /></li>
   );
   const grid = "grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4";
+  const grupos = agruparEnsamble(items);
+  const conGrupos = grupos.some((g) => g.grupo);
+  if (!conGrupos) {
+    return (
+      <div className="flex flex-col gap-4">
+        <p className={ETIQUETA}>Ensamble</p>
+        <ul className={grid}>{items.slice(0, 9).map(item)}</ul>
+        {items.length > 9 && (
+          <details className="group">
+            <summary className={`${MORE} mt-1 inline-block group-open:mb-3`}>
+              <span className="group-open:hidden">Ver todo el ensamble ({items.length})</span>
+              <span className="hidden group-open:inline">Ver menos</span>
+            </summary>
+            <ul className={grid}>{items.slice(9).map((n, i) => item(n, i + 9))}</ul>
+          </details>
+        )}
+      </div>
+    );
+  }
   return (
-    <div className="flex flex-col gap-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-obra-acento">Ensamble</p>
-      <ul className={grid}>{items.slice(0, 9).map(item)}</ul>
-      {items.length > 9 && (
-        <details className="group">
-          <summary className={`${MORE} mt-1 inline-block group-open:mb-3`}>
-            <span className="group-open:hidden">Ver todo el ensamble ({items.length})</span>
-            <span className="hidden group-open:inline">Ver menos</span>
-          </summary>
-          <ul className={grid}>{items.slice(9).map((n, i) => item(n, i + 9))}</ul>
-        </details>
-      )}
+    <div className="flex flex-col gap-8">
+      {grupos.map((g) => (
+        <div key={g.grupo || "-"} className="flex flex-col gap-4">
+          <p className={ETIQUETA}>{g.grupo ? `Ensamble · ${g.grupo}` : "Ensamble"}</p>
+          <ul className={grid}>{g.items.map(item)}</ul>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,0 +1,33 @@
+// Elenco en la página de la obra (Diego 2026-12-17): primero los principales (personajes "protagonista"),
+// luego el reparto (los demás personajes con nombre) en el orden de los personajes de la obra,
+// y el ensamble agrupado por su grupo (Surfistas, Motociclistas…); quien no tiene grupo va en "Ensamble".
+
+export type Personaje = { nombre: string; categoria: string | null; orden: number | null };
+
+const clave = (s: string | null | undefined) => (s ?? "").trim().toLocaleLowerCase("es");
+
+/** Ordena el reparto por el orden del personaje y marca a los principales. Los papeles que no están
+ *  en la lista de personajes van al final, en el orden en que llegaron. */
+export function ordenarReparto<T extends { personaje: string }>(reparto: T[], personajes: Personaje[]): (T & { principal: boolean })[] {
+  const info = new Map(personajes.map((p, i) => [clave(p.nombre), { principal: p.categoria === "protagonista", orden: p.orden ?? i }]));
+  return reparto
+    .map((r, i) => {
+      const p = info.get(clave(r.personaje));
+      return { r: { ...r, principal: !!p?.principal }, k: [p?.principal ? 0 : 1, p ? p.orden : Number.MAX_SAFE_INTEGER, i] };
+    })
+    .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2])
+    .map((x) => x.r);
+}
+
+/** Agrupa el ensamble por grupo, en el orden en que aparece cada grupo; sin grupo va al final como "Ensamble". */
+export function agruparEnsamble<T extends { grupo?: string | null }>(ensamble: T[]): { grupo: string; items: T[] }[] {
+  const grupos = new Map<string, T[]>();
+  for (const e of ensamble) {
+    const g = (e.grupo ?? "").trim();
+    if (!grupos.has(g)) grupos.set(g, []);
+    grupos.get(g)!.push(e);
+  }
+  const conNombre = [...grupos.entries()].filter(([g]) => g).map(([grupo, items]) => ({ grupo, items }));
+  const sinGrupo = grupos.get("");
+  return sinGrupo ? [...conNombre, { grupo: "", items: sinGrupo }] : conNombre;
+}

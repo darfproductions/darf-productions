@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { publico } from "@/lib/supabase/publico";
 import type { Capa } from "@/lib/obra-capa-rules";
+import { ordenarReparto, type Personaje } from "@/lib/elenco-orden-rules";
 
 // Contenido artístico de una obra (tablas de la migración 0029): sinopsis,
 // ficha, canciones, créditos con foto POR OBRA, videos y agradecimientos.
@@ -16,8 +17,10 @@ export type ProductionContent = {
   /** Actos opcionales: si la obra no los usa, un solo grupo con nombre vacío. */
   actos: { nombre: string; canciones: string[] }[];
   videos: { titulo: string; youtube: string }[];
-  reparto: { personaje: string; persona: string; foto?: string; perfil?: string }[];
-  ensamble: { persona: string; foto?: string; perfil?: string }[];
+  /** Principales primero (personajes "protagonista"), luego el reparto, en el orden de los personajes. */
+  reparto: { personaje: string; persona: string; foto?: string; perfil?: string; principal?: boolean }[];
+  /** `grupo`: el grupo de ensamble (Surfistas, Motociclistas…); vacío si va en el ensamble general. */
+  ensamble: { persona: string; foto?: string; perfil?: string; grupo?: string | null }[];
   creativo: Credit[];
   produccion: Credit[];
   crew: Credit[];
@@ -55,7 +58,7 @@ async function leerContenido(supabase: SupabaseClient, id: string, conSinPublica
   // 0107: la página pública solo muestra el Reparto y Ensamble publicados, aunque quien la vea sea del equipo.
   let creditos = supabase.from("production_credits").select("tipo, papel, foto_path, person_id, people(nombre)").eq("production_id", id).eq("activo", true);
   if (!conSinPublicar) creditos = creditos.eq("publicado", true);
-  const [prod, acts, songs, credits, media, facts, thanks, pro] = await Promise.all([
+  const [prod, acts, songs, credits, media, facts, thanks, pro, chars] = await Promise.all([
     supabase.from("productions").select("venue, temporada, fecha, duracion, clasificacion, idioma, basada_en, sinopsis").eq("id", id).maybeSingle(),
     supabase.from("production_acts").select("id, nombre").eq("production_id", id).order("orden"),
     supabase.from("production_songs").select("act_id, titulo").eq("production_id", id).order("orden"),
@@ -64,6 +67,7 @@ async function leerContenido(supabase: SupabaseClient, id: string, conSinPublica
     supabase.from("production_facts").select("etiqueta, valor").eq("production_id", id).order("orden"),
     supabase.from("production_thanks").select("texto").eq("production_id", id).order("orden"),
     supabase.rpc("production_pro_info", { pid: id }),
+    supabase.from("production_characters").select("nombre, categoria, orden").eq("production_id", id).order("orden"),
   ]);
   const failed = [prod, acts, songs, credits, media, facts, thanks].find((r) => r.error);
   if (failed?.error) throw new Error(`No se pudo cargar el contenido de la obra: ${failed.error.message}`);
@@ -72,11 +76,12 @@ async function leerContenido(supabase: SupabaseClient, id: string, conSinPublica
     credits: (credits.data ?? []) as unknown as CreditRow[], media: (media.data ?? []) as { titulo: string; youtube_id: string }[],
     facts: (facts.data ?? []) as { etiqueta: string; valor: string }[], thanks: (thanks.data ?? []) as { texto: string }[],
     pro: (pro.data ?? []) as { person_id: string; retrato_path: string | null; slug: string | null }[],
+    personajes: (chars.data ?? []) as Personaje[],
   };
 }
 
 function armarContenido(raw: Awaited<ReturnType<typeof leerContenido>>, capa: Capa): ProductionContent {
-  const { prod, acts, songs, credits, media, facts, thanks, pro } = raw;
+  const { prod, acts, songs, credits, media, facts, thanks, pro, personajes } = raw;
   const p = (prod && capa.datos ? { ...prod, ...capa.datos } : prod) as FichaRow | null;
   const songRows = songs;
   let actos = acts.map((a) => ({
@@ -114,8 +119,8 @@ function armarContenido(raw: Awaited<ReturnType<typeof leerContenido>>, capa: Ca
     sinopsis: (p?.sinopsis ?? "").split(/\n\s*\n/).map((t) => t.trim()).filter(Boolean),
     actos: actos.filter((a) => a.canciones.length > 0),
     videos: capa.videos ? capa.videos.items.map((m) => ({ titulo: m.titulo, youtube: m.youtube_id })) : media.map((m) => ({ titulo: m.titulo, youtube: m.youtube_id })),
-    reparto: of("reparto").map((r) => ({ personaje: r.papel ?? "", persona: r.people!.nombre, foto: foto(r), perfil: perfil(r) })),
-    ensamble: of("ensamble").map((r) => ({ persona: r.people!.nombre, foto: foto(r), perfil: perfil(r) })),
+    reparto: ordenarReparto(of("reparto").map((r) => ({ personaje: r.papel ?? "", persona: r.people!.nombre, foto: foto(r), perfil: perfil(r) })), personajes),
+    ensamble: of("ensamble").map((r) => ({ persona: r.people!.nombre, foto: foto(r), perfil: perfil(r), grupo: r.papel })),
     creativo: team("creativo"),
     produccion: team("produccion"),
     crew: team("crew"),
