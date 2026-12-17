@@ -98,8 +98,8 @@ export function EspacioEquipo() {
         </div>
       )}
       {escribir && (() => {
-        const comun = { pid, gente: d.gente, roles: d.roles, cancelar: () => setEscribir(null), listo: (m: string) => { setEscribir(null); avisar(m); recargar(); } };
-        return escribir === "nota" ? <NuevaNota {...comun} /> : escribir === "aviso" ? <NuevoAviso {...comun} /> : escribir === "archivo" ? <NuevoArchivo {...comun} /> : <NuevaJunta key={escribir} {...comun} tipoInicial={escribir} />;
+        const comun = { pid, gente: d.gente, roles: d.roles, conElenco: d.conElenco, cancelar: () => setEscribir(null), listo: (m: string) => { setEscribir(null); avisar(m); recargar(); } };
+        return escribir === "nota" ? <NuevaNota {...comun} gente={d.gente.filter((g) => g.equipo !== "elenco")} /> : escribir === "aviso" ? <NuevoAviso {...comun} /> : escribir === "archivo" ? <NuevoArchivo {...comun} /> : <NuevaJunta key={escribir} {...comun} tipoInicial={escribir} />;
       })()}
 
       {ver === "notas" && (d.notas.length === 0 ? <Vacio texto={d.gestiona ? "Aún no hay notas de dirección. Escribe la primera." : "No tienes notas de dirección."} /> : d.notas.map((n) => <NotaCard key={n.id} n={n} ocupado={ocupado === n.id} atender={(r, deshacer) => correr(n.id, () => atenderNota(n.id, r, deshacer), deshacer ? "Nota pendiente otra vez." : "Nota atendida.", recargar)} />))}

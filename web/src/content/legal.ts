@@ -4,7 +4,6 @@
 
 export const LEGAL_EMPRESA = {
   nombre: "DARF Productions",
-  razonSocial: "Diego Andrés Romero Fernández",
   domicilio: "Av. Villas del Mesón 56, Fracc. Villas del Mesón, Juriquilla, 76226 Santiago de Querétaro, Qro., México",
   correo: "contact@darfproductions.com",
   actualizado: "13 de octubre de 2026",

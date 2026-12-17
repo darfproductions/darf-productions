@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { TIPO_JUNTA } from "@/lib/team-rules";
-import { crearAviso, crearJunta, crearMaterial, crearNota, subirArchivoEquipo, type Para, type Persona } from "~/lib/equipo-espacio";
+import { crearAviso, crearJunta, crearMaterial, crearNota, EQUIPOS, subirArchivoEquipo, type Para, type Persona } from "~/lib/equipo-espacio";
 
 // Escribir al equipo desde la app (quien gestiona el equipo de la obra: Dirección; en el espacio general, el Director):
 // notas de dirección, juntas y llamados, y avisos. Lo mismo que el portal del equipo en el panel de la web.
 
 type Rol = { id: string; nombre: string };
-type Comun = { pid: string | null; gente: Persona[]; roles: Rol[]; listo: (mensaje: string) => void; cancelar: () => void };
+type Comun = { pid: string | null; gente: Persona[]; roles: Rol[]; conElenco?: boolean; listo: (mensaje: string) => void; cancelar: () => void };
 
 export const chip = (activo: boolean) => ({
   height: 36, padding: "0 14px", borderRadius: 18, fontSize: 13, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap" as const,
@@ -16,20 +16,41 @@ export const chip = (activo: boolean) => ({
 
 const alternar = (xs: string[], x: string) => (xs.includes(x) ? xs.filter((y) => y !== x) : [...xs, x]);
 
-/** Para quién: roles y personas del equipo (y, en juntas y avisos, "Todo el equipo"). */
-function ElegirPara({ gente, roles, para, cambiar, conTodos }: { gente: Persona[]; roles: Rol[]; para: Para; cambiar: (p: Para) => void; conTodos: boolean }) {
+const GRUPOS: { clave: string; nombre: string; de: (g: Persona) => boolean }[] = [
+  { clave: "produccion", nombre: "Equipo de producción", de: (g) => g.equipo === "produccion" },
+  { clave: "creativo", nombre: "Equipo creativo", de: (g) => g.equipo === "creativo" },
+  { clave: "protagonistas", nombre: "Elenco · Protagonistas", de: (g) => g.equipo === "elenco" && g.grupo === "protagonistas" },
+  { clave: "reparto", nombre: "Elenco · Reparto", de: (g) => g.equipo === "elenco" && g.grupo === "reparto" },
+  { clave: "ensamble", nombre: "Elenco · Ensamble", de: (g) => g.equipo === "elenco" && g.grupo === "ensamble" },
+  { clave: "elenco", nombre: "Elenco", de: (g) => g.equipo === "elenco" && !g.grupo },
+];
+
+/** Para quién: todos, por equipos (producción, creativo, elenco y sus grupos), por rol o por persona. */
+function ElegirPara({ gente, roles, para, cambiar, conTodos, conElenco }: { gente: Persona[]; roles: Rol[]; para: Para; cambiar: (p: Para) => void; conTodos: boolean; conElenco?: boolean }) {
   const [buscar, setBuscar] = useState("");
-  const visibles = gente.filter((g) => g.nombre.toLowerCase().includes(buscar.trim().toLowerCase())).slice(0, 60);
+  const q = buscar.trim().toLowerCase();
+  const visibles = gente.filter((g) => g.nombre.toLowerCase().includes(q));
+  const agrupar = conElenco && gente.some((g) => g.equipo);
+  const opciones = conTodos
+    ? ([["todos", conElenco ? "Todos" : "Todo el equipo"], ...(conElenco ? [["equipos", "Por equipos"]] : []), ["roles", "Por rol"], ["personas", "Por persona"]] as [Para["audiencia"], string][])
+    : [];
+  const chips = (lista: Persona[]) => (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      {lista.map((g) => <button key={g.user_id} type="button" style={chip(para.personas.includes(g.user_id))} onClick={() => cambiar({ ...para, personas: alternar(para.personas, g.user_id) })}>{g.nombre}</button>)}
+    </div>
+  );
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <span style={{ fontSize: 13, fontWeight: 700 }}>Para quién</span>
       {conTodos && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {(["todos", "roles", "personas"] as const).map((a) => (
-            <button key={a} type="button" style={chip(para.audiencia === a)} onClick={() => cambiar({ ...para, audiencia: a })}>
-              {a === "todos" ? "Todo el equipo" : a === "roles" ? "Por rol" : "Personas"}
-            </button>
-          ))}
+          {opciones.map(([a, t]) => <button key={a} type="button" style={chip(para.audiencia === a)} onClick={() => cambiar({ ...para, audiencia: a })}>{t}</button>)}
+        </div>
+      )}
+      {conTodos && para.audiencia === "todos" && conElenco && <span className="suave" style={{ fontSize: 12 }}>Le llega a todo el equipo y a todo el elenco.</span>}
+      {para.audiencia === "equipos" && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {EQUIPOS.map((e) => <button key={e.id} type="button" style={chip((para.equipos ?? []).includes(e.id))} onClick={() => cambiar({ ...para, equipos: alternar(para.equipos ?? [], e.id) })}>{e.nombre}</button>)}
         </div>
       )}
       {(!conTodos || para.audiencia === "roles") && roles.length > 0 && (
@@ -40,9 +61,12 @@ function ElegirPara({ gente, roles, para, cambiar, conTodos }: { gente: Persona[
       {(!conTodos || para.audiencia === "personas") && (
         <>
           {gente.length > 8 && <label className="campo"><input value={buscar} onChange={(e) => setBuscar(e.target.value)} placeholder="Buscar persona" aria-label="Buscar persona" /></label>}
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            {visibles.map((g) => <button key={g.user_id} type="button" style={chip(para.personas.includes(g.user_id))} onClick={() => cambiar({ ...para, personas: alternar(para.personas, g.user_id) })}>{g.nombre}</button>)}
-          </div>
+          {agrupar
+            ? GRUPOS.map((gr) => {
+              const lista = visibles.filter(gr.de);
+              return lista.length ? <div key={gr.clave} style={{ display: "flex", flexDirection: "column", gap: 6 }}><span className="etiqueta">{gr.nombre}</span>{chips(lista)}</div> : null;
+            })
+            : chips(visibles.slice(0, 60))}
         </>
       )}
     </div>
@@ -88,7 +112,7 @@ export function NuevaNota({ pid, gente, roles, listo, cancelar }: Comun) {
   );
 }
 
-export function NuevaJunta({ pid, gente, roles, listo, cancelar, tipoInicial = "junta" }: Comun & { tipoInicial?: string }) {
+export function NuevaJunta({ pid, gente, roles, conElenco, listo, cancelar, tipoInicial = "junta" }: Comun & { tipoInicial?: string }) {
   const [tipo, setTipo] = useState(tipoInicial);
   const [titulo, setTitulo] = useState("");
   const [inicia, setInicia] = useState("");
@@ -107,12 +131,12 @@ export function NuevaJunta({ pid, gente, roles, listo, cancelar, tipoInicial = "
       <label className="campo">Lugar (opcional)<input value={lugar} onChange={(e) => setLugar(e.target.value)} maxLength={160} placeholder="Ej. Sala de ensayo" /></label>
       <label className="campo">Videollamada (opcional)<input type="url" inputMode="url" value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="https://" /></label>
       <label className="campo">Agenda (opcional)<textarea value={agenda} onChange={(e) => setAgenda(e.target.value)} maxLength={4000} style={{ minHeight: 90 }} /></label>
-      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos />
+      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos conElenco={conElenco} />
     </Formulario>
   );
 }
 
-export function NuevoAviso({ pid, gente, roles, listo, cancelar }: Comun) {
+export function NuevoAviso({ pid, gente, roles, conElenco, listo, cancelar }: Comun) {
   const [titulo, setTitulo] = useState("");
   const [cuerpo, setCuerpo] = useState("");
   const [importante, setImportante] = useState(false);
@@ -125,12 +149,12 @@ export function NuevoAviso({ pid, gente, roles, listo, cancelar }: Comun) {
       <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 700 }}>
         <input type="checkbox" checked={importante} onChange={(e) => setImportante(e.target.checked)} style={{ width: 20, height: 20 }} />Importante
       </label>
-      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos />
+      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos conElenco={conElenco} />
     </Formulario>
   );
 }
 
-export function NuevoArchivo({ pid, gente, roles, listo, cancelar }: Comun) {
+export function NuevoArchivo({ pid, gente, roles, conElenco, listo, cancelar }: Comun) {
   const [titulo, setTitulo] = useState("");
   const [descripcion, setDescripcion] = useState("");
   const [carpeta, setCarpeta] = useState("");
@@ -165,7 +189,7 @@ export function NuevoArchivo({ pid, gente, roles, listo, cancelar }: Comun) {
       <label className="campo">Título<input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} required /></label>
       <label className="campo">Carpeta (opcional)<input value={carpeta} onChange={(e) => setCarpeta(e.target.value)} maxLength={80} placeholder="Ej. Partituras" /></label>
       <label className="campo">Descripción (opcional)<textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={2000} style={{ minHeight: 80 }} /></label>
-      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos />
+      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos conElenco={conElenco} />
     </Formulario>
   );
 }

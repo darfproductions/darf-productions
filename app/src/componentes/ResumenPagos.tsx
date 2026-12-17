@@ -166,25 +166,104 @@ function MisObras({ ventas }: { ventas: FilaVenta[] }) {
   );
 }
 
+type Ingreso = { production_id: string; obra: string; tipo: "boletos" | "mensualidades" | "inscripciones"; monto: number | string; n: number };
+const TIPOS: Record<Ingreso["tipo"], string> = { boletos: "Boletos", mensualidades: "Mensualidades", inscripciones: "Inscripciones" };
+
+/** Lo que ha entrado a DARF (0200, ingresos_darf): boletos, mensualidades e inscripciones; por obra y, dentro, por tipo. */
+function LoQueHaEntrado({ ventas }: { ventas: FilaVenta[] }) {
+  const { datos, cargando } = useCarga(async () => {
+    const { data, error } = await supabase.rpc("ingresos_darf");
+    if (error || !data) return null;
+    return data as { ingresos: Ingreso[]; por_aprobar: Ingreso[] };
+  }, []);
+  const [abiertas, setAbiertas] = useState<Set<string>>(new Set());
+  const alternar = (id: string) => setAbiertas((a) => { const n = new Set(a); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+
+  if (!datos) {
+    if (cargando) return <div className="esqueleto" style={{ height: 180, borderRadius: 20 }} />;
+    // Sin la función nueva: solo boletos, como antes.
+    const ingresos = ventas.reduce((s, v) => s + (v.s?.ingresos ?? 0), 0);
+    return (
+      <Tarjeta titulo="Lo que ha entrado">
+        <span style={{ fontSize: 30, fontWeight: 900, letterSpacing: "-0.02em" }}>{dinero(ingresos)}</span>
+        <Lineas c={{ lineas: ventas.map((v) => ({ clave: v.id, nombre: v.nombre, monto: v.s?.ingresos ?? 0 })).filter((l) => l.monto > 0).sort((a, b) => b.monto - a.monto), total: ingresos }} vacio="Todavía no hay ventas aprobadas." />
+        <Pendiente pendiente={ventas.reduce((s, v) => s + (v.s?.pendiente ?? 0), 0)} texto="en órdenes por aprobar" />
+      </Tarjeta>
+    );
+  }
+
+  const num = (x: number | string) => Number(x) || 0;
+  const total = datos.ingresos.reduce((s, i) => s + num(i.monto), 0);
+  const porTipo = (Object.keys(TIPOS) as Ingreso["tipo"][]).map((t) => ({ t, monto: datos.ingresos.filter((i) => i.tipo === t).reduce((s, i) => s + num(i.monto), 0) })).filter((x) => x.monto > 0);
+  const obras = new Map<string, { obra: string; monto: number; pendiente: number; tipos: Ingreso[]; pendientes: Ingreso[] }>();
+  const de = (i: Ingreso) => {
+    if (!obras.has(i.production_id)) obras.set(i.production_id, { obra: i.obra, monto: 0, pendiente: 0, tipos: [], pendientes: [] });
+    return obras.get(i.production_id)!;
+  };
+  for (const i of datos.ingresos) { const o = de(i); o.monto += num(i.monto); o.tipos.push(i); }
+  for (const i of datos.por_aprobar) { const o = de(i); o.pendiente += num(i.monto); o.pendientes.push(i); }
+  const lista = [...obras.entries()].filter(([, o]) => o.monto > 0 || o.pendiente > 0).sort((a, b) => b[1].monto - a[1].monto);
+  const pendiente = datos.por_aprobar.reduce((s, i) => s + num(i.monto), 0);
+  const max = Math.max(1, ...lista.map(([, o]) => o.monto));
+
+  return (
+    <Tarjeta titulo="Lo que ha entrado">
+      <span style={{ fontSize: 30, fontWeight: 900, letterSpacing: "-0.02em" }}>{dinero(total)}</span>
+      {porTipo.length > 0 && (
+        <span className="suave" style={{ fontSize: 13, marginTop: -6 }}>
+          {porTipo.map((x) => `${TIPOS[x.t]} ${dinero(x.monto)}`).join(" · ")}
+        </span>
+      )}
+      {lista.length === 0 && <p className="suave" style={{ margin: 0, fontSize: 13 }}>Todavía no ha entrado dinero.</p>}
+      <div style={{ display: "flex", flexDirection: "column" }}>
+        {lista.map(([id, o], k) => {
+          const abierta = abiertas.has(id);
+          return (
+            <div key={id} style={{ borderTop: k ? "1px solid var(--linea)" : "none" }}>
+              <button onClick={() => alternar(id)} aria-expanded={abierta}
+                style={{ all: "unset", boxSizing: "border-box", width: "100%", display: "flex", flexDirection: "column", gap: 6, padding: "12px 0", cursor: "pointer" }}>
+                <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+                  <span style={{ flex: 1, fontWeight: 700, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{o.obra}</span>
+                  <b>{dinero(o.monto)}</b>
+                  <span style={{ display: "flex", transform: abierta ? "rotate(180deg)" : "none", transition: "transform .2s" }}><Icono nombre="abajo" tamano={16} /></span>
+                </span>
+                <span aria-hidden="true" style={{ height: 4, borderRadius: 2, background: "var(--degradado)", width: `${Math.max(2, (o.monto / max) * 100)}%` }} />
+              </button>
+              {abierta && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "0 0 14px 12px", borderLeft: "2px solid var(--linea)", marginBottom: 4 }}>
+                  {o.tipos.sort((a, b) => num(b.monto) - num(a.monto)).map((i) => (
+                    <span key={i.tipo} style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14 }}>
+                      <span>{TIPOS[i.tipo] ?? i.tipo} <span className="suave" style={{ fontSize: 12 }}>· {i.n} {i.tipo === "boletos" ? (i.n === 1 ? "orden" : "órdenes") : (i.n === 1 ? "pago" : "pagos")}</span></span>
+                      <b>{dinero(num(i.monto))}</b>
+                    </span>
+                  ))}
+                  {o.pendientes.map((i) => (
+                    <span key={`p-${i.tipo}`} className="suave" style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12 }}>
+                      <span>{TIPOS[i.tipo] ?? i.tipo} por aprobar · {i.n}</span>
+                      <b style={{ color: AMBAR }}>{dinero(num(i.monto))}</b>
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <Pendiente pendiente={pendiente} texto="por aprobar (órdenes y pagos)" />
+    </Tarjeta>
+  );
+}
+
 function Darf({ ve, ventas }: { ve: { honorarios: boolean; nomina: boolean }; ventas: FilaVenta[] }) {
   const [p, setP] = useState<Periodo>("mes");
   const { datos, cargando } = useCarga(() => pagosDarf(ve), [ve.honorarios, ve.nomina]);
-  const ingresos = ventas.reduce((s, v) => s + (v.s?.ingresos ?? 0), 0);
-  const porAprobar = ventas.reduce((s, v) => s + (v.s?.pendiente ?? 0), 0);
   const piezas = datos ? piezasEmpresa(datos.filas) : null;
   const conceptos = piezas ? cortar(piezas.porConcepto) : null;
   const personas = piezas ? cortar(piezas.porPersona) : null;
   const titulo = periodos().find((x) => x.id === p)!.label;
   return (
     <>
-      <Tarjeta titulo="Lo que ha entrado">
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-          <span style={{ fontSize: 30, fontWeight: 900, letterSpacing: "-0.02em" }}>{dinero(ingresos)}</span>
-          <span className="suave" style={{ fontSize: 13 }}>en boletos aprobados</span>
-        </div>
-        <Lineas c={{ lineas: ventas.map((v) => ({ clave: v.id, nombre: v.nombre, monto: v.s?.ingresos ?? 0 })).filter((l) => l.monto > 0).sort((a, b) => b.monto - a.monto), total: ingresos }} vacio="Todavía no hay ventas aprobadas." />
-        <Pendiente pendiente={porAprobar} texto="en órdenes por aprobar" />
-      </Tarjeta>
+      <LoQueHaEntrado ventas={ventas} />
       {!conceptos || !personas ? (cargando ? <div className="esqueleto" style={{ height: 220, borderRadius: 20 }} /> : null) : (
         <>
           <Tarjeta titulo="Lo que ha pagado DARF">
