@@ -24,6 +24,9 @@ import { aHex, useVidrio } from "~/lib/vidrio";
 // galería, videos y agradecimientos. Cada sección aparece solo si la obra la tiene.
 
 /** El botón grande de compra, abajo. En iOS 26 es un botón de vidrio nativo teñido con el color de la obra. */
+// "30 de Junio de 2025" → "30 de junio de 2025": en español los meses van en minúscula.
+const minusculaMes = (t: string) => t.replace(/\b(de|del) (Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\b/g, (_, d: string, m: string) => `${d} ${m.toLowerCase()}`);
+
 function BotonCompra({ texto, detalle, onClick }: { texto: string; detalle: string | null; onClick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
   const [tinte, setTinte] = useState<string | undefined>();
@@ -174,11 +177,19 @@ export function Obra() {
           </Bloque>
         )}
 
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(${[elenco, c.videos.length > 0, !!destino].filter(Boolean).length || 1}, minmax(0, 1fr))`, gap: 10 }}>
-          {elenco && <button className="boton tarjeta azulejo" onClick={() => ir("elenco")}><Icono nombre="equipo" tamano={22} />Elenco</button>}
-          {c.videos.length > 0 && <button className="boton tarjeta azulejo" onClick={() => ir("videos")}><Icono nombre="play" tamano={22} />Videos</button>}
-          {destino && <button className="boton tarjeta azulejo" onClick={comoLlegar}><Icono nombre="mapa" tamano={22} />Cómo llegar</button>}
-        </div>
+        {(() => {
+          // Atajos a las secciones que tiene esta obra (y cómo llegar). En filas de hasta 3.
+          const atajos = [
+            elenco && <button key="e" className="boton tarjeta azulejo" onClick={() => ir("elenco")}><Icono nombre="equipo" tamano={22} />Elenco</button>,
+            c.actos.length > 0 && <button key="c" className="boton tarjeta azulejo" onClick={() => ir("canciones")}><Icono nombre="musica" tamano={22} />Canciones</button>,
+            c.galeria.length > 0 && <button key="g" className="boton tarjeta azulejo" onClick={() => ir("galeria")}><Icono nombre="foto" tamano={22} />Galería</button>,
+            c.videos.length > 0 && <button key="v" className="boton tarjeta azulejo" onClick={() => ir("videos")}><Icono nombre="play" tamano={22} />Videos</button>,
+            destino && <button key="m" className="boton tarjeta azulejo" onClick={comoLlegar}><Icono nombre="mapa" tamano={22} />Cómo llegar</button>,
+          ].filter(Boolean);
+          if (!atajos.length) return null;
+          const cols = atajos.length === 4 ? 2 : Math.min(3, atajos.length);
+          return <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: 10 }}>{atajos}</div>;
+        })()}
 
         {c.ficha.length > 0 && (
           <Bloque id="ficha" etiqueta="Ficha" titulo="Datos de la obra">
@@ -186,7 +197,7 @@ export function Obra() {
               {c.ficha.map((f, i) => (
                 <div key={f.etiqueta + i} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "12px 0", borderBottom: i < c.ficha.length - 1 ? "1px solid var(--linea)" : "none" }}>
                   <dt className="suave" style={{ fontSize: 13, fontWeight: 600 }}>{f.etiqueta}</dt>
-                  <dd style={{ margin: 0, fontSize: 14, fontWeight: 700, textAlign: "right" }}>{f.valor}</dd>
+                  <dd style={{ margin: 0, fontSize: 14, fontWeight: 700, textAlign: "right" }}>{minusculaMes(f.valor)}</dd>
                 </div>
               ))}
             </dl>
