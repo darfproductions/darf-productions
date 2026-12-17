@@ -19,6 +19,13 @@ import { NuevaJunta, NuevaNota, NuevoAviso } from "~/componentes/EscribirEquipo"
 
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
+// "2026-12-14" → "14 dic 2026" (la fecha del pago viene sin hora; se lee como día, no como instante).
+const diaPago = (d: string) => {
+  const [y, m, dd] = d.slice(0, 10).split("-").map(Number);
+  if (!y || !m || !dd) return d;
+  return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, dd))).replace(/\./g, "");
+};
+
 export function Marco({ etiqueta, titulo, children }: { etiqueta: string; titulo: string; children: ReactNode }) {
   return (
     <main className="pantalla">
@@ -249,7 +256,7 @@ export function SolicitudCard({ r, persona, ocupado, revisar }: { r: MemberReque
         </span>
         <span className="pildora" style={{ background: TONO[r.estado].fondo, color: TONO[r.estado].texto }}>{ESTADO_SOLICITUD[r.estado].label}</span>
       </div>
-      <span className="suave" style={{ fontSize: 12 }}>{fecha(r.created_at)}{r.monto ? ` · ${pesos(r.monto)}` : ""}{r.tipo === "pago" && r.metodo ? ` · ${r.metodo}` : ""}{r.tipo === "pago" && r.fecha_pago ? ` · pagó el ${r.fecha_pago}` : ""}{r.llegada_hora ? ` · llega ${horaMx(r.llegada_hora)}` : ""}</span>
+      <span className="suave" style={{ fontSize: 12 }}>{fecha(r.created_at)}{r.monto ? ` · ${pesos(r.monto)}` : ""}{r.tipo === "pago" && r.metodo ? ` · ${r.metodo}` : ""}{r.tipo === "pago" && r.fecha_pago ? ` · pagó el ${diaPago(r.fecha_pago)}` : ""}{r.llegada_hora ? ` · llega ${horaMx(r.llegada_hora)}` : ""}</span>
       {r.ensayos.length > 0 && <span style={{ fontSize: 13 }}>{r.ensayos.map((e) => `${e.titulo} (${cuando(e.inicia)})`).join(" · ")}</span>}
       {r.motivo && <p style={{ margin: 0, fontSize: 14, whiteSpace: "pre-line" }}>{r.motivo}</p>}
       {r.respuesta && <p className="suave" style={{ margin: 0, fontSize: 13 }}><b>Respuesta:</b> {r.respuesta}</p>}

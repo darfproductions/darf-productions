@@ -21,7 +21,8 @@ export function fechaCorta(iso: string): string {
 }
 
 export function hora(iso: string): string {
-  return new Intl.DateTimeFormat("es-MX", { timeZone: ZONA, hour: "numeric", minute: "2-digit", hour12: true }).format(new Date(iso)).replace(/\s?a\.\s?m\./, " a. m.").replace(/\s?p\.\s?m\./, " p. m.");
+  // 24 horas en toda la app ("16:00"), como en los boletos.
+  return new Intl.DateTimeFormat("es-MX", { timeZone: ZONA, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 }
 
 export function dinero(n: number): string {

@@ -26,7 +26,7 @@ type Hoja =
   | { tipo: "persona"; r: FilaAud; falto: boolean };
 
 const vibrar = (ok: boolean) => Haptics.notification({ type: ok ? NotificationType.Success : NotificationType.Error }).catch(() => {});
-const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
 const PILDORA: Record<DayStatus | "falto", { texto: (r: FilaAud) => string; fondo: string; color: string }> = {
   pendiente: { texto: () => "Por llegar", fondo: "var(--linea-2, var(--linea))", color: "var(--suave)" },

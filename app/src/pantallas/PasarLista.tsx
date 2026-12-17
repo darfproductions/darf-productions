@@ -12,7 +12,7 @@ import { supabase } from "~/lib/supabase";
 // Pasar lista de un ensayo (como /cuenta/ensayo en la web): el encargado lo abre; luego se checa con el QR del gafete
 // o a mano. La base decide quién puede (puede_pasar_lista) y calcula presente o retardo con la tolerancia.
 
-const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const COLOR: Record<string, { fondo: string; texto: string }> = {
   presente: { fondo: "#14532d", texto: "#bbf7d0" },
   retardo: { fondo: "#5a4313", texto: "#fde68a" },

@@ -19,7 +19,7 @@ import { leerBandeja, pendientesBandeja } from "~/pantallas/PagosEquipo";
 // Pestaña Equipo: lo del día para quien trabaja en una obra. Funciones (escanear la puerta), ensayos (pasar lista),
 // lo que está pendiente y las obras. Lo que todavía no es nativo abre el panel de la web.
 
-const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
 export function EquipoHoy() {
   const { acceso, equipo } = useEquipo();

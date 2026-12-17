@@ -36,8 +36,8 @@ const VISTA: Record<string, { fondo: string; tono: string; titulo: string; ok: b
   visita_sin_boleto: { fondo: "#2b1d08", tono: "#fcd34d", titulo: "Primero escanea su boleto", ok: false },
   visita_no_encontrado: { fondo: "#2a0f12", tono: "#fca5a5", titulo: "Pase no válido", ok: false },
 };
-const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
-const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const vibrar = (ok: boolean) => Haptics.notification({ type: ok ? NotificationType.Success : NotificationType.Error }).catch(() => {});
 
 async function leerFunciones(pid: string) {

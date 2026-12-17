@@ -13,8 +13,8 @@ import { abrir, useCarga } from "~/lib/usar";
 
 // Lista VIP y entregas de beneficios de una función (fase 6d), para recibir a la gente en la puerta.
 
-const fecha = (iso: string | null) => (iso ? new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)) : "Sin fecha");
-const cuando = (iso: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fecha = (iso: string | null) => (iso ? new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)) : "Sin fecha");
+const cuando = (iso: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 
 const TONO: Record<string, { fondo: string; color: string }> = {
   ok: { fondo: "#14532d", color: "#bbf7d0" },

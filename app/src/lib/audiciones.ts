@@ -36,8 +36,7 @@ export function textoCallback(cuando: "hoy" | "otra_fecha" | null | undefined, f
   if (cuando !== "otra_fecha" || !fecha) return null;
   const d = new Date(fecha);
   const dia = new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Mexico_City" }).format(d);
-  const h = new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "America/Mexico_City" }).format(d)
-    .replace(/\s*a\.?\s*m\.?/i, " a.m.").replace(/\s*p\.?\s*m\.?/i, " p.m.");
+  const h = new Intl.DateTimeFormat("es-MX", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Mexico_City" }).format(d);
   return `${mayus(dia)}, ${h}${lugar?.trim() ? ` · ${lugar.trim()}` : ""}`;
 }
 
@@ -47,9 +46,9 @@ const MY_COLS =
   "id, audition_id, estado, nombre, telefono, fecha_nacimiento, slot_id, roles, respuestas, tutor_nombre, tutor_telefono, tutor_email, consentimiento_imagen, foto_path, qr_token, numero, checked_in_at, completar_pedido_at, completar_nota, perfil_tesitura, perfil_canto, perfil_baile, perfil_genero, perfil_habilidades, auditions!audition_applications_audition_id_fkey(titulo, estado, fase, callback_cuando, callback_fecha, callback_lugar, numeracion, numeros_asignados_at), audition_slots(inicia, sala)";
 
 export function formatSlot(iso: string, termina?: string | null): string {
-  const texto = mayus(new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)));
+  const texto = mayus(new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)));
   if (!termina) return texto;
-  return `${texto} a ${new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(termina))}`;
+  return `${texto} a ${new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(termina))}`;
 }
 
 /** 0140: el turno se ve cuando ya se repartieron los números o al llegar. */

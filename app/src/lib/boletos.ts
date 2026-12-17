@@ -21,7 +21,7 @@ export type OrdenBoletos = {
 
 export function fechaFuncion(iso: string | null): string {
   if (!iso) return "Fecha por anunciar";
-  return mayus(new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)));
+  return mayus(new Intl.DateTimeFormat("es-MX", { weekday: "long", day: "numeric", month: "long", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)));
 }
 
 export async function leerOrdenes(uid: string): Promise<{ ordenes: OrdenBoletos[]; traspasos: Traspaso[] }> {

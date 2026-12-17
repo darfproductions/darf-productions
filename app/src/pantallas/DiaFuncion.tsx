@@ -22,8 +22,8 @@ import { Hoja, Vacio } from "~/pantallas/ListasFuncion";
 // Mientras hay conexión se baja un respaldo cada pocos minutos. Si se cae el internet o el servidor, UN teléfono
 // sigue con la puerta (PuertaLocal) y, al volver, sube todo y muestra lo que hay que revisar.
 
-const hora = (iso: string | number) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(typeof iso === "number" ? iso * 1000 : iso));
-const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const hora = (iso: string | number) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(typeof iso === "number" ? iso * 1000 : iso));
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const pesos = (n: number) => `$${n.toLocaleString("es-MX", { maximumFractionDigits: 2 })}`;
 const vibrar = (ok: boolean) => Haptics.notification({ type: ok ? NotificationType.Success : NotificationType.Error }).catch(() => {});
 const AMBAR = "#fbbf24";

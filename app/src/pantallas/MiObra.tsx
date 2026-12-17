@@ -51,7 +51,7 @@ const TONO_MES: Record<string, Tono> = { pagado: "verde", beca: "verde", parcial
 const TONO_SOL: Record<string, Tono> = { pendiente: "ambar", aprobada: "verde", rechazada: "rojo", cancelada: "gris" };
 const TONO_ASIS = (e: string): Tono => (e === "presente" ? "verde" : e === "retardo" || e === "justificada" ? "ambar" : e === "falta" ? "rojo" : "gris");
 
-const fechaCorta = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fechaCorta = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const fechaDia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" });
 
 /** /mi-obra: si solo hay una obra, entra directo a su portal; si hay varias, las lista (LoMio). */

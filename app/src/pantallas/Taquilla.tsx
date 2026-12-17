@@ -20,7 +20,7 @@ import { Mapa } from "./Comprar";
 // Taquilla express (fase 6d): vender en la puerta desde el teléfono. Eliges función, lugares (en el mapa o por zona),
 // cobras en efectivo, transferencia o terminal y la venta queda aprobada al momento, a tu nombre de vendedor.
 
-const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fecha = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const COBRO: Cobro = { nombre: "", telefono: "", correo: "", metodo: "efectivo", codigo: "", motivo: "", vendedor: "" };
 
 export function Taquilla() {

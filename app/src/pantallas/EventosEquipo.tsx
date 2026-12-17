@@ -11,8 +11,8 @@ import { Aviso, Pantalla, Vacio } from "./ListasFuncion";
 
 // Eventos en el teléfono (fase 6d): la puerta del evento (credenciales y llegadas) y los pagos por aprobar.
 
-const fecha = (iso: string | null) => (iso ? new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)) : "Sin fecha");
-const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fecha = (iso: string | null) => (iso ? new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso)) : "Sin fecha");
+const hora = (iso: string) => new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
 const pesos = (n: number | null) => `$${Number(n ?? 0).toLocaleString("es-MX")}`;
 const vibrar = (ok: boolean) => Haptics.notification({ type: ok ? NotificationType.Success : NotificationType.Error }).catch(() => {});
 

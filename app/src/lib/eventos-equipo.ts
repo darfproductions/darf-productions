@@ -54,7 +54,7 @@ export async function validarCredencial(eid: string, code: string): Promise<Lect
   const { data, error } = await supabase.rpc("fan_checkin", { eid, p_code: code });
   if (error) return { pasa: false, tono: "error", titulo: "No se pudo validar", detalle: error.message };
   const r = data as { resultado: AccesoFan; nombre?: string; foto_path?: string | null; numero?: number; fundador?: boolean; llegada?: string; nivel?: string };
-  const hora = r.llegada ? new Intl.DateTimeFormat("es-MX", { hour: "numeric", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(r.llegada)) : "";
+  const hora = r.llegada ? new Intl.DateTimeFormat("es-MX", { hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(r.llegada)) : "";
   if (r.resultado === "no_encontrado") return { pasa: false, tono: "error", titulo: ACCESO_FAN.no_encontrado.titulo, detalle: "Revisa el código o pide a la persona que abra su credencial en Mi cuenta." };
   const foto = r.foto_path ? (await supabase.storage.from("avatares").createSignedUrl(r.foto_path, 600)).data?.signedUrl ?? null : null;
   const detalle = [r.nivel === "equipo" ? "Equipo DARF" : null, r.numero ? `Socio ${numeroSocio(r.numero)}${r.fundador ? " · Fan fundador" : ""}` : null].filter(Boolean).join(" · ") || undefined;
