@@ -39,3 +39,16 @@ export function ordenarEnsamble<T extends { grupo?: string | null }>(ensamble: T
   const k = (e: T) => (e.grupo?.trim() ? orden.get(clave(e.grupo)) ?? Number.MAX_SAFE_INTEGER - 1 : Number.MAX_SAFE_INTEGER);
   return ensamble.map((e, i) => ({ e, i })).sort((a, b) => k(a.e) - k(b.e) || a.i - b.i).map((x) => x.e);
 }
+
+/**
+ * Columnas de las tarjetas de personaje según cuántas haya (Diego 2026-12-17):
+ * 1 → una grande; 2 → dos; 3 → tres; 4 → 2 y 2; más de 4 → filas de 3.
+ * En computadora no se deja hueco: hasta 4 ocupan su fila, con tope de ancho; más, rejilla normal.
+ */
+export function columnasElenco(n: number): string {
+  if (n <= 1) return "grid-cols-1 max-w-[360px] md:max-w-[320px]";
+  if (n === 2) return "grid-cols-2 md:max-w-[640px]";
+  if (n === 3) return "grid-cols-3 md:max-w-[900px]";
+  if (n === 4) return "grid-cols-2 md:grid-cols-4";
+  return "grid-cols-3 md:grid-cols-4 xl:grid-cols-6";
+}

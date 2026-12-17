@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- retratos desde Storage (Fase 2) */
 import type { Credit } from "@/lib/production-content";
-import { agruparEnsamble } from "@/lib/elenco-orden-rules";
+import { agruparEnsamble, columnasElenco } from "@/lib/elenco-orden-rules";
 
 // Elenco y equipos con fotos sin saturar la página:
 // - Reparto: tarjetas con retrato 3:4 (hasta 6 por fila); se ven las primeras 12, el resto al desplegar.
@@ -57,7 +57,8 @@ export function CastGrid({ reparto }: { reparto: Papel[] }) {
       </div>
     </li>
   );
-  const grid = "grid grid-cols-3 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5 md:gap-y-7 xl:grid-cols-6";
+  // Columnas según cuántas tarjetas hay en cada sección (1 grande, 2, 3, 4 → 2 y 2, más → de 3).
+  const grid = (n: number) => `grid ${columnasElenco(n)} gap-x-3 gap-y-6 md:gap-x-5 md:gap-y-7`;
   const first = resto.slice(0, 12);
   const rest = resto.slice(12);
   return (
@@ -65,20 +66,20 @@ export function CastGrid({ reparto }: { reparto: Papel[] }) {
       {principales.length > 0 && (
         <div className="flex flex-col gap-4">
           <p className={ETIQUETA}>Protagonistas</p>
-          <ul className={grid}>{principales.map(card)}</ul>
+          <ul className={grid(principales.length)}>{principales.map(card)}</ul>
         </div>
       )}
       {resto.length > 0 && (
         <div className="flex flex-col gap-4">
           {principales.length > 0 && <p className={ETIQUETA}>Reparto</p>}
-          <ul className={grid}>{first.map(card)}</ul>
+          <ul className={grid(resto.length)}>{first.map(card)}</ul>
           {rest.length > 0 && (
             <details className="group flex flex-col gap-6">
               <summary className={`${MORE} self-start group-open:mb-6`}>
                 <span className="group-open:hidden">Ver todo el reparto ({resto.length})</span>
                 <span className="hidden group-open:inline">Ver menos</span>
               </summary>
-              <ul className={grid}>{rest.map((r, i) => card(r, i + 12))}</ul>
+              <ul className={grid(resto.length)}>{rest.map((r, i) => card(r, i + 12))}</ul>
             </details>
           )}
         </div>

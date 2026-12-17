@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparEnsamble, ordenarEnsamble, ordenarReparto } from "./elenco-orden-rules";
+import { agruparEnsamble, columnasElenco, ordenarEnsamble, ordenarReparto } from "./elenco-orden-rules";
 
 const personajes = [
   { nombre: "McKenzie “Mack”", categoria: "protagonista", orden: 1 },
@@ -41,5 +41,15 @@ describe("ordenarEnsamble", () => {
     const pers = [{ nombre: "Surfistas", categoria: "ensamble", orden: 17 }, { nombre: "Motociclistas", categoria: "ensamble", orden: 18 }];
     const r = ordenarEnsamble([{ grupo: null, n: 1 }, { grupo: "Motociclistas", n: 2 }, { grupo: "Surfistas", n: 3 }], pers);
     expect(r.map((x) => x.n)).toEqual([3, 2, 1]);
+  });
+});
+
+describe("columnasElenco", () => {
+  it("ajusta columnas según cuántas tarjetas hay", () => {
+    expect(columnasElenco(1)).toMatch(/^grid-cols-1 /);
+    expect(columnasElenco(2)).toMatch(/^grid-cols-2 /);
+    expect(columnasElenco(3)).toMatch(/^grid-cols-3 /);
+    expect(columnasElenco(4)).toMatch(/^grid-cols-2 md:grid-cols-4/);
+    expect(columnasElenco(9)).toMatch(/^grid-cols-3 md:grid-cols-4 xl:grid-cols-6/);
   });
 });
