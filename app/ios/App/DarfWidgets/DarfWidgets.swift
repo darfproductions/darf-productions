@@ -54,6 +54,7 @@ struct Instantanea: Codable {
             "\"ocupacion\":" + v("OCUPACIÓN · SHOWMAN", "48%", nil, nil, "{\"t\":\"sáb 20:00\",\"d\":\"240 + 70/500\",\"a\":0.48,\"b\":0.14}", ",\"numero2\":\"62%\",\"avance\":0.48,\"avance2\":0.14,\"privado\":true"),
             "\"apartados\":" + v("APARTADOS POR VENCER", "4", "vencen esta semana", nil, fila("Ana López", "Vence mañana", "#f2b544"), ""),
             "\"honorarios\":" + v("MIS HONORARIOS", "$4,200", "este año", nil, fila("Por confirmar", "$1,500", "#f2b544"), ",\"privado\":true"),
+            "\"asistencia\":" + v("ASISTENCIA · SEMANA", "86%", "esta semana", "2 alumnos con 2 faltas o más", [fila("Clase · mar 15 dic", "12/14", "#22c55e"), fila("Ensayo general · lun 14 dic", "11/14", "#f2b544")].joined(separator: ","), ",\"avance\":0.86,\"color\":\"#22c55e\""),
             "\"clase\":" + v("SIGUIENTE CLASE", "Mar", "17:00", "Teatro musical", fila("Salón 2", "DARF Academy", "#db2777"), ""),
         ]
         let json0: String = "{\"boleto\":{\"obra\":\"Showman\",\"lugar\":\"F12, F13\",\"lugares\":2,\"inicia\":\"\(en(76))\",\"venue\":\"Teatro IMSS\",\"zona\":\"Oro\",\"fondo\":null,\"acento\":null,\"texto\":null},"
@@ -681,6 +682,15 @@ struct HonorariosWidget: Widget {
     }
 }
 
+struct AsistenciaWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "DarfAsistencia", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "asistencia", vacio: "Para maestros y encargados: la asistencia de tu grupo esta semana.", fondo: AnyView(FONDO)) }
+            .configurationDisplayName("Asistencia del grupo")
+            .description("Cómo va la asistencia esta semana y quién lleva 2 faltas o más.")
+            .supportedFamilies(tamanos([.systemSmall, .systemMedium, .systemLarge], circulo: true, rectangulo: true, linea: true))
+    }
+}
+
 struct ClaseWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "DarfClase", provider: Proveedor()) { VistaWidget(entrada: $0, clave: "clase", vacio: "Para maestros y encargados: tu pase de lista o tu siguiente clase.", fondo: AnyView(FONDO)) }
@@ -860,6 +870,7 @@ struct WidgetsEquipo: WidgetBundle {
         OcupacionWidget()
         ApartadosWidget()
         ClaseWidget()
+        AsistenciaWidget()
     }
 }
 

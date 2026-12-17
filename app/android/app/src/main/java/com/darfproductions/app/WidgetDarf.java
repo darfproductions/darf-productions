@@ -58,7 +58,7 @@ public abstract class WidgetDarf extends AppWidgetProvider {
     /** Redibuja todos los widgets (lo llama la app al guardar un resumen nuevo). */
     static void actualizarTodos(Context ctx) {
         AppWidgetManager am = AppWidgetManager.getInstance(ctx);
-        for (Class<?> c : new Class<?>[] { Funcion.class, Equipo.class, Agenda.class, Show.class, Llamado.class, Pendientes.class, Semaforo.class, Ocupacion.class, Apartados.class, Honorarios.class, Clase.class }) {
+        for (Class<?> c : new Class<?>[] { Funcion.class, Equipo.class, Agenda.class, Show.class, Llamado.class, Pendientes.class, Semaforo.class, Ocupacion.class, Apartados.class, Honorarios.class, Clase.class, Asistencia.class }) {
             int[] ids = am.getAppWidgetIds(new ComponentName(ctx, c));
             if (ids.length == 0) continue;
             Intent i = new Intent(ctx, c).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
@@ -344,6 +344,10 @@ public abstract class WidgetDarf extends AppWidgetProvider {
     public static class Honorarios extends Generico {
         String clave() { return "honorarios"; }
         String vacio() { return "Aquí verás tus honorarios cuando tengas pagos."; }
+    }
+    public static class Asistencia extends Generico {
+        String clave() { return "asistencia"; }
+        String vacio() { return "Para maestros y encargados: la asistencia de tu grupo esta semana."; }
     }
     public static class Clase extends Generico {
         String clave() { return "clase"; }

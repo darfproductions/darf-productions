@@ -17,4 +17,5 @@
     <string name="widget_apartados">Apartados por vencer</string>
     <string name="widget_honorarios">Mis honorarios</string>
     <string name="widget_clase">Pase de lista</string>
+    <string name="widget_asistencia">Asistencia del grupo</string>
 </resources>

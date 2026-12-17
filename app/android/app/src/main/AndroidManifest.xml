@@ -141,6 +141,12 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
         </receiver>
+        <receiver android:name=".WidgetDarf$Asistencia" android:label="@string/widget_asistencia" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+        </receiver>
         <receiver android:name=".WidgetDarf$Clase" android:label="@string/widget_clase" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

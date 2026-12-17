@@ -37,7 +37,7 @@ export type Vista = {
   corto?: string | null;
   liga: string;
 };
-export type Vistas = Partial<Record<"agenda" | "show" | "llamado" | "hoy" | "pendientes" | "semaforo" | "ocupacion" | "apartados" | "honorarios" | "clase", Vista | null>>
+export type Vistas = Partial<Record<"agenda" | "show" | "llamado" | "hoy" | "pendientes" | "semaforo" | "ocupacion" | "apartados" | "honorarios" | "clase" | "asistencia", Vista | null>>
   & { [obra: `ocupacion:${string}`]: Vista };
 /** Las obras que se pueden elegir en el widget de ocupación (iOS 17+). */
 export type ObraWidget = { id: string; nombre: string };
@@ -372,15 +372,57 @@ async function deClase(): Promise<Vista | null> {
 }
 
 /** Todas las vistas de la persona. Cada bloque falla solo (queda null) sin tumbar los demás. */
+// ──────── Asistencia del grupo (maestros y encargados): la semana, de asistencia_semana() ────────
+
+type SesionAsis = { rehearsal_id: string; titulo: string; fecha: string; total: number; presentes: number; ausentes: number; justificados: number; sin_marcar: number };
+type GrupoAsis = { production_id: string; obra: string; grupo: string; por_alumno_en_riesgo: number; sesiones: SesionAsis[] };
+
+/** Asistencia = presentes / marcados (sin contar a quien no se ha marcado). Exportada para las pruebas. */
+export function vistaAsistencia(grupos: GrupoAsis[]): Vista | null {
+  const conSesiones = grupos.filter((g) => g.sesiones.length > 0);
+  if (!conSesiones.length) return null;
+  const sumar = (ss: SesionAsis[]) => ss.reduce((a, x) => ({ pres: a.pres + x.presentes, marc: a.marc + (x.total - x.sin_marcar) }), { pres: 0, marc: 0 });
+  const pct = (t: { pres: number; marc: number }) => (t.marc ? t.pres / t.marc : null);
+  const colorDe = (f: number | null) => (f == null ? null : f >= 0.85 ? VERDE : f >= 0.7 ? AMBAR : ROJO);
+  const todo = sumar(conSesiones.flatMap((g) => g.sesiones));
+  const f = pct(todo);
+  const riesgo = conSesiones.reduce((n, g) => n + g.por_alumno_en_riesgo, 0);
+  const filas: Fila[] = conSesiones.length === 1
+    ? [...conSesiones[0].sesiones].reverse().map((x) => {
+      const m = x.total - x.sin_marcar;
+      return { t: `${x.titulo} · ${diaCorto(x.fecha)}`, d: m ? `${x.presentes}/${m}${x.sin_marcar ? ` · ${x.sin_marcar} sin marcar` : ""}` : "Sin marcar", c: colorDe(m ? x.presentes / m : null) };
+    })
+    : conSesiones.map((g) => {
+      const pg = pct(sumar(g.sesiones));
+      return { t: g.obra, d: [pg == null ? "Sin marcar" : `${Math.round(pg * 100)}%`, g.por_alumno_en_riesgo ? `${g.por_alumno_en_riesgo} en riesgo` : ""].filter(Boolean).join(" · "), c: colorDe(pg) };
+    });
+  return {
+    etiqueta: conSesiones.length === 1 ? `ASISTENCIA · ${conSesiones[0].obra.toUpperCase()}` : "ASISTENCIA · SEMANA",
+    numero: f == null ? "–" : `${Math.round(f * 100)}%`, unidad: "esta semana",
+    avance: f, color: colorDe(f),
+    titulo: riesgo ? `${plural(riesgo, "alumno", "alumnos")} con 2 faltas o más` : null,
+    filas,
+    corto: f == null ? "Asistencia sin marcar" : `Asistencia ${Math.round(f * 100)}%${riesgo ? ` · ${riesgo} en riesgo` : ""}`,
+    liga: "/equipo",
+  };
+}
+
+async function deAsistencia(): Promise<Vista | null> {
+  const { data, error } = await supabase.rpc("asistencia_semana");
+  if (error || !Array.isArray(data)) return null;
+  return vistaAsistencia(data as GrupoAsis[]);
+}
+
 export async function armarVistas(uid: string | null, acceso: PanelAccessData | null, conEquipo: boolean): Promise<{ vistas: Vistas; obras: ObraWidget[] }> {
   if (!uid) return { vistas: {}, obras: [] };
   const nada = <T,>(p: Promise<T>, otro: T) => p.catch(() => otro);
-  const [cal, eq, ven, hon, clase] = await Promise.all([
+  const [cal, eq, ven, hon, clase, asistencia] = await Promise.all([
     nada(deCalendario(uid), {}),
     acceso && conEquipo ? nada(deEquipo(acceso), {}) : Promise.resolve({}),
     acceso && conEquipo ? nada(deVentas(acceso), { vistas: {}, obras: [] }) : Promise.resolve({ vistas: {}, obras: [] }),
     nada(deHonorarios(uid), null),
     acceso && conEquipo ? nada(deClase(), null) : Promise.resolve(null),
+    acceso && conEquipo ? nada(deAsistencia(), null) : Promise.resolve(null),
   ]);
-  return { vistas: { ...cal, ...eq, ...ven.vistas, honorarios: hon, clase }, obras: ven.obras };
+  return { vistas: { ...cal, ...eq, ...ven.vistas, honorarios: hon, clase, asistencia }, obras: ven.obras };
 }
