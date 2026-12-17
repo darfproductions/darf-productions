@@ -12,7 +12,8 @@ export function ordenarReparto<T extends { personaje: string }>(reparto: T[], pe
   const info = new Map(personajes.map((p, i) => [clave(p.nombre), { principal: p.categoria === "protagonista", orden: p.orden ?? i }]));
   return reparto
     .map((r, i) => {
-      const p = info.get(clave(r.personaje));
+      // Un papel doble ("Pulgarcita / Joven Barnum") cuenta por el primero de sus personajes que esté en la lista.
+      const p = info.get(clave(r.personaje)) ?? r.personaje.split("/").map((x) => info.get(clave(x))).find(Boolean);
       return { r: { ...r, principal: !!p?.principal }, k: [p?.principal ? 0 : 1, p ? p.orden : Number.MAX_SAFE_INTEGER, i] };
     })
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2])
@@ -30,4 +31,11 @@ export function agruparEnsamble<T extends { grupo?: string | null }>(ensamble: T
   const conNombre = [...grupos.entries()].filter(([g]) => g).map(([grupo, items]) => ({ grupo, items }));
   const sinGrupo = grupos.get("");
   return sinGrupo ? [...conNombre, { grupo: "", items: sinGrupo }] : conNombre;
+}
+
+/** Ordena el ensamble por el orden de su grupo en los personajes de la obra; sin grupo, al final. */
+export function ordenarEnsamble<T extends { grupo?: string | null }>(ensamble: T[], personajes: Personaje[]): T[] {
+  const orden = new Map(personajes.map((p, i) => [clave(p.nombre), p.orden ?? i]));
+  const k = (e: T) => (e.grupo?.trim() ? orden.get(clave(e.grupo)) ?? Number.MAX_SAFE_INTEGER - 1 : Number.MAX_SAFE_INTEGER);
+  return ensamble.map((e, i) => ({ e, i })).sort((a, b) => k(a.e) - k(b.e) || a.i - b.i).map((x) => x.e);
 }

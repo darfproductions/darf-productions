@@ -44,7 +44,7 @@ type Papel = { personaje: string; persona: string; foto?: string; perfil?: strin
 
 const ETIQUETA = "text-[11px] font-bold uppercase tracking-[0.24em] text-obra-acento";
 
-/** Elenco con personaje (Diego 2026-12-17): "Principales" arriba y "Reparto" abajo, si la obra marca protagonistas. */
+/** Elenco con personaje (Diego 2026-12-17): "Protagonistas" arriba y "Reparto" abajo, si la obra marca protagonistas. */
 export function CastGrid({ reparto }: { reparto: Papel[] }) {
   const principales = reparto.filter((r) => r.principal);
   const resto = reparto.filter((r) => !r.principal);
@@ -64,7 +64,7 @@ export function CastGrid({ reparto }: { reparto: Papel[] }) {
     <div className="flex flex-col gap-10">
       {principales.length > 0 && (
         <div className="flex flex-col gap-4">
-          <p className={ETIQUETA}>Principales</p>
+          <p className={ETIQUETA}>Protagonistas</p>
           <ul className={grid}>{principales.map(card)}</ul>
         </div>
       )}
@@ -118,7 +118,7 @@ export function Ensemble({ items }: { items: Integrante[] }) {
     <div className="flex flex-col gap-8">
       {grupos.map((g) => (
         <div key={g.grupo || "-"} className="flex flex-col gap-4">
-          <p className={ETIQUETA}>{g.grupo ? `Ensamble · ${g.grupo}` : "Ensamble"}</p>
+          <p className={ETIQUETA}>{g.grupo || "Ensamble"}</p>
           <ul className={grid}>{g.items.map(item)}</ul>
         </div>
       ))}

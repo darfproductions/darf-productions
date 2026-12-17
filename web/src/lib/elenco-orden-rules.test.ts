@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparEnsamble, ordenarReparto } from "./elenco-orden-rules";
+import { agruparEnsamble, ordenarEnsamble, ordenarReparto } from "./elenco-orden-rules";
 
 const personajes = [
   { nombre: "McKenzie “Mack”", categoria: "protagonista", orden: 1 },
@@ -17,6 +17,11 @@ describe("ordenarReparto", () => {
     expect(r.map((x) => x.personaje)).toEqual(["McKenzie “Mack”", "Brady", "Seacat", "Giggles", "Wade"]);
     expect(r.map((x) => x.principal)).toEqual([true, true, false, false, false]);
   });
+  it("reconoce papeles dobles separados por /", () => {
+    const r = ordenarReparto([{ personaje: "Wade" }, { personaje: "Giggles / Brady" }], personajes);
+    expect(r.map((x) => [x.personaje, x.principal])).toEqual([["Giggles / Brady", false], ["Wade", false]]);
+    expect(ordenarReparto([{ personaje: "Wade" }, { personaje: "Brady / Seacat" }], personajes)[0].principal).toBe(true);
+  });
   it("sin lista de personajes deja el orden como llegó", () => {
     expect(ordenarReparto([{ personaje: "B" }, { personaje: "A" }], []).map((x) => x.personaje)).toEqual(["B", "A"]);
   });
@@ -28,5 +33,13 @@ describe("agruparEnsamble", () => {
       { persona: "a", grupo: null }, { persona: "b", grupo: "Surfistas" }, { persona: "c", grupo: "Motociclistas" }, { persona: "d", grupo: "Surfistas" },
     ]);
     expect(g.map((x) => [x.grupo, x.items.map((i) => i.persona)])).toEqual([["Surfistas", ["b", "d"]], ["Motociclistas", ["c"]], ["", ["a"]]]);
+  });
+});
+
+describe("ordenarEnsamble", () => {
+  it("ordena por el orden del grupo en los personajes y deja sin grupo al final", () => {
+    const pers = [{ nombre: "Surfistas", categoria: "ensamble", orden: 17 }, { nombre: "Motociclistas", categoria: "ensamble", orden: 18 }];
+    const r = ordenarEnsamble([{ grupo: null, n: 1 }, { grupo: "Motociclistas", n: 2 }, { grupo: "Surfistas", n: 3 }], pers);
+    expect(r.map((x) => x.n)).toEqual([3, 2, 1]);
   });
 });
