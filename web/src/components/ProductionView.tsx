@@ -22,6 +22,8 @@ import { whatsappPedirUrl } from "@/lib/tickets";
 import { EncuentroCard } from "@/components/fanzone/EncuentroCard";
 import { EventoBloqueado } from "@/components/eventos/EventoBloqueado";
 import { getSession } from "@/lib/auth";
+import { createClient } from "@/lib/supabase/server";
+import { AvisameFechas } from "@/components/obra/AvisameFechas";
 import { esSocio } from "@/lib/credencial";
 import { fanzoneCount, getEncuentros, getEventosCartelera } from "@/lib/fanzone";
 import { estadoPublico } from "@/lib/home-rules";
@@ -143,6 +145,11 @@ export async function ProductionView({
   const externa = porWhatsApp ? { target: "_blank", rel: "noopener" } : {};
   const desde = conPrecios && prices.length ? Math.min(...prices.map((z) => z.price)) : null;
   const enVenta = vendibles.length > 0;
+  // 0199: sin funciones a la venta ni audiciones, "Avísame cuando haya fechas" (con cuenta).
+  const pideAviso = !vistaPrevia && !p.concluded && !enVenta && audiciones.length === 0;
+  const avisoActivo = pideAviso && sesion
+    ? !!(await (await createClient()).from("obra_avisos").select("production_id").eq("production_id", p.id).maybeSingle()).data
+    : false;
   // Antes del estreno, la tarjeta del hero cuenta los días que faltan.
   const estreno = p.concluded ? null : fechaEstreno(performances);
 
@@ -569,6 +576,28 @@ export async function ProductionView({
           <Bloque id="agradecimientos" eyebrow="Gracias" titulo="Agradecimientos">
             <ul className="grid gap-x-10 gap-y-2 opacity-90 sm:grid-cols-2">{c.agradecimientos.map((a, i) => <li key={i}>{a}</li>)}</ul>
           </Bloque>
+        )}
+
+        {/* Cierre de la página (Diego 2026-12-17): apartar, inscribirse o pedir aviso de fechas. */}
+        {!vistaPrevia && !p.concluded && (
+          <section aria-label="Siguiente paso" className="flex flex-col items-start gap-3 rounded-[22px] border border-current/12 p-6 md:flex-row md:items-center md:justify-between md:p-8">
+            {enVenta ? (
+              <>
+                <div className="grid gap-1"><p className="titular text-2xl md:text-3xl">¿Ya tienes tu lugar?</p><p className="text-sm opacity-70">Elige tu función y aparta tus boletos.</p></div>
+                <a href={ligaCompra} {...externa} className="fb fb-luz">Aparta tu lugar</a>
+              </>
+            ) : audiciones.length > 0 ? (
+              <>
+                <div className="grid gap-1"><p className="titular text-2xl md:text-3xl">¿Quieres estar en el elenco?</p><p className="text-sm opacity-70">Las audiciones están abiertas.</p></div>
+                <Link href={audiciones.length === 1 ? `/audiciones/${audiciones[0].id}` : "/audiciones"} className="fb fb-luz">Inscribirme</Link>
+              </>
+            ) : (
+              <>
+                <div className="grid gap-1"><p className="titular text-2xl md:text-3xl">Aún no hay fechas</p><p className="text-sm opacity-70">Te avisamos en cuanto abran las funciones.</p></div>
+                <AvisameFechas pid={p.id} ruta={ruta} conSesion={!!sesion} activoInicial={avisoActivo} />
+              </>
+            )}
+          </section>
         )}
 
         {!vistaPrevia && (
