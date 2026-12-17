@@ -12,7 +12,8 @@ export function ordenarReparto<T extends { personaje: string }>(reparto: T[], pe
   const info = new Map(personajes.map((p, i) => [clave(p.nombre), { principal: p.categoria === "protagonista", orden: p.orden ?? i }]));
   return reparto
     .map((r, i) => {
-      const p = info.get(clave(r.personaje));
+      // Un papel doble ("Pulgarcita / Joven Barnum") cuenta por el primero de sus personajes que esté en la lista.
+      const p = info.get(clave(r.personaje)) ?? r.personaje.split("/").map((x) => info.get(clave(x))).find(Boolean);
       return { r: { ...r, principal: !!p?.principal }, k: [p?.principal ? 0 : 1, p ? p.orden : Number.MAX_SAFE_INTEGER, i] };
     })
     .sort((a, b) => a.k[0] - b.k[0] || a.k[1] - b.k[1] || a.k[2] - b.k[2])

@@ -17,6 +17,11 @@ describe("ordenarReparto", () => {
     expect(r.map((x) => x.personaje)).toEqual(["McKenzie “Mack”", "Brady", "Seacat", "Giggles", "Wade"]);
     expect(r.map((x) => x.principal)).toEqual([true, true, false, false, false]);
   });
+  it("reconoce papeles dobles separados por /", () => {
+    const r = ordenarReparto([{ personaje: "Wade" }, { personaje: "Giggles / Brady" }], personajes);
+    expect(r.map((x) => [x.personaje, x.principal])).toEqual([["Giggles / Brady", false], ["Wade", false]]);
+    expect(ordenarReparto([{ personaje: "Wade" }, { personaje: "Brady / Seacat" }], personajes)[0].principal).toBe(true);
+  });
   it("sin lista de personajes deja el orden como llegó", () => {
     expect(ordenarReparto([{ personaje: "B" }, { personaje: "A" }], []).map((x) => x.personaje)).toEqual(["B", "A"]);
   });
