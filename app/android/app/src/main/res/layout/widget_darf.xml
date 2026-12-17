@@ -22,7 +22,7 @@
                 android:layout_marginStart="4dp" android:textSize="13sp" android:textStyle="bold" android:alpha="0.85" android:maxLines="1" />
         </LinearLayout>
         <ProgressBar android:id="@+id/avance" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="6dp"
-            android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:max="100" android:progressTint="#22c55e" android:progressBackgroundTint="#55ffffff" android:visibility="gone" />
+            android:layout_marginTop="4dp" android:layout_marginBottom="4dp" android:max="100" android:progressTint="#22c55e" android:secondaryProgressTint="#f2b544" android:progressBackgroundTint="#55ffffff" android:visibility="gone" />
         <TextView android:id="@+id/titulo" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textSize="15sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
         <TextView android:id="@+id/linea1" android:layout_width="match_parent" android:layout_height="wrap_content"

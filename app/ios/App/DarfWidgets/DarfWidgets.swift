@@ -49,9 +49,9 @@ struct Instantanea: Codable {
             "\"show\":" + v("MI SIGUIENTE SHOW", "3", "días", "Showman", fila("Teatro IMSS", "Sáb 20:00", "#e5445a"), ""),
             "\"llamado\":" + v("PRÓXIMO LLAMADO", "18:00", "hoy", "Ensayo general · Showman", fila("Qué traer", "Vestuario completo", "#7b2fbe"), ""),
             "\"hoy\":" + v("HOY EN DARF", "3", "pendientes", nil, [fila("Ensayo general", "18:00", "#7b2fbe"), fila("2 solicitudes de elenco", "Showman", "#f2b544"), fila("Mi tarea: subir pistas", "Vence hoy", "#e5445a")].joined(separator: ","), ""),
-            "\"pendientes\":" + v("PENDIENTES", "5", "pendientes", nil, [fila("Ventas", "3 órdenes por aprobar", "#f2b544"), fila("Elenco", "2 solicitudes", "#7b2fbe")].joined(separator: ","), ""),
+            "\"pendientes\":" + v("PENDIENTES", "164", "pendientes", nil, [fila("Boletos", "81", "#e5445a"), fila("Elenco", "60", "#f2b544"), fila("Audiciones", "12", "#f2b544"), fila("Producción", "8", "#22c55e"), fila("Honorarios", "3", "#22c55e")].joined(separator: ","), ",\"todas\":true"),
             "\"semaforo\":" + v("SEMÁFORO", nil, nil, "Todo en orden", [fila("Ventas", "72% de la meta", "#22c55e"), fila("Pendientes", "Al día", "#22c55e")].joined(separator: ","), ",\"color\":\"#22c55e\",\"corto\":\"Todo en orden\""),
-            "\"ocupacion\":" + v("OCUPACIÓN · SHOWMAN", "68%", "sáb 20:00", nil, fila("Vendidos", "340 de 500", "#22c55e"), ",\"avance\":0.68,\"privado\":true"),
+            "\"ocupacion\":" + v("OCUPACIÓN · SHOWMAN", "48%", nil, nil, "{\"t\":\"sáb 20:00\",\"d\":\"240 + 70/500\",\"a\":0.48,\"b\":0.14}", ",\"numero2\":\"14%\",\"avance\":0.48,\"avance2\":0.14,\"privado\":true"),
             "\"apartados\":" + v("APARTADOS POR VENCER", "4", "vencen esta semana", nil, fila("Ana López", "Vence mañana", "#f2b544"), ""),
             "\"honorarios\":" + v("MIS HONORARIOS", "$4,200", "este año", nil, fila("Por confirmar", "$1,500", "#f2b544"), ",\"privado\":true"),
             "\"clase\":" + v("SIGUIENTE CLASE", "Mar", "17:00", "Teatro musical", fila("Salón 2", "DARF Academy", "#db2777"), ""),
@@ -339,13 +339,16 @@ struct VistaEquipo: View {
 // MARK: - Vistas armadas por la app (fase 1)
 
 struct Vista: Codable {
-    struct Fila: Codable { let t: String; let d: String?; let c: String?; let p: Bool?; let l: String? }
+    struct Fila: Codable { let t: String; let d: String?; let c: String?; let p: Bool?; let l: String?; let a: Double?; let b: Double? }
     let etiqueta: String
     let numero: String?
     let unidad: String?
     let titulo: String?
     let filas: [Fila]
     let avance: Double?
+    let avance2: Double?
+    let numero2: String?
+    let todas: Bool?
     let privado: Bool?
     let cuenta: String?
     let color: String?
@@ -374,6 +377,31 @@ extension View {
     }
 }
 
+let VERDE_BARRA = Color(red: 0.133, green: 0.773, blue: 0.369)
+let AMARILLO_BARRA = Color(red: 0.949, green: 0.710, blue: 0.267)
+
+/// Barra de ocupación como en el panel: pagados en verde y, a continuación, reservados en amarillo.
+struct BarraDoble: View {
+    let verde: Double
+    let amarillo: Double
+    let alto: CGFloat
+    var body: some View {
+        GeometryReader { g in
+            let v = max(0, min(1, verde))
+            let a = max(0, min(1 - v, amarillo))
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.18))
+                HStack(spacing: 0) {
+                    Rectangle().fill(VERDE_BARRA).frame(width: g.size.width * CGFloat(v))
+                    Rectangle().fill(AMARILLO_BARRA).frame(width: g.size.width * CGFloat(a))
+                }
+                .clipShape(Capsule())
+            }
+        }
+        .frame(height: alto)
+    }
+}
+
 /// Un mismo diseño para todos los widgets nuevos: etiqueta, cifra grande, título y renglones con punto de color.
 struct VistaGenerica: View {
     @Environment(\.widgetFamily) var familia
@@ -397,6 +425,9 @@ struct VistaGenerica: View {
 
     var maxFilas: Int {
         switch familia {
+        case .systemSmall where vista?.todas == true: return 10
+        case .systemMedium where vista?.todas == true: return 10
+        case .systemLarge where vista?.todas == true: return 16
         case .systemSmall: return 2
         case .systemLarge: return 7
         default: return 3
@@ -406,20 +437,29 @@ struct VistaGenerica: View {
     @ViewBuilder func cifra(_ v: Vista) -> some View {
         if let c = fecha(v.cuenta), c > Date() {
             Text(c, style: .timer).font(.system(size: familia == .systemSmall ? 28 : 32, weight: .black)).monospacedDigit().minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi()
+        } else if let n = v.numero, let n2 = v.numero2 {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(n).font(.system(size: familia == .systemSmall ? 30 : 34, weight: .black)).foregroundColor(VERDE_BARRA).minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi().privadoSi(v.privado == true)
+                Text(n2).font(.system(size: familia == .systemSmall ? 17 : 19, weight: .heavy)).foregroundColor(AMARILLO_BARRA).lineLimit(1).privadoSi(v.privado == true)
+                if familia != .systemSmall { Text("pagados · reservados").font(.system(size: 11, weight: .semibold)).opacity(0.7).lineLimit(1) }
+            }
         } else if let n = v.numero {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(n).font(.system(size: familia == .systemSmall ? 30 : 34, weight: .black)).minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi().privadoSi(v.privado == true)
+                Text(n).font(.system(size: v.todas == true ? (familia == .systemSmall ? 26 : 30) : (familia == .systemSmall ? 30 : 34), weight: .black)).minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi().privadoSi(v.privado == true)
                 if let u = v.unidad { Text(u).font(.system(size: 12, weight: .bold)).opacity(0.85).lineLimit(1) }
             }
         }
     }
 
-    @ViewBuilder func renglon(_ f: Vista.Fila) -> some View {
-        let fila = HStack(spacing: 6) {
-            if let c = Color(hex: f.c) { Circle().fill(c).frame(width: 7, height: 7) }
-            Text(f.t).font(.system(size: 12, weight: .semibold)).lineLimit(1).privadoSi(f.p == true && f.d == nil)
-            Spacer(minLength: 4)
-            if let d = f.d { Text(d).font(.system(size: 11)).opacity(0.75).lineLimit(1).privadoSi(f.p == true) }
+    @ViewBuilder func renglon(_ f: Vista.Fila, compacto: Bool = false) -> some View {
+        let fila = VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: compacto ? 4 : 6) {
+                if let c = Color(hex: f.c) { Circle().fill(c).frame(width: compacto ? 6 : 7, height: compacto ? 6 : 7) }
+                Text(f.t).font(.system(size: compacto ? 11 : 12, weight: .semibold)).lineLimit(1).privadoSi(f.p == true && f.d == nil)
+                Spacer(minLength: 4)
+                if let d = f.d { Text(d).font(.system(size: compacto ? 11 : 11, weight: compacto ? .bold : .regular)).opacity(0.75).lineLimit(1).privadoSi(f.p == true) }
+            }
+            if f.a != nil || f.b != nil { BarraDoble(verde: f.a ?? 0, amarillo: f.b ?? 0, alto: 3).privadoSi(f.p == true) }
         }
         if familia != .systemSmall, let l = f.l, let url = URL(string: ligaApp(l)) {
             Link(destination: url) { fila }
@@ -428,7 +468,37 @@ struct VistaGenerica: View {
         }
     }
 
+    /// Pendientes: todas las secciones. La cifra sube arriba y los renglones se acomodan en una o dos columnas.
+    @ViewBuilder func tarjetaTodas(_ v: Vista) -> some View {
+        let filas = Array(v.filas.prefix(maxFilas))
+        let dos = familia != .systemLarge && filas.count > (familia == .systemSmall ? 5 : 4)
+        let contenido = VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                if let c = Color(hex: v.color) { Circle().fill(c).frame(width: 10, height: 10) }
+                Text(v.etiqueta).font(.system(size: 10, weight: .heavy)).tracking(1.1).opacity(0.85).lineLimit(1)
+            }
+            cifra(v)
+            if dos {
+                let mitad = (filas.count + 1) / 2
+                HStack(alignment: .top, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 1) { ForEach(Array(filas.prefix(mitad).enumerated()), id: \.offset) { _, f in renglon(f, compacto: true) } }
+                    VStack(alignment: .leading, spacing: 1) { ForEach(Array(filas.dropFirst(mitad).enumerated()), id: \.offset) { _, f in renglon(f, compacto: true) } }
+                }
+            } else {
+                ForEach(Array(filas.enumerated()), id: \.offset) { _, f in renglon(f, compacto: true) }
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundColor(.white)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        marco(contenido, fondo: fondo, liga: ligaApp(v.liga))
+    }
+
     @ViewBuilder func tarjeta(_ v: Vista) -> some View {
+        if v.todas == true { tarjetaTodas(v) } else { tarjetaNormal(v) }
+    }
+
+    @ViewBuilder func tarjetaNormal(_ v: Vista) -> some View {
         let contenido = VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
                 if let c = Color(hex: v.color) { Circle().fill(c).frame(width: 10, height: 10) }
@@ -439,7 +509,9 @@ struct VistaGenerica: View {
                 Circle().fill(c).frame(width: 34, height: 34).widgetAccentableSi()
             }
             cifra(v)
-            if let a = v.avance {
+            if let a = v.avance, let b = v.avance2 {
+                BarraDoble(verde: a, amarillo: b, alto: 6).privadoSi(v.privado == true).padding(.vertical, 2)
+            } else if let a = v.avance {
                 ProgressView(value: max(0, min(1, a))).tint(Color(hex: v.color) ?? Color(red: 0.13, green: 0.77, blue: 0.37)).privadoSi(v.privado == true)
             }
             if let t = v.titulo { Text(t).font(.system(size: 14, weight: .heavy)).lineLimit(familia == .systemSmall ? 2 : 1).minimumScaleFactor(0.8) }

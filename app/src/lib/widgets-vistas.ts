@@ -11,7 +11,8 @@ import type { Tablero } from "~/lib/ventas";
 // la app, con las mismas funciones de la base; si algo falla o no tiene permiso, la vista va vacía (null).
 
 /** Un renglón: texto, detalle a la derecha, color del punto, si es dinero (privado) y a dónde lleva. */
-export type Fila = { t: string; d?: string | null; c?: string | null; p?: boolean; l?: string | null };
+export type Fila = { t: string; d?: string | null; c?: string | null; p?: boolean; l?: string | null; a?: number | null; b?: number | null };
+// a y b: barrita del renglón en verde (pagados) y amarillo (reservados), de 0 a 1.
 export type Vista = {
   etiqueta: string;
   /** La cifra grande ("12", "Hoy", "18:00") y su unidad ("días", "pendientes"). */
@@ -21,6 +22,11 @@ export type Vista = {
   filas: Fila[];
   /** Barra o anillo de 0 a 1 (ocupación, asistencia). */
   avance?: number | null;
+  /** Segundo tramo de la barra, en amarillo (reservados), y su cifra más chica junto a la grande. */
+  avance2?: number | null;
+  numero2?: string | null;
+  /** Mostrar todos los renglones (pendientes): la cifra sube y los renglones se compactan. */
+  todas?: boolean;
   /** La cifra grande es dinero o ventas: se tapa con el teléfono bloqueado. */
   privado?: boolean;
   /** El día de la función: cuenta regresiva en horas y minutos hasta esta hora (ISO). */
@@ -168,7 +174,7 @@ async function deEquipo(a: PanelAccessData): Promise<Pick<Vistas, "hoy" | "pendi
     porSeccion.set(s, { n: (prev?.n ?? 0) + p.n, u: peor });
   }
   const pendientes: Vista = {
-    etiqueta: "PENDIENTES", numero: String(total), unidad: total === 1 ? "pendiente" : "pendientes",
+    etiqueta: "PENDIENTES", numero: String(total), unidad: total === 1 ? "pendiente" : "pendientes", todas: true,
     filas: total ? [...porSeccion.entries()].sort((x, y) => y[1].n - x[1].n).map(([s, v]) => ({ t: s, d: String(v.n), c: colorUrgencia(v.u) })) : [{ t: "Todo al día", c: VERDE }],
     corto: plural(total, "pendiente", "pendientes"),
     liga: "/equipo",
@@ -244,10 +250,13 @@ async function deVentas(a: PanelAccessData): Promise<{ vistas: Vistas; obras: Ob
     if (!prox.length) return null;
     const f = prox[0];
     const ocup = (x: typeof f) => x.pagados + x.cortesias;
+    // Como en el panel: pagados (y cortesías) en verde y reservados (apartados) en amarillo.
+    const frac = (n: number, x: typeof f) => (x.capacidad ? Math.min(1, n / x.capacidad) : 0);
+    const pct = (n: number, x: typeof f) => `${Math.round(frac(n, x) * 100)}%`;
     const vista: Vista = {
-      etiqueta: `OCUPACIÓN · ${nombre.toUpperCase()}`, numero: `${f.capacidad ? Math.round((ocup(f) / f.capacidad) * 100) : 0}%`, unidad: cuando(f.starts_at!),
-      avance: f.capacidad ? Math.min(1, ocup(f) / f.capacidad) : 0, privado: true,
-      filas: prox.map((x) => ({ t: cuando(x.starts_at!), d: `${ocup(x)}/${x.capacidad}${x.apartados ? ` · ${x.apartados} apart.` : ""}`, p: true })),
+      etiqueta: `OCUPACIÓN · ${nombre.toUpperCase()}`, numero: pct(ocup(f), f), numero2: pct(f.apartados, f),
+      avance: frac(ocup(f), f), avance2: Math.min(frac(f.apartados, f), 1 - frac(ocup(f), f)), privado: true,
+      filas: prox.map((x) => ({ t: cuando(x.starts_at!), d: `${ocup(x)}${x.apartados ? ` + ${x.apartados}` : ""}/${x.capacidad}`, p: true, a: frac(ocup(x), x), b: Math.min(frac(x.apartados, x), 1 - frac(ocup(x), x)) })),
       corto: `${nombre}: ${ocup(f)}/${f.capacidad}`,
       liga: `/equipo/ventas/${pid}`,
     };

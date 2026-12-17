@@ -242,23 +242,30 @@ public abstract class WidgetDarf extends AppWidgetProvider {
             if (color != null) punto(etq, color);
             etq.append(cadena(v, "etiqueta") == null ? "" : cadena(v, "etiqueta"));
             linea(r, R.id.etiqueta, etq, Color.WHITE);
-            linea(r, R.id.numero, cadena(v, "numero"), Color.WHITE);
-            linea(r, R.id.unidad, cadena(v, "unidad"), Color.WHITE);
+            String n2 = cadena(v, "numero2");
+            // Ocupación como en el panel: pagados en verde (grande) y reservados en amarillo (más chico, al lado).
+            linea(r, R.id.numero, cadena(v, "numero"), n2 != null ? Color.parseColor("#22c55e") : Color.WHITE);
+            if (n2 != null) linea(r, R.id.unidad, n2, Color.parseColor("#f2b544"));
+            else linea(r, R.id.unidad, cadena(v, "unidad"), Color.WHITE);
             linea(r, R.id.titulo, cadena(v, "titulo"), Color.WHITE);
             if (!v.isNull("avance") && v.has("avance")) {
                 r.setViewVisibility(R.id.avance, View.VISIBLE);
-                r.setProgressBar(R.id.avance, 100, (int) Math.round(Math.max(0, Math.min(1, v.optDouble("avance", 0))) * 100), false);
+                double a = Math.max(0, Math.min(1, v.optDouble("avance", 0)));
+                double b = v.isNull("avance2") ? 0 : Math.max(0, Math.min(1 - a, v.optDouble("avance2", 0)));
+                r.setProgressBar(R.id.avance, 100, (int) Math.round(a * 100), false);
+                r.setInt(R.id.avance, "setSecondaryProgress", (int) Math.round((a + b) * 100));
             } else {
                 r.setViewVisibility(R.id.avance, View.GONE);
             }
             JSONArray filas = v.optJSONArray("filas");
-            int max = ancho ? 4 : 2;
+            boolean todas = v.optBoolean("todas", false);
+            int max = todas ? (ancho ? 8 : 5) : (ancho ? 4 : 2);
             SpannableStringBuilder sb = new SpannableStringBuilder();
             int n = 0;
             for (int i = 0; filas != null && i < filas.length() && n < max; i++) {
                 JSONObject f = filas.optJSONObject(i);
                 if (f == null) continue;
-                if (n > 0) sb.append("\n");
+                if (n > 0) sb.append(todas && ancho && n % 2 == 1 ? "     " : "\n");
                 String c = cadena(f, "c");
                 if (c != null) punto(sb, c);
                 int ini = sb.length();
