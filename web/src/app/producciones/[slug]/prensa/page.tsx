@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { PageHeading } from "@/components/PageHeading";
 import { Icono } from "@/components/Icono";
 import { FORMATO_INFO, FORMATOS, FORMATOS_ALT, POSTER_ALT_COLUMNS, poster, posterAlt, type PosterColumns } from "@/lib/poster";
+import { agruparEnsamble } from "@/lib/elenco-orden-rules";
 import { getProductionContent } from "@/lib/production-content";
 import { assetUrl, formatPerformanceDate, getGallery, getProduction } from "@/lib/productions";
 import { createClient } from "@/lib/supabase/server";
@@ -118,7 +119,7 @@ export default async function KitPrensa({ params }: PageProps<"/producciones/[sl
                 <ul className="flex flex-col gap-1.5 text-sm">
                   <li className="text-xs font-bold uppercase tracking-widest text-texto-3">Reparto</li>
                   {c.reparto.map((r, i) => <li key={i}><b>{r.persona}</b>{r.personaje && <span className="text-texto-2"> · {r.personaje}</span>}</li>)}
-                  {c.ensamble.length > 0 && <li className="pt-2 text-texto-2"><b className="text-texto">Ensamble:</b> {c.ensamble.map((e) => e.persona).join(", ")}</li>}
+                  {agruparEnsamble(c.ensamble).map((g) => <li key={g.grupo || "-"} className="pt-2 text-texto-2"><b className="text-texto">{g.grupo ? `Ensamble · ${g.grupo}` : "Ensamble"}:</b> {g.items.map((e) => e.persona).join(", ")}</li>)}
                 </ul>
               )}
               {creditos.length > 0 && (

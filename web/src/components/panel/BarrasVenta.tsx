@@ -21,6 +21,16 @@ function Barra({ c, grande }: { c: Conteo; grande?: boolean }) {
   );
 }
 
+/** Dos porcentajes (Diego 2026-12-17): verde, lo pagado; ámbar, lo pagado más lo apartado. */
+function Porcentajes({ c, chico }: { c: Conteo; chico?: boolean }) {
+  return (
+    <span aria-label={`${Math.round(c.pctPagados)}% pagado, ${c.pctTotal}% con apartados`} className={`flex items-baseline gap-1.5 font-black ${chico ? "text-xs" : "text-sm"}`}>
+      <span aria-hidden="true" className="text-exito">{Math.round(c.pctPagados)}%</span>
+      <span aria-hidden="true" className={`text-aviso ${chico ? "text-[10px]" : "text-xs"}`}>{c.pctTotal}%</span>
+    </span>
+  );
+}
+
 /** Los números de una barra. */
 function Numeros({ c }: { c: Conteo }) {
   return (
@@ -47,7 +57,7 @@ function Funcion({ f }: { f: FuncionBarra }) {
             {!f.on_sale && <span className="ml-2 text-xs font-semibold text-texto-3">sin venta</span>}
           </span>
           <span className="flex shrink-0 items-center gap-2 text-sm font-black">
-            {t.pctTotal}%
+            <Porcentajes c={t} />
             <span className={`text-xs text-texto-3 transition-transform ${abierta ? "rotate-180" : ""}`}><Icono nombre="flecha-abajo" /></span>
           </span>
         </span>
@@ -66,7 +76,7 @@ function Funcion({ f }: { f: FuncionBarra }) {
                     {z.color && <span aria-hidden="true" className="inline-block h-3 w-3 rounded-sm" style={{ backgroundColor: z.color }} />}
                     {z.nombre}
                   </span>
-                  <span className="text-xs font-bold text-texto-2">{c.pctTotal}%</span>
+                  <Porcentajes c={c} chico />
                 </span>
                 <Barra c={c} />
                 <Numeros c={c} />

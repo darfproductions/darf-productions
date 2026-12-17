@@ -23,7 +23,8 @@ export const metadata: Metadata = { title: "Elenco y equipos" };
 
 const GRUPOS = [
   { tipo: "reparto", titulo: "Reparto", papel: "Personaje" },
-  { tipo: "ensamble", titulo: "Ensamble", papel: null },
+  // Diego 2026-12-17: el ensamble lleva su grupo (Surfistas, Motociclistas…); vacío = ensamble general.
+  { tipo: "ensamble", titulo: "Ensamble", papel: "Grupo" },
   { tipo: "creativo", titulo: "Equipo creativo", papel: "Puesto" },
   { tipo: "produccion", titulo: "Equipo de producción", papel: "Puesto" },
   // 0106: Staff del equipo de producción, lista de nombres sin puesto (como Ensamble).
@@ -50,7 +51,7 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
   const [{ data: credits }, { data: people }, { data: chars }, { data: obraTipo }] = await Promise.all([
     supabase.from("production_credits").select("id, tipo, papel, foto_path, orden, people(id, nombre, profile_id), activo, publicado, solo_credito, publicar_at, credit_characters(character_id)").eq("production_id", id).order("orden").order("id"),
     supabase.from("people").select("nombre").order("nombre").limit(2000),
-    supabase.from("production_characters").select("id, nombre").eq("production_id", id).order("orden").order("created_at"),
+    supabase.from("production_characters").select("id, nombre, categoria").eq("production_id", id).order("orden").order("created_at"),
     supabase.from("productions").select("tipo").eq("id", id).maybeSingle(),
   ]);
   // 0194: en taller o escuela el papel se asigna, no se ofrece.
@@ -59,7 +60,13 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
   // 0112: personajes de la lista y quién ya tiene cada uno.
   const ocupado = new Map<string, string>();
   for (const r of rows) for (const c of r.credit_characters ?? []) if (r.activo) ocupado.set(c.character_id, [ocupado.get(c.character_id), r.people?.nombre].filter(Boolean).join(", "));
-  const personajes: OpcionPersonaje[] = ((chars ?? []) as { id: string; nombre: string }[]).map((c) => ({ ...c, ocupado: ocupado.get(c.id) ?? null }));
+  const listaChars = (chars ?? []) as { id: string; nombre: string; categoria: string | null }[];
+  const personajes: OpcionPersonaje[] = listaChars.filter((c) => c.categoria !== "ensamble").map((c) => ({ id: c.id, nombre: c.nombre, ocupado: ocupado.get(c.id) ?? null }));
+  // Grupos de ensamble para elegir: los que ya tiene el elenco y los de los personajes de la obra.
+  const gruposEnsamble = [...new Set([
+    ...rows.filter((r) => r.tipo === "ensamble" && r.papel).map((r) => r.papel!.trim()),
+    ...listaChars.filter((c) => c.categoria === "ensamble").map((c) => c.nombre),
+  ])].sort((a, b) => a.localeCompare(b, "es"));
   const armaElenco = can(access, id, "elenco.gestionar");
   // La ficha de talento solo la abre quien arma el elenco o el Director (can_view_talent).
   const verFicha = armaElenco || access.isDirector;
@@ -107,6 +114,7 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
             </ActionForm>
           : <span className="text-sm text-texto-3">Todo el elenco está publicado.</span>}
       </Card>
+      <datalist id="grupos-ensamble">{gruposEnsamble.map((g) => <option key={g} value={g} />)}</datalist>
       <datalist id={listId}>{(people ?? []).map((p) => <option key={p.nombre as string} value={p.nombre as string} />)}</datalist>
       {GRUPOS.map((g) => {
         const items = rows.filter((r) => r.tipo === g.tipo);
@@ -140,7 +148,7 @@ export default async function CastEditor({ params }: PageProps<"/panel/produccio
                       ) : g.papel && (
                         <div className="mt-1 max-w-sm">
                           <ActionForm inline action={updatePapel} hidden={{ pid: id, id: r.id }} submit="Guardar" submitClass={`${buttonGhost} py-1 text-xs`}>
-                            <input className={`${input} min-w-0 flex-1 py-1.5 text-sm`} name="papel" defaultValue={r.papel ?? ""} aria-label={g.papel} />
+                            <input className={`${input} min-w-0 flex-1 py-1.5 text-sm`} name="papel" defaultValue={r.papel ?? ""} aria-label={g.papel} {...(g.tipo === "ensamble" ? { list: "grupos-ensamble", placeholder: "Ensamble general" } : {})} />
                           </ActionForm>
                         </div>
                       )}

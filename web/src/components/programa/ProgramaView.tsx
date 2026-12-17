@@ -7,6 +7,7 @@ import type { ProductionContent } from "@/lib/production-content";
 import { assetUrl, getTheme, posterHero, themeStyle, type Performance, type Production } from "@/lib/productions";
 import type { ProgramPage, Sponsor } from "@/lib/program";
 import { funcionDeHoy, horaFuncion, seccionesPrograma } from "@/lib/programa-rules";
+import { agruparEnsamble } from "@/lib/elenco-orden-rules";
 
 // Programa de mano digital (plantilla): se abre con el QR en la butaca. Pensado como cuadernillo de teatro en el
 // celular: portada a pantalla completa, índice que se queda arriba y capítulos numerados con los colores de la obra.
@@ -127,10 +128,14 @@ export function ProgramaView({ production: p, performances, c, page, sponsors, v
             )}
             {c.ensamble.length > 0 && (
               <div className="mt-8">
-                <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-obra-acento">Ensamble</p>
-                <ul className="flex flex-wrap gap-2">
-                  {c.ensamble.map((e, i) => <li key={`${e.persona}-${i}`} className="rounded-full border border-current/25 px-3 py-1.5 text-sm font-semibold">{e.persona}</li>)}
-                </ul>
+                {agruparEnsamble(c.ensamble).map((g) => (
+                  <div key={g.grupo || "-"} className="mb-6">
+                    <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-obra-acento">{g.grupo ? `Ensamble · ${g.grupo}` : "Ensamble"}</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {g.items.map((e, i) => <li key={`${e.persona}-${i}`} className="rounded-full border border-current/25 px-3 py-1.5 text-sm font-semibold">{e.persona}</li>)}
+                    </ul>
+                  </div>
+                ))}
               </div>
             )}
           </Capitulo>
