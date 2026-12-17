@@ -311,9 +311,31 @@ public abstract class WidgetDarf extends AppWidgetProvider {
         String clave() { return "semaforo"; }
         String vacio() { return "Para producción y dirección: cómo va cada obra."; }
     }
+    /** Ocupación: cada widget puede mostrar una obra elegida (OcupacionConfig); sin elegir, la función más próxima. */
     public static class Ocupacion extends Generico {
         String clave() { return "ocupacion"; }
         String vacio() { return "Para quien ve ventas: la ocupación de la sala."; }
+
+        static String obraDe(Context ctx, int id) {
+            return ctx.getSharedPreferences(DarfNativoPlugin.PREFS, Context.MODE_PRIVATE).getString("ocupacion_obra_" + id, "");
+        }
+
+        @Override
+        void pintar(Context ctx, AppWidgetManager am, int id) {
+            Bundle o = am.getAppWidgetOptions(id);
+            boolean ancho = o != null && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) >= 200;
+            JSONObject datos = leer(ctx);
+            String obra = obraDe(ctx, id);
+            JSONObject v = obra.isEmpty() ? null : vista(datos, "ocupacion:" + obra);
+            am.updateAppWidget(id, v != null ? pintarVista(ctx, v, ancho, fondoColor()) : dibujar(ctx, datos, ancho));
+        }
+
+        @Override
+        public void onDeleted(Context ctx, int[] ids) {
+            android.content.SharedPreferences.Editor e = ctx.getSharedPreferences(DarfNativoPlugin.PREFS, Context.MODE_PRIVATE).edit();
+            for (int id : ids) e.remove("ocupacion_obra_" + id);
+            e.apply();
+        }
     }
     public static class Apartados extends Generico {
         String clave() { return "apartados"; }

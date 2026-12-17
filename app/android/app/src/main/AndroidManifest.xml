@@ -122,8 +122,13 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_generico" />
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_ocupacion" />
         </receiver>
+        <activity android:name=".OcupacionConfig" android:exported="true" android:label="@string/widget_ocupacion" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".WidgetDarf$Apartados" android:label="@string/widget_apartados" android:exported="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
