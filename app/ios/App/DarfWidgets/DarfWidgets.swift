@@ -51,7 +51,7 @@ struct Instantanea: Codable {
             "\"hoy\":" + v("HOY EN DARF", "3", "pendientes", nil, [fila("Ensayo general", "18:00", "#7b2fbe"), fila("2 solicitudes de elenco", "Showman", "#f2b544"), fila("Mi tarea: subir pistas", "Vence hoy", "#e5445a")].joined(separator: ","), ""),
             "\"pendientes\":" + v("PENDIENTES", "164", "pendientes", nil, [fila("Boletos", "81", "#e5445a"), fila("Elenco", "60", "#f2b544"), fila("Audiciones", "12", "#f2b544"), fila("Producción", "8", "#22c55e"), fila("Honorarios", "3", "#22c55e")].joined(separator: ","), ",\"todas\":true"),
             "\"semaforo\":" + v("SEMÁFORO", nil, nil, "Todo en orden", [fila("Ventas", "72% de la meta", "#22c55e"), fila("Pendientes", "Al día", "#22c55e")].joined(separator: ","), ",\"color\":\"#22c55e\",\"corto\":\"Todo en orden\""),
-            "\"ocupacion\":" + v("OCUPACIÓN · SHOWMAN", "48%", nil, nil, "{\"t\":\"sáb 20:00\",\"d\":\"240 + 70/500\",\"a\":0.48,\"b\":0.14}", ",\"numero2\":\"14%\",\"avance\":0.48,\"avance2\":0.14,\"privado\":true"),
+            "\"ocupacion\":" + v("OCUPACIÓN · SHOWMAN", "48%", nil, nil, "{\"t\":\"sáb 20:00\",\"d\":\"240 + 70/500\",\"a\":0.48,\"b\":0.14}", ",\"numero2\":\"62%\",\"avance\":0.48,\"avance2\":0.14,\"privado\":true"),
             "\"apartados\":" + v("APARTADOS POR VENCER", "4", "vencen esta semana", nil, fila("Ana López", "Vence mañana", "#f2b544"), ""),
             "\"honorarios\":" + v("MIS HONORARIOS", "$4,200", "este año", nil, fila("Por confirmar", "$1,500", "#f2b544"), ",\"privado\":true"),
             "\"clase\":" + v("SIGUIENTE CLASE", "Mar", "17:00", "Teatro musical", fila("Salón 2", "DARF Academy", "#db2777"), ""),
@@ -441,7 +441,7 @@ struct VistaGenerica: View {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(n).font(.system(size: familia == .systemSmall ? 30 : 34, weight: .black)).foregroundColor(VERDE_BARRA).minimumScaleFactor(0.5).lineLimit(1).widgetAccentableSi().privadoSi(v.privado == true)
                 Text(n2).font(.system(size: familia == .systemSmall ? 17 : 19, weight: .heavy)).foregroundColor(AMARILLO_BARRA).lineLimit(1).privadoSi(v.privado == true)
-                if familia != .systemSmall { Text("pagados · reservados").font(.system(size: 11, weight: .semibold)).opacity(0.7).lineLimit(1) }
+                if familia != .systemSmall { Text("pagados · con reservados").font(.system(size: 11, weight: .semibold)).opacity(0.7).lineLimit(1) }
             }
         } else if let n = v.numero {
             HStack(alignment: .firstTextBaseline, spacing: 4) {

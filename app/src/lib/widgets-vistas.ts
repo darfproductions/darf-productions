@@ -254,7 +254,7 @@ async function deVentas(a: PanelAccessData): Promise<{ vistas: Vistas; obras: Ob
     const frac = (n: number, x: typeof f) => (x.capacidad ? Math.min(1, n / x.capacidad) : 0);
     const pct = (n: number, x: typeof f) => `${Math.round(frac(n, x) * 100)}%`;
     const vista: Vista = {
-      etiqueta: `OCUPACIÓN · ${nombre.toUpperCase()}`, numero: pct(ocup(f), f), numero2: pct(f.apartados, f),
+      etiqueta: `OCUPACIÓN · ${nombre.toUpperCase()}`, numero: pct(ocup(f), f), numero2: pct(ocup(f) + f.apartados, f), // pagados + apartados (verde + amarillo), como en el panel
       avance: frac(ocup(f), f), avance2: Math.min(frac(f.apartados, f), 1 - frac(ocup(f), f)), privado: true,
       filas: prox.map((x) => ({ t: cuando(x.starts_at!), d: `${ocup(x)}${x.apartados ? ` + ${x.apartados}` : ""}/${x.capacidad}`, p: true, a: frac(ocup(x), x), b: Math.min(frac(x.apartados, x), 1 - frac(ocup(x), x)) })),
       corto: `${nombre}: ${ocup(f)}/${f.capacidad}`,
