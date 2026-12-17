@@ -77,14 +77,13 @@ export function DarfyChat({
   };
 
   // En la página de una obra, en celular, la barra de compra va abajo: la burbuja sube.
-  const enObra = /^\/producciones\/[^/]+/.test(pathname);
 
   if (!abierto) {
     return (
       <button
         type="button"
         onClick={() => setAbierto(true)}
-        className={`glass fixed print:hidden ${enObra ? "bottom-[112px] md:bottom-12" : "bottom-12"} right-4 z-40 flex min-h-[54px] items-center gap-2.5 rounded-full p-2 text-[13px] md:pr-5 font-bold text-texto shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] transition-transform hover:-translate-y-0.5 md:right-8`}
+        className={`glass fixed print:hidden bottom-[calc(1rem+env(safe-area-inset-bottom))] [body:has([data-barra-compra])_&]:bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-12 md:[body:has([data-barra-compra])_&]:bottom-12 right-4 z-40 flex min-h-[54px] items-center gap-2.5 rounded-full p-2 text-[13px] md:pr-5 font-bold text-texto shadow-[0_24px_60px_-12px_rgb(0_0_0/0.8)] transition-transform hover:-translate-y-0.5 md:right-8`}
         aria-label="Abrir el asistente DARFY"
       >
         <span aria-hidden="true" className="grid h-[38px] w-[38px] place-items-center rounded-full bg-[linear-gradient(135deg,#340feb,#830886,#d20122)] text-base leading-none text-white"><Icono nombre="destello" /></span><span className="hidden md:inline">Pregúntale a DARFY</span>

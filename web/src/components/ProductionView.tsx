@@ -580,7 +580,7 @@ export async function ProductionView({
 
       {/* Celular: barra fija abajo con el precio y la compra (arriba de la franja DEV). */}
       {enVenta && (
-        <div className={`glass fixed inset-x-2 z-30 flex items-center justify-between gap-3 rounded-[20px] py-2.5 pl-5 pr-2.5 text-texto md:hidden ${isDev ? "bottom-9" : "bottom-2"}`}>
+        <div data-barra-compra className={`glass fixed inset-x-2 z-30 flex items-center justify-between gap-3 rounded-[20px] py-2.5 pl-5 pr-2.5 text-texto md:hidden ${isDev ? "bottom-9" : "bottom-2"}`}>
           <span className="text-[12.5px] text-texto-3">
             {desde !== null ? <>Desde <strong className="num block text-lg font-black text-texto">{formatPrice(desde)}</strong></> : porWhatsApp ? "Escríbenos" : p.modo_venta === "hibrido" ? "Lugares disponibles" : "Boletos a la venta"}
           </span>
