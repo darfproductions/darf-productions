@@ -14,10 +14,14 @@ describe("a quién va (equipo)", () => {
     expect(parseTeamAudience(fd({ audiencia: "roles", roles: ["maestro", "integrante", "x"] }), ROLES)).toEqual({ audiencia: "roles", roles: ["maestro"], personas: [] });
     expect(parseTeamAudience(fd({ audiencia: "roles" }), ROLES)).toEqual({ error: "Marca al menos un rol." });
     expect(parseTeamAudience(fd({ audiencia: "personas", personas: "u1" }), ROLES)).toMatchObject({ personas: ["u1"] });
+    expect(parseTeamAudience(fd({ audiencia: "equipos", equipos: ["elenco:reparto", "produccion", "x", "produccion"] }), ROLES))
+      .toEqual({ audiencia: "equipos", roles: ["elenco:reparto", "produccion"], personas: [] });
+    expect(parseTeamAudience(fd({ audiencia: "equipos" }), ROLES)).toEqual({ error: "Marca al menos un equipo." });
   });
   it("etiqueta legible", () => {
     expect(teamAudienceLabel({ audiencia: "roles", roles: ["maestro", "staff"], personas: [] }, new Map([["maestro", "Maestro"], ["staff", "Staff"]]))).toBe("Maestro, Staff");
-    expect(teamAudienceLabel({ audiencia: "todos", roles: [], personas: [] })).toBe("Todo el equipo");
+    expect(teamAudienceLabel({ audiencia: "todos", roles: [], personas: [] })).toBe("Todos");
+    expect(teamAudienceLabel({ audiencia: "equipos", roles: ["creativo", "elenco:protagonistas"], personas: [] })).toBe("Equipo creativo, Protagonistas");
   });
   it("notas: al menos un rol o persona", () => {
     expect(parseNoteTargets(fd({}), ROLES)).toEqual({ error: "Elige al menos un rol o una persona." });

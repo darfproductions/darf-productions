@@ -1,7 +1,23 @@
-// Portal del equipo (0065): a quién va algo (todo el equipo, roles o personas), acuerdos de
+// Portal del equipo (0065, 0198): a quién va algo (todos, equipos, roles o personas), acuerdos de
 // juntas y el espacio "general" de DARF. Puro (con pruebas en team-rules.test.ts).
 
-export type TeamAudience = { audiencia: "todos" | "roles" | "personas"; roles: string[]; personas: string[] };
+export type TeamAudience = { audiencia: "todos" | "roles" | "personas" | "equipos"; roles: string[]; personas: string[] };
+
+/**
+ * "Por equipos" (0198): las etiquetas se guardan en la columna roles con audiencia "equipos".
+ * Producción = dirección general, producción, staff y crew; creativo = dirección, maestros y asistentes.
+ * "Todos" en una obra = equipo + elenco.
+ */
+export const EQUIPOS = [
+  { id: "produccion", nombre: "Equipo de producción" },
+  { id: "creativo", nombre: "Equipo creativo" },
+  { id: "elenco", nombre: "Todo el elenco" },
+  { id: "elenco:protagonistas", nombre: "Protagonistas" },
+  { id: "elenco:reparto", nombre: "Reparto" },
+  { id: "elenco:ensamble", nombre: "Ensamble" },
+] as const;
+const EQUIPO_IDS: string[] = EQUIPOS.map((e) => e.id);
+const EQUIPO_NOMBRE = new Map<string, string>(EQUIPOS.map((e) => [e.id, e.nombre]));
 
 /** El espacio general de DARF se escribe "general" en las direcciones y null en la base. */
 export const GENERAL = "general";
@@ -10,18 +26,25 @@ export const espacioPid = (id: string): string | null => (id === GENERAL ? null 
 
 export function parseTeamAudience(f: FormData, rolesValidos: string[]): TeamAudience | { error: string } {
   const raw = String(f.get("audiencia") ?? "todos");
-  const audiencia = (["todos", "roles", "personas"].includes(raw) ? raw : "todos") as TeamAudience["audiencia"];
+  const audiencia = (["todos", "roles", "personas", "equipos"].includes(raw) ? raw : "todos") as TeamAudience["audiencia"];
   const roles = f.getAll("roles").map(String).filter((r) => rolesValidos.includes(r) && r !== "integrante");
+  const equipos = [...new Set(f.getAll("equipos").map(String).filter((e) => EQUIPO_IDS.includes(e)))];
   const personas = f.getAll("personas").map(String).filter(Boolean);
   if (audiencia === "roles" && !roles.length) return { error: "Marca al menos un rol." };
+  if (audiencia === "equipos" && !equipos.length) return { error: "Marca al menos un equipo." };
   if (audiencia === "personas" && !personas.length) return { error: "Marca al menos a una persona." };
-  return { audiencia, roles: audiencia === "roles" ? roles : [], personas: audiencia === "personas" ? personas : [] };
+  return {
+    audiencia,
+    roles: audiencia === "roles" ? roles : audiencia === "equipos" ? equipos : [],
+    personas: audiencia === "personas" ? personas : [],
+  };
 }
 
 export function teamAudienceLabel(a: TeamAudience, rolNombre: Map<string, string> = new Map(), persona: Map<string, string> = new Map()): string {
   if (a.audiencia === "roles") return a.roles.map((r) => rolNombre.get(r) ?? r).join(", ");
   if (a.audiencia === "personas") return a.personas.map((p) => persona.get(p) ?? "—").join(", ");
-  return "Todo el equipo";
+  if (a.audiencia === "equipos") return a.roles.map((e) => EQUIPO_NOMBRE.get(e) ?? e).join(", ");
+  return "Todos";
 }
 
 /** Para quién es una nota: roles y/o personas (al menos uno). */

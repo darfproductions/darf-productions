@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { MaterialComments } from "@/components/team/MaterialComments";
 import { TeamAudienceFields } from "@/components/team/TeamAudienceFields";
 import { TeamFileUpload } from "@/components/team/TeamFileUpload";
-import { getTeamSpace, signTeamFiles, teamRoles, teamRosterPublic } from "@/lib/team";
+import { getTeamSpace, signTeamFiles, teamDestinatarios, teamRoles } from "@/lib/team";
 import { attendNote, markTeamRead, removeTeamMaterial, saveTeamMaterial } from "@/lib/team-actions";
 import { espacioPid, separarJuntas, TIPO_JUNTA } from "@/lib/team-rules";
 import { Icono } from "@/components/Icono";
@@ -36,7 +36,9 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
   if (!yo && !gestiona) notFound();
   if (!nombre) nombre = pid ? ((await supabase.from("productions").select("nombre").eq("id", pid).maybeSingle()).data?.nombre as string | undefined) ?? pid : "DARF (general)";
 
-  const [space, roles, gente] = await Promise.all([getTeamSpace(pid), teamRoles(), teamRosterPublic(pid)]);
+  // Elenco (0198): ve los llamados, avisos y archivos que le tocan; no notas de dirección ni subir material.
+  const soloElenco = !gestiona && yo?.roles.length === 1 && yo.roles[0] === "Elenco";
+  const [space, roles, gente] = await Promise.all([getTeamSpace(pid), teamRoles(), soloElenco ? Promise.resolve([]) : teamDestinatarios(pid)]);
   const nombres = new Map(gente.map((g) => [g.user_id, g.nombre]));
   const { data: leidos } = await supabase.from("team_announcement_reads").select("announcement_id").eq("user_id", session.userId);
   const yaLei = new Set((leidos ?? []).map((r) => r.announcement_id as string));
@@ -54,12 +56,12 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
       <div className="mx-auto flex max-w-[1100px] flex-col gap-8 px-5 md:px-16">
         <Volver href="/cuenta" className="text-sm font-bold text-violeta-claro">Mi cuenta</Volver>
         <ul className="grid gap-3 sm:grid-cols-3">
-          <li className={caja}><span className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Notas pendientes</span><span className="text-3xl font-black">{notasPend.length}</span></li>
+          {!soloElenco && <li className={caja}><span className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Notas pendientes</span><span className="text-3xl font-black">{notasPend.length}</span></li>}
           <li className={caja}><span className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Avisos sin leer</span><span className="text-3xl font-black">{sinLeer.length}</span></li>
           <li className={caja}><span className="text-xs font-bold uppercase tracking-[0.2em] text-texto-3">Próxima junta</span><span className="font-bold">{proximas[0] ? `${cuando(proximas[0].inicia)} · ${proximas[0].titulo}` : "—"}</span></li>
         </ul>
 
-        <section className="flex flex-col gap-3">
+        {!soloElenco && (<section className="flex flex-col gap-3">
           <h2 className="titular text-2xl">Notas de dirección</h2>
           {space.notas.length === 0 && <p className="text-texto-2">No tienes notas.</p>}
           {space.notas.map((n) => (
@@ -78,7 +80,7 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
               )}
             </div>
           ))}
-        </section>
+        </section>)}
 
         <section className="flex flex-col gap-3">
           <h2 className="titular text-2xl">Juntas y llamados</h2>
@@ -120,7 +122,7 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
 
         <section className="flex flex-col gap-3">
           <h2 className="titular text-2xl">Materiales</h2>
-          <details className={caja}>
+          {!soloElenco && (<details className={caja}>
             <summary className="cursor-pointer font-bold">+ Subir material o información para el equipo</summary>
             <div className="mt-3">
               <ActionForm action={saveTeamMaterial} hidden={h} submit="Compartir">
@@ -134,10 +136,10 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
                   <span className="text-sm text-texto-3">o</span>
                   <input className={`${campo} min-w-0 flex-1`} name="url" type="url" placeholder="Enlace https://" />
                 </div>
-                <TeamAudienceFields roles={roles} gente={gente} />
+                <TeamAudienceFields roles={roles} gente={gente} conElenco={pid !== null} />
               </ActionForm>
             </div>
-          </details>
+          </details>)}
           {space.materiales.length === 0 && <p className="text-texto-2">No hay materiales.</p>}
           {porCarpeta(space.materiales).map(([carpeta, xs]) => (
             <div key={carpeta || "-"} className={caja}>
@@ -153,7 +155,7 @@ export default async function MiEquipo({ params }: PageProps<"/cuenta/equipo/[id
                       <ActionForm inline action={removeTeamMaterial} hidden={{ ...h, id: m.id }} confirm="¿Quitar este material?" submit="Quitar" submitClass="text-xs font-bold text-[#ff8fa3]" />
                     )}
                   </div>
-                  <MaterialComments espacio={id} materialId={m.id} comentarios={space.comentarios.filter((c) => c.material_id === m.id)} nombres={nombres} yo={session.userId} puedeBorrarTodo={!!gestiona} />
+                  {!soloElenco && <MaterialComments espacio={id} materialId={m.id} comentarios={space.comentarios.filter((c) => c.material_id === m.id)} nombres={nombres} yo={session.userId} puedeBorrarTodo={!!gestiona} />}
                 </div>
               ))}
             </div>
