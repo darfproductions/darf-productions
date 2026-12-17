@@ -10,6 +10,7 @@ import { useApariencia } from "~/lib/apariencia";
 import { leerResumen } from "~/lib/cuenta";
 import { ESTILO_NIVEL, nivelTarjeta, subtituloTarjeta } from "~/lib/credencial-nivel";
 import { TarjetaCredencial } from "~/componentes/TarjetaCredencial";
+import { OfertasPapel } from "~/componentes/OfertasPapel";
 import { walletDelTelefono } from "~/lib/archivos";
 import { useEquipo } from "~/lib/equipo-contexto";
 import { env } from "~/lib/env";
@@ -97,6 +98,8 @@ export function Cuenta() {
             </div>
           </div>
         )}
+
+        {sesion && <OfertasPapel />}
 
         {sesion && (
           <div className="grupo">
