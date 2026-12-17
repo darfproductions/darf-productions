@@ -114,7 +114,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
 
       <Card>
         <h2 className="titular mb-1 text-xl">Cómo va la venta</h2>
-        <p className="mb-2 text-sm text-texto-2">Una barra por función: en verde lo pagado y enseguida, en ámbar, lo apartado. Toca una función para verla por zona.</p>
+        <p className="mb-2 text-sm text-texto-2">Una barra por función: en verde lo pagado y enseguida, en ámbar, lo apartado. El porcentaje verde es lo pagado y el ámbar, lo pagado más lo apartado. Toca una función para verla por zona.</p>
         <BarrasVenta proximas={progreso.proximas} pasadas={progreso.pasadas} error={progreso.error} />
       </Card>
 
