@@ -13,7 +13,7 @@ import { firmar } from "~/lib/mi-obra";
 import { useSesion } from "~/lib/sesion";
 import { abrir, useCarga } from "~/lib/usar";
 import { Aviso, Vacio } from "~/pantallas/ListasFuncion";
-import { NuevaJunta, NuevaNota, NuevoAviso } from "~/componentes/EscribirEquipo";
+import { NuevaJunta, NuevaNota, NuevoArchivo, NuevoAviso } from "~/componentes/EscribirEquipo";
 
 // Mi equipo (/equipo/espacio/:id, id = obra o "general") y Solicitudes del elenco (/equipo/solicitudes/:pid).
 
@@ -66,7 +66,7 @@ export function EspacioEquipo() {
   const recargar = () => setV((x) => x + 1);
   const [ver, setVer] = useState<"notas" | "juntas" | "avisos" | "materiales">("notas");
   // Quien gestiona el equipo (Dirección) escribe desde aquí: notas, juntas y llamados, y avisos.
-  const [escribir, setEscribir] = useState<null | "nota" | "junta" | "llamado" | "aviso">(null);
+  const [escribir, setEscribir] = useState<null | "nota" | "junta" | "llamado" | "aviso" | "archivo">(null);
 
   if (!d) return <Marco etiqueta="Mi equipo" titulo="Equipo">{error ? <Vacio texto="No se pudo cargar." /> : <div className="esqueleto" style={{ height: 240, borderRadius: 20 }} />}</Marco>;
   if (!d.yo && !d.gestiona) return <Marco etiqueta="Mi equipo" titulo={d.nombre}><Vacio texto="No eres parte del equipo de esta producción." /></Marco>;
@@ -94,11 +94,12 @@ export function EspacioEquipo() {
             <button className="boton contorno" style={{ flex: 1 }} onClick={() => setEscribir("llamado")}><Icono nombre="mas" tamano={18} />Llamado</button>
           </>}
           {ver === "avisos" && <button className="boton principal" style={{ flex: 1 }} onClick={() => setEscribir("aviso")}><Icono nombre="mas" tamano={18} />Nuevo aviso</button>}
+          {ver === "materiales" && <button className="boton principal" style={{ flex: 1 }} onClick={() => setEscribir("archivo")}><Icono nombre="mas" tamano={18} />Subir archivo</button>}
         </div>
       )}
       {escribir && (() => {
         const comun = { pid, gente: d.gente, roles: d.roles, cancelar: () => setEscribir(null), listo: (m: string) => { setEscribir(null); avisar(m); recargar(); } };
-        return escribir === "nota" ? <NuevaNota {...comun} /> : escribir === "aviso" ? <NuevoAviso {...comun} /> : <NuevaJunta key={escribir} {...comun} tipoInicial={escribir} />;
+        return escribir === "nota" ? <NuevaNota {...comun} /> : escribir === "aviso" ? <NuevoAviso {...comun} /> : escribir === "archivo" ? <NuevoArchivo {...comun} /> : <NuevaJunta key={escribir} {...comun} tipoInicial={escribir} />;
       })()}
 
       {ver === "notas" && (d.notas.length === 0 ? <Vacio texto={d.gestiona ? "Aún no hay notas de dirección. Escribe la primera." : "No tienes notas de dirección."} /> : d.notas.map((n) => <NotaCard key={n.id} n={n} ocupado={ocupado === n.id} atender={(r, deshacer) => correr(n.id, () => atenderNota(n.id, r, deshacer), deshacer ? "Nota pendiente otra vez." : "Nota atendida.", recargar)} />))}

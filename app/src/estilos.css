@@ -178,6 +178,13 @@ a { color: inherit; text-decoration: none; }
 .campo select option { background: var(--superficie); color: var(--texto); }
 .campo select { height: 52px; padding: 0 12px; }
 .campo textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+/* Campo suelto (sin etiqueta), igual que los de .campo pero un poco más bajo. */
+.entrada {
+  height: 44px; width: 100%; min-width: 0; box-sizing: border-box; border-radius: 14px; border: 1px solid var(--vidrio-borde); background: var(--vidrio);
+  box-shadow: var(--vidrio-luz); color: var(--texto); padding: 0 14px; font: inherit; font-size: 16px; font-weight: 500; outline: none;
+}
+.entrada:focus { border-color: color-mix(in srgb, var(--acento) 70%, transparent); }
+select.entrada option { background: var(--superficie); color: var(--texto); }
 .aviso { padding: 12px 14px; border-radius: 16px; background: var(--vidrio); border: 1px solid var(--vidrio-borde); box-shadow: var(--vidrio-luz); font-size: 13px; line-height: 1.5; }
 .aviso.error { border-color: var(--acento); }
 

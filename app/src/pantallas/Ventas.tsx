@@ -12,6 +12,7 @@ import {
 } from "@/lib/ventas-plan-rules";
 import { METODOS_PAGO, mensajeOrden, metodoLabel } from "@/lib/ventas-rules";
 import { Icono } from "~/componentes/Icono";
+import { MenuOrden } from "~/componentes/MenuOrden";
 import { env } from "~/lib/env";
 import { useEquipo } from "~/lib/equipo-contexto";
 import { supabase } from "~/lib/supabase";
@@ -31,7 +32,8 @@ type Hoja =
   | { tipo: "liberar"; o: OrdenVenta }
   | { tipo: "limite"; o: OrdenVenta }
   | { tipo: "contacto"; o: OrdenVenta; resultado?: string }
-  | { tipo: "verificar"; o: OrdenVenta };
+  | { tipo: "verificar"; o: OrdenVenta }
+  | { tipo: "orden"; o: OrdenVenta };
 
 const TONO: Record<GrupoCobranza, { fondo: string; texto: string }> = {
   vencido: { fondo: "#5a1a22", texto: "#fecdd3" },
@@ -208,11 +210,12 @@ export function Ventas() {
                     <p style={{ margin: 0, fontWeight: 900 }}>{pesos(o.total)}</p>
                     <p className="suave" style={{ margin: "2px 0 0", fontSize: 11 }}>{hace(o.created_at)}</p>
                   </div>
+                  <Puntos abrir={() => setHoja({ tipo: "orden", o })} />
                 </div>
                 {operar && (
                   <div style={{ display: "flex", gap: 8 }}>
                     <button className="boton contorno" style={{ flex: 1, minHeight: 44 }} onClick={() => setHoja({ tipo: "rechazar", o })}>Rechazar</button>
-                    <button className="boton acento" style={{ flex: 2, minHeight: 44 }} onClick={() => setHoja({ tipo: "aprobar", o })}>Aprobar y mandar boletos</button>
+                    <button className="boton" style={{ flex: 2, minHeight: 44, background: VERDE, color: VERDE_TEXTO }} onClick={() => setHoja({ tipo: "aprobar", o })}>Aprobar</button>
                   </div>
                 )}
               </div>
@@ -243,6 +246,7 @@ export function Ventas() {
                         <span className="pildora" style={{ background: TONO[g.grupo].fondo, color: TONO[g.grupo].texto }}>
                           {o.limite ? (g.grupo === "hoy" ? "Hoy" : fechaLarga(o.limite).split(" ").slice(1).join(" ")) : "Sin fecha"}
                         </span>
+                        <Puntos abrir={() => setHoja({ tipo: "orden", o })} />
                       </div>
                       <p className="suave" style={{ margin: 0, fontSize: 12 }}>
                         {o.contactos ? `${o.contactos} ${o.contactos === 1 ? "contacto" : "contactos"}${o.ultimo_contacto ? `, el último ${hace(o.ultimo_contacto)}` : ""}` : "Nadie le ha escrito"}
@@ -254,7 +258,7 @@ export function Ventas() {
                             onClick={() => { if (wa) { void abrir(wa); setHoja({ tipo: "contacto", o, resultado: "recordatorio" }); } }}>
                             <Icono nombre="whatsapp" tamano={16} />Recordar
                           </button>
-                          <button className="boton acento" style={{ gridColumn: "span 3", minHeight: 40, fontSize: 11 }} onClick={() => setHoja({ tipo: "aprobar", o })}>Aprobar</button>
+                          <button className="boton" style={{ gridColumn: "span 3", minHeight: 40, fontSize: 11, background: VERDE, color: VERDE_TEXTO }} onClick={() => setHoja({ tipo: "aprobar", o })}>Aprobar</button>
                           <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "contacto", o })}>Anotar</button>
                           <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "limite", o })}>Fecha</button>
                           <button className="boton contorno" style={{ minHeight: 40, fontSize: 11, padding: "0 6px", minWidth: 0 }} onClick={() => setHoja({ tipo: "liberar", o })}>Liberar</button>
@@ -283,6 +287,7 @@ export function Ventas() {
                       {[metodoLabel(o.metodo), o.cuenta, o.referencia && `ref. ${o.referencia}`].filter(Boolean).join(" · ") || "Sin datos del pago"}
                     </p>
                   </div>
+                  <Puntos abrir={() => setHoja({ tipo: "orden", o })} />
                 </div>
                 {datos.comprobantes.get(o.id) && <button className="liga" style={{ fontSize: 13, fontWeight: 700, textAlign: "left" }} onClick={() => void abrir(datos.comprobantes.get(o.id)!)}>Ver comprobante completo</button>}
                 <button className="boton" style={{ minHeight: 44, background: "#22c55e", color: "#052e16" }} onClick={() => setHoja({ tipo: "verificar", o })}>Sí llegó a la cuenta</button>
@@ -300,12 +305,28 @@ export function Ventas() {
         </div>
       )}
 
-      {hoja && datos && (
+      {hoja?.tipo === "orden" && datos && (
+        <MenuOrden pid={pid} o={hoja.o} operar={operar} comprobante={datos.comprobantes.get(hoja.o.id)}
+          funciones={[...datos.funciones].map(([id, nombre]) => ({ id, nombre }))} cerrar={() => setHoja(null)} listo={listo} />
+      )}
+      {hoja && hoja.tipo !== "orden" && datos && (
         <HojaAccion pid={pid} hoja={hoja} cerrar={() => setHoja(null)} listo={listo} cuentas={datos.tablero?.config?.cuentas ?? []}
           whatsappAprobada={(o) => ligaWhatsApp(o.telefono, mensajeOrden("aprobada", { order_code: o.codigo, buyer_nombre: o.comprador, total: o.total }, { obra: datos.obra, funcion: funcion(o), liga }))}
           aprobada={(o) => { setHoja({ tipo: "aprobar", o, hecho: true }); void leer(); }} />
       )}
     </main>
+  );
+}
+
+const VERDE = "#22c55e";
+const VERDE_TEXTO = "#052e16";
+
+function Puntos({ abrir }: { abrir: () => void }) {
+  return (
+    <button className="circulo" aria-label="Ver la orden completa y más acciones" onClick={abrir}
+      style={{ width: 34, height: 34, minWidth: 34, flexShrink: 0, alignSelf: "flex-start", margin: "-4px -6px 0 0" }}>
+      <Icono nombre="puntos" tamano={20} grosor={3.2} />
+    </button>
   );
 }
 
@@ -327,7 +348,9 @@ function Vacio({ texto }: { texto: string }) {
 
 function Miniatura({ url, tamano }: { url?: string; tamano: number }) {
   const caja = { width: tamano, height: tamano, borderRadius: 12, flexShrink: 0, border: "1px solid var(--linea)" } as const;
-  if (!url) return <div style={{ ...caja, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--linea-2, var(--linea))", color: "var(--suave)", fontSize: 10, fontWeight: 700, textAlign: "center", padding: 4, boxSizing: "border-box" }}>Sin comprobante</div>;
+  if (!url) return <div style={{ ...caja, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--linea-2, var(--linea))", color: "var(--suave)", fontSize: tamano < 80 ? 9 : 10, lineHeight: 1.15, fontWeight: 700, textAlign: "center", padding: 4, boxSizing: "border-box", flexDirection: "column", gap: 3, overflow: "hidden" }}>
+      <Icono nombre="documento" tamano={tamano < 80 ? 16 : 20} /><span>Sin<br />compro&shy;bante</span>
+    </div>;
   const pdf = /\.pdf(\?|$)/i.test(url);
   return (
     <button onClick={() => void abrir(url)} aria-label="Ver comprobante" style={{ ...caja, padding: 0, overflow: "hidden", cursor: "pointer", background: "var(--linea-2, var(--linea))", color: "var(--texto)" }}>
@@ -384,14 +407,14 @@ function HojaAccion({ pid, hoja, cerrar, listo, cuentas, whatsappAprobada, aprob
             <span className="suave" style={{ fontSize: 12, fontWeight: 500 }}>El que te mandaron por WhatsApp. Si no lo tienes, puedes aprobar sin él.</span>
           </label>
         )}
-        <button className="boton acento" disabled={ocupado} onClick={() => void correr(async () => {
+        <button className="boton" style={{ background: VERDE, color: VERDE_TEXTO }} disabled={ocupado} onClick={() => void correr(async () => {
           if (archivo && metodo !== "efectivo") {
             const r = await accionesVentas.comprobante(pid, o.id, archivo);
             if (r.error) return r;
           }
           return accionesVentas.aprobar(o.id, metodo, texto.trim() || null);
         }, () => aprobada(o))}>
-          {ocupado ? "Aprobando…" : "Aprobar y mandar boletos"}
+          {ocupado ? "Aprobando…" : "Aprobar"}
         </button>
       </>
     );

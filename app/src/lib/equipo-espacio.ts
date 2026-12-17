@@ -1,5 +1,6 @@
 import type { MemberRequest } from "@/lib/request-rules";
-import { parseNoteTargets, parseTeamAudience, type Acuerdo, type TeamAudience } from "@/lib/team-rules";
+import { parseNoteTargets, parseTeamAudience, TEAM_FILE_TYPES, teamFilePath, type Acuerdo, type TeamAudience } from "@/lib/team-rules";
+import { compressImage } from "@/lib/image-compress";
 import { localMxToIso } from "@/lib/dates";
 import { supabase } from "~/lib/supabase";
 
@@ -155,4 +156,33 @@ export async function crearAviso(pid: string | null, a: { titulo: string; cuerpo
   if ("error" in aud) throw new Error(aud.error);
   const { error } = await supabase.from("team_announcements").insert({ production_id: pid, titulo: a.titulo.trim(), cuerpo: a.cuerpo.trim(), importante: a.importante, ...aud });
   if (error) throw new Error(error.message);
+}
+
+// ── Archivos del equipo (lo mismo que TeamFileUpload + saveTeamMaterial de la web) ─────────────
+export async function subirArchivoEquipo(pid: string | null, archivo: File): Promise<string> {
+  let file = archivo;
+  if (!TEAM_FILE_TYPES.includes(file.type)) throw new Error("Tipo no permitido: PDF, Word, Excel, PowerPoint, texto, audio, imagen o video mp4.");
+  if (file.type.startsWith("image/")) file = (await compressImage(file, "documento")).file;
+  if (file.size > 50 * 1024 * 1024) throw new Error("Pesa más de 50 MB. Para videos largos usa un enlace.");
+  const path = teamFilePath(pid, "materiales", file.name);
+  const { error } = await supabase.storage.from("equipo").upload(path, file, { contentType: file.type });
+  if (error) throw new Error(`No se pudo subir: ${error.message}`);
+  return path;
+}
+
+export async function crearMaterial(pid: string | null, m: { titulo: string; descripcion: string; carpeta: string; archivo: string | null; url: string; para: Para }) {
+  if (!m.titulo.trim()) throw new Error("Escribe un título.");
+  const url = m.url.trim();
+  if (!m.archivo && !url) throw new Error("Sube un archivo o pega un enlace.");
+  if (!m.archivo && !/^https:\/\/\S+$/i.test(url)) throw new Error("El enlace debe empezar con https://");
+  const aud = parseTeamAudience(forma({ audiencia: m.para.audiencia, roles: m.para.roles, personas: m.para.personas }), await idsDeRoles());
+  if ("error" in aud) throw new Error(aud.error);
+  const { error } = await supabase.from("team_materials").insert({
+    production_id: pid, titulo: m.titulo.trim(), descripcion: m.descripcion.trim() || null, carpeta: m.carpeta.trim() || null,
+    archivo_path: m.archivo, url: m.archivo ? null : url, ...aud,
+  });
+  if (error) {
+    if (m.archivo) await supabase.storage.from("equipo").remove([m.archivo]);
+    throw new Error(error.message);
+  }
 }

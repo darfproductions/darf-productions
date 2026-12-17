@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TIPO_JUNTA } from "@/lib/team-rules";
-import { crearAviso, crearJunta, crearNota, type Para, type Persona } from "~/lib/equipo-espacio";
+import { crearAviso, crearJunta, crearMaterial, crearNota, subirArchivoEquipo, type Para, type Persona } from "~/lib/equipo-espacio";
 
 // Escribir al equipo desde la app (quien gestiona el equipo de la obra: Dirección; en el espacio general, el Director):
 // notas de dirección, juntas y llamados, y avisos. Lo mismo que el portal del equipo en el panel de la web.
@@ -125,6 +125,46 @@ export function NuevoAviso({ pid, gente, roles, listo, cancelar }: Comun) {
       <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, fontWeight: 700 }}>
         <input type="checkbox" checked={importante} onChange={(e) => setImportante(e.target.checked)} style={{ width: 20, height: 20 }} />Importante
       </label>
+      <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos />
+    </Formulario>
+  );
+}
+
+export function NuevoArchivo({ pid, gente, roles, listo, cancelar }: Comun) {
+  const [titulo, setTitulo] = useState("");
+  const [descripcion, setDescripcion] = useState("");
+  const [carpeta, setCarpeta] = useState("");
+  const [url, setUrl] = useState("");
+  const [archivo, setArchivo] = useState<{ path: string; nombre: string } | null>(null);
+  const [subiendo, setSubiendo] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [para, setPara] = useState<Para>({ audiencia: "todos", roles: [], personas: [] });
+  const subir = async (f: File) => {
+    setMsg(""); setSubiendo(true);
+    try {
+      const path = await subirArchivoEquipo(pid, f);
+      setArchivo({ path, nombre: f.name });
+      if (!titulo.trim()) setTitulo(f.name.replace(/\.[^.]+$/, ""));
+    } catch (x) { setMsg(x instanceof Error ? x.message : "No se pudo subir."); } finally { setSubiendo(false); }
+  };
+  return (
+    <Formulario titulo="Subir archivo al equipo" texto="Guardar archivo" cancelar={cancelar}
+      enviar={async () => {
+        if (subiendo) throw new Error("Espera a que termine de subir.");
+        await crearMaterial(pid, { titulo, descripcion, carpeta, archivo: archivo?.path ?? null, url, para });
+        listo("Archivo agregado.");
+      }}>
+      <label className="boton contorno" style={{ cursor: "pointer", position: "relative", overflow: "hidden" }}>
+        {subiendo ? "Subiendo…" : archivo ? `Cambiar: ${archivo.nombre}` : "Elegir archivo"}
+        <input type="file" disabled={subiendo} style={{ position: "absolute", inset: 0, opacity: 0, cursor: "pointer" }}
+          onChange={(e) => { const f = e.target.files?.[0]; if (f) void subir(f); e.target.value = ""; }} />
+      </label>
+      {msg && <p className="aviso error" style={{ margin: 0 }}>{msg}</p>}
+      {archivo && <span style={{ fontSize: 13, color: "#4ade80", fontWeight: 700 }}>Listo: {archivo.nombre}</span>}
+      {!archivo && <label className="campo">O pega un enlace (opcional)<input type="url" inputMode="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" /></label>}
+      <label className="campo">Título<input value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={160} required /></label>
+      <label className="campo">Carpeta (opcional)<input value={carpeta} onChange={(e) => setCarpeta(e.target.value)} maxLength={80} placeholder="Ej. Partituras" /></label>
+      <label className="campo">Descripción (opcional)<textarea value={descripcion} onChange={(e) => setDescripcion(e.target.value)} maxLength={2000} style={{ minHeight: 80 }} /></label>
       <ElegirPara gente={gente} roles={roles} para={para} cambiar={setPara} conTodos />
     </Formulario>
   );

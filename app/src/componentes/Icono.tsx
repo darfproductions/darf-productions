@@ -37,6 +37,7 @@ const TRAZOS = {
   x: "M6 6l12 12M18 6L6 18",
   alerta: "M12 3 2 20h20L12 3zM12 10v4M12 17.5v.01",
   mas: "M12 5v14M5 12h14",
+  puntos: "M5 12h.01M12 12h.01M19 12h.01",
   foco: "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5V16h8v-2.5A6 6 0 0 0 12 3z",
   teclado: "M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M7 14h10",
   regalo: "M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0",
