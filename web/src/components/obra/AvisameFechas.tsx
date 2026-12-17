@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { Icono } from "@/components/Icono";
 import { alternarAvisoObra } from "@/lib/obra-avisos-actions";
 
 // "Avísame cuando haya fechas" (0199): sin cuenta lleva a entrar; con cuenta prende/apaga el aviso.
@@ -26,7 +27,7 @@ export function AvisameFechas({ pid, ruta, conSesion, activoInicial }: { pid: st
         })}
         className={activo ? "fb fb-obra" : "fb fb-luz"}
       >
-        {activo ? "Te avisaremos ✓" : "Avísame cuando haya fechas"}
+        {activo ? <><Icono nombre="check" /> Te avisaremos</> : "Avísame cuando haya fechas"}
       </button>
       {activo && <p className="text-[12.5px] opacity-70">Te llega un aviso en cuanto abran las funciones. Toca otra vez para cancelarlo.</p>}
       {error && <p role="alert" className="text-[12.5px] text-[#ff8fa3]">{error}</p>}
