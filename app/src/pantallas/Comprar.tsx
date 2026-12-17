@@ -1,4 +1,5 @@
 import { Volver } from "~/componentes/Volver";
+import { PildoraVidrio } from "~/componentes/PildoraVidrio";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type TouchList } from "react";
 import { Link, useParams } from "react-router";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
@@ -378,11 +379,14 @@ function Asientos({ fid, pid, datos, hibrido, conTotal, max, listo, entrar, reca
       </div>
 
       {elegidos.length > 0 && (
-        <div style={{ position: "fixed", left: 12, right: 12, bottom: "calc(12px + env(safe-area-inset-bottom))", zIndex: 30, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
+        <PildoraVidrio id="continuar-compra" texto={hibrido ? "Siguiente" : "Continuar"}
+          detalle={`${elegidos.length} ${elegidos.length === 1 ? "asiento" : "asientos"}${conTotal ? ` · ${formatMoney(subtotal - d.amount)}` : ""}`}
+          onClick={() => resumen.current?.scrollIntoView({ behavior: "smooth" })}
+          style={{ position: "fixed", left: 12, right: 12, bottom: "calc(12px + env(safe-area-inset-bottom))", zIndex: 30, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10,
           padding: "10px 10px 10px 18px", borderRadius: 26, background: "var(--superficie, var(--tarjeta))", border: "1px solid var(--linea)", boxShadow: "0 10px 30px rgba(0,0,0,0.25)" }}>
           <span style={{ fontSize: 14 }}><b>{elegidos.length} {elegidos.length === 1 ? "asiento" : "asientos"}</b>{conTotal && <> · {formatMoney(subtotal - d.amount)}</>}</span>
           <button className="boton principal" style={{ minHeight: 42, fontSize: 11, padding: "0 18px" }} onClick={() => resumen.current?.scrollIntoView({ behavior: "smooth" })}>{hibrido ? "Siguiente" : "Continuar"}</button>
-        </div>
+        </PildoraVidrio>
       )}
       <div style={{ height: elegidos.length ? 80 : 0 }} />
     </>

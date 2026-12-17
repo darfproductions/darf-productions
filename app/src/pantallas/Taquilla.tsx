@@ -1,5 +1,6 @@
 import { Volver } from "~/componentes/Volver";
 import { elegirNativo } from "~/lib/vidrio";
+import { PildoraVidrio } from "~/componentes/PildoraVidrio";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "react-router";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
@@ -133,13 +134,14 @@ export function Taquilla() {
       </div>
 
       {resumen.n > 0 && !hoja && (
-        <div style={{ position: "fixed", left: 12, right: 12, bottom: "calc(var(--abajo, 0px) + 12px)", zIndex: 40, padding: 14, borderRadius: 22, background: "var(--tarjeta)", border: "1px solid var(--linea)", boxShadow: "0 12px 30px rgba(0,0,0,0.3)", display: "flex", alignItems: "center", gap: 12 }}>
+        <PildoraVidrio id="cobrar-taquilla" texto={`Cobrar ${formatMoney(resumen.total)}`} detalle={`${resumen.n} ${resumen.n === 1 ? "lugar" : "lugares"}${resumen.texto ? ` · ${resumen.texto}` : ""}`} onClick={() => setHoja("cobrar")}
+          style={{ position: "fixed", left: 12, right: 12, bottom: "calc(var(--abajo, 0px) + 12px)", zIndex: 40, padding: 14, borderRadius: 22, background: "var(--tarjeta)", border: "1px solid var(--linea)", boxShadow: "0 12px 30px rgba(0,0,0,0.3)", display: "flex", alignItems: "center", gap: 12 }}>
           <span style={{ flex: 1, minWidth: 0 }}>
             <b>{resumen.n} {resumen.n === 1 ? "lugar" : "lugares"} · {formatMoney(resumen.total)}</b>
             <span className="suave" style={{ display: "block", fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{resumen.texto}</span>
           </span>
           <button className="boton acento" style={{ minHeight: 48, padding: "0 22px" }} onClick={() => setHoja("cobrar")}>Cobrar</button>
-        </div>
+        </PildoraVidrio>
       )}
 
       {hoja === "funciones" && base.datos && (
