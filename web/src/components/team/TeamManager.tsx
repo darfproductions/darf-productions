@@ -3,7 +3,7 @@ import { ActionForm } from "@/components/panel/ActionForm";
 import { Card, input } from "@/components/panel/ui";
 import { porCarpeta } from "@/lib/materials";
 import { cuando } from "@/lib/panel-home-rules";
-import { getTeamSpace, signTeamFiles, teamReadStatus, teamRoles, teamRoster } from "@/lib/team";
+import { getTeamSpace, signTeamFiles, teamDestinatarios, teamReadStatus, teamRoles, teamRoster } from "@/lib/team";
 import {
   closeMeeting, removeMeeting, removeTeamAnnouncement, removeTeamMaterial, removeTeamNote,
   saveMeeting, saveTeamMaterial, sendTeamAnnouncement, sendTeamNote,
@@ -28,11 +28,12 @@ export type Seccion = (typeof SECCIONES)[number]["id"];
 // Portal del equipo para quien lo maneja (0065): notas de dirección, juntas (con resumen y
 // transcript al terminar), avisos con "Enterado" y materiales. pid null = espacio general de DARF.
 export async function TeamManager({ pid, seccion, base }: { pid: string | null; seccion: Seccion; base: string }) {
-  const [space, roles, gente] = await Promise.all([getTeamSpace(pid), teamRoles(), teamRoster(pid)]);
+  const [space, roles, gente, destinatarios] = await Promise.all([getTeamSpace(pid), teamRoles(), teamRoster(pid), teamDestinatarios(pid)]);
   const esp = espacioId(pid);
   const h = { espacio: esp };
   const rolNombre = new Map(roles.map((r) => [r.id, r.nombre]));
-  const persona = new Map(gente.map((g) => [g.user_id, g.nombre]));
+  const persona = new Map([...destinatarios, ...gente].map((g) => [g.user_id, g.nombre]));
+  const conElenco = pid !== null;
   const files = await signTeamFiles([...space.materiales.map((m) => m.archivo_path), ...space.juntas.map((j) => j.transcript_path)]);
   const pendientes = space.notas.filter((n) => !n.atendida_at).length;
 
@@ -96,7 +97,7 @@ export async function TeamManager({ pid, seccion, base }: { pid: string | null; 
                 <input className={input} name="enlace" type="url" placeholder="Videollamada https:// (opcional)" />
               </div>
               <textarea className={`${input} min-h-20`} name="agenda" placeholder="Agenda (opcional): temas a tratar" />
-              <TeamAudienceFields roles={roles} gente={gente} pregunta="¿Quién va?" />
+              <TeamAudienceFields roles={roles} gente={destinatarios.length ? destinatarios : gente} conElenco={conElenco} pregunta="¿Quién va?" />
             </ActionForm>
           </Card>
           {space.juntas.length === 0 && <Card><p className="text-sm text-texto-2">Aún no hay juntas.</p></Card>}
@@ -143,7 +144,7 @@ export async function TeamManager({ pid, seccion, base }: { pid: string | null; 
               <input className={input} name="titulo" required maxLength={160} placeholder="Título" />
               <textarea className={`${input} min-h-24`} name="cuerpo" required maxLength={5000} placeholder="Mensaje" />
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="importante" /> Importante</label>
-              <TeamAudienceFields roles={roles} gente={gente} />
+              <TeamAudienceFields roles={roles} gente={destinatarios.length ? destinatarios : gente} conElenco={conElenco} />
             </ActionForm>
           </Card>
           {await Promise.all(space.avisos.slice(0, 20).map(async (a) => {
@@ -178,7 +179,7 @@ export async function TeamManager({ pid, seccion, base }: { pid: string | null; 
                 <span className="text-sm text-texto-3">o</span>
                 <input className={`${input} min-w-0 flex-1`} name="url" type="url" placeholder="Enlace https:// (Drive, YouTube…)" />
               </div>
-              <TeamAudienceFields roles={roles} gente={gente} />
+              <TeamAudienceFields roles={roles} gente={destinatarios.length ? destinatarios : gente} conElenco={conElenco} />
             </ActionForm>
           </Card>
           {porCarpeta(space.materiales).map(([carpeta, xs]) => (

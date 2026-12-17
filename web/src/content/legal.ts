@@ -4,10 +4,9 @@
 
 export const LEGAL_EMPRESA = {
   nombre: "DARF Productions",
-  razonSocial: "Diego Andrés Romero Fernández",
   domicilio: "Av. Villas del Mesón 56, Fracc. Villas del Mesón, Juriquilla, 76226 Santiago de Querétaro, Qro., México",
   correo: "contact@darfproductions.com",
-  actualizado: "13 de octubre de 2026",
+  actualizado: "17 de diciembre de 2026",
 };
 
 export type LegalSeccion = { titulo: string; parrafos: string[] };
@@ -21,7 +20,7 @@ export const PRIVACIDAD: LegalDoc = {
   resumen: "Qué datos guardamos, para qué los usamos, quién los ve y cómo puedes pedir que los corrijamos o borremos.",
   secciones: [
     { titulo: "Quién es responsable de tus datos", parrafos: [
-      `${E.razonSocial}, quien opera con el nombre comercial "${E.nombre}", con domicilio en ${E.domicilio}, es responsable del tratamiento de tus datos personales. Para cualquier tema de privacidad escríbenos a ${E.correo}.`,
+      `${E.nombre}, con domicilio en ${E.domicilio}, es responsable del tratamiento de tus datos personales. Para cualquier tema de privacidad escríbenos a ${E.correo}.`,
     ] },
     { titulo: "Qué datos guardamos", parrafos: [
       "Cuenta: nombre, correo, teléfono, fecha de nacimiento y foto de perfil si la subes.",
@@ -91,7 +90,7 @@ export const TERMINOS: LegalDoc = {
     { titulo: "Uso correcto", parrafos: [
       "No está permitido revender boletos a sobreprecio, usar la página para mandar spam, ni intentar entrar a secciones que no te corresponden.",
     ] },
-    { titulo: "Contacto", parrafos: [`${E.razonSocial} · ${E.domicilio} · ${E.correo}. Última actualización: ${E.actualizado}.`] },
+    { titulo: "Contacto", parrafos: [`${E.nombre} · ${E.domicilio} · ${E.correo}. Última actualización: ${E.actualizado}.`] },
   ],
 };
 

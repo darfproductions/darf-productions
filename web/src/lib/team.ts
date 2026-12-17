@@ -78,3 +78,12 @@ export async function teamRosterPublic(pid: string | null): Promise<{ user_id: s
   const { data } = await supabase.rpc("team_roster_public", { pid });
   return (data ?? []) as { user_id: string; nombre: string; role_ids: string[] }[];
 }
+
+export type Destinatario = { user_id: string; nombre: string; equipo: "produccion" | "creativo" | "elenco"; grupo: "protagonistas" | "reparto" | "ensamble" | null; role_ids: string[] };
+
+/** "Por persona" (0198): equipo y elenco de la obra, con su equipo y grupo. Vacío si no puedes verlo. */
+export async function teamDestinatarios(pid: string | null): Promise<Destinatario[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("team_destinatarios", { pid });
+  return (data ?? []) as Destinatario[];
+}
