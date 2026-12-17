@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ActionForm } from "@/components/panel/ActionForm";
 import { Card } from "@/components/panel/ui";
 import { ESTADO_SOLICITUD, score, type Criterio } from "@/lib/audition-rules";
-import { ESTADO_OFERTA, offerLabel } from "@/lib/casting";
+import { ESTADO_OFERTA, offerLabel, papelAsignado } from "@/lib/casting";
 import { requireAudition } from "@/lib/panel-auditions";
 import { listPanelProductions } from "@/lib/panel-data";
 import { can, myProductionIds } from "@/lib/panel-nav";
@@ -36,7 +36,7 @@ export default async function Results({ params, searchParams }: PageProps<"/pane
   const rows = ((data ?? []) as Row[]).filter((r) => !rol || r.roles?.includes(rol));
   // Ofertas de papel (3E): a qué obras puedo ofrecer y qué ofertas ya salieron de esta audición.
   const obrasIds = a.production_id ? [a.production_id] : access.isDirector ? undefined : myProductionIds(access);
-  const obras = (await listPanelProductions(obrasIds)).filter((o) => can(access, o.id, "elenco.gestionar")).map((o) => ({ id: o.id, nombre: o.nombre }));
+  const obras = (await listPanelProductions(obrasIds)).filter((o) => can(access, o.id, "elenco.gestionar")).map((o) => ({ id: o.id, nombre: o.nombre, tipo: o.tipo ?? null }));
   const { data: ofertasData } = await supabase.from("casting_offers").select("application_id, estado, tipo, papel").in("application_id", rows.length ? rows.map((r) => r.id) : ["00000000-0000-0000-0000-000000000000"]);
   const ofertas = (ofertasData ?? []) as { application_id: string; estado: string; tipo: string; papel: string | null }[];
   const papeles = (roles.data ?? []).map((r) => r.nombre as string);
@@ -152,7 +152,7 @@ export default async function Results({ params, searchParams }: PageProps<"/pane
                       <details className="text-xs">
                         <summary className="cursor-pointer font-bold text-violeta-claro">Ofrecer papel</summary>
                         <div className="mt-2 w-72">
-                          <OfferForm hidden={{ application_id: r.id, aid, ...(obras.length === 1 ? { production_id: obras[0].id } : {}) }} obras={obras.length > 1 ? obras : undefined} papeles={papeles} />
+                          <OfferForm hidden={{ application_id: r.id, aid, ...(obras.length === 1 ? { production_id: obras[0].id } : {}) }} obras={obras.length > 1 ? obras : undefined} papeles={papeles} asigna={obras.length === 1 && papelAsignado(obras[0].tipo)} />
                         </div>
                       </details>
                     )}

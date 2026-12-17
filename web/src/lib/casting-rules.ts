@@ -18,6 +18,11 @@ export const ESTADO_OFERTA: Record<string, { label: string; cls: string }> = {
 };
 
 /** "Reparto · Jenny Lind" / "Ensamble". */
+/** 0194: en obras de taller o escuela el papel se asigna (no se acepta ni se declina). */
+export function papelAsignado(tipoObra: string | null | undefined): boolean {
+  return tipoObra === "taller" || tipoObra === "escuela";
+}
+
 export function offerLabel(o: { tipo: string; papel: string | null }): string {
   return [TIPO_CREDITO[o.tipo] ?? o.tipo, o.papel].filter(Boolean).join(" · ");
 }

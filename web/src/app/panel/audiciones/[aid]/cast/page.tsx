@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/panel/ui";
 import { requireAudition, signPhotos } from "@/lib/panel-auditions";
+import { papelAsignado } from "@/lib/casting";
 import { createClient } from "@/lib/supabase/server";
 import { CastBoard, type Tablero } from "./CastBoard";
 import { ResultadosVotacion, type Resultados } from "./ResultadosVotacion";
@@ -22,6 +23,9 @@ export default async function Cast({ params }: PageProps<"/panel/audiciones/[aid
   ]);
   if (error) return <Card>{error.message}</Card>;
   const t = data as Tablero;
+  // 0194: en taller o escuela el papel se asigna, no se ofrece.
+  const { data: obra } = a.production_id ? await supabase.from("productions").select("tipo").eq("id", a.production_id).maybeSingle() : { data: null };
+  const asigna = papelAsignado((obra as { tipo?: string | null } | null)?.tipo);
   const fotos = await signPhotos([...t.roles.flatMap((r) => r.asignados), ...t.ensamble, ...t.fuera].map((p) => p.foto_path));
   return (
     <div className="flex flex-col gap-8">
@@ -35,7 +39,7 @@ export default async function Cast({ params }: PageProps<"/panel/audiciones/[aid
             <a href={`/panel/audiciones/${aid}/exportar/cast`} className="rounded-full border border-linea-2 px-3 py-1.5 hover:border-white/50">Excel</a>
           </div>
         </div>
-        <CastBoard aid={aid} tablero={t} fotos={Object.fromEntries(fotos)} enviado={a.fase === "enviado"} conObra={!!a.production_id} />
+        <CastBoard aid={aid} tablero={t} fotos={Object.fromEntries(fotos)} enviado={a.fase === "enviado"} conObra={!!a.production_id} asigna={asigna} />
       </section>
     </div>
   );

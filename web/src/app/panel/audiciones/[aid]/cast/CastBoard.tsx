@@ -24,7 +24,7 @@ const input = "rounded-lg border border-linea bg-sala px-3 py-2.5 text-sm";
 
 // Tablero del ajuste: columnas por personaje (en orden de importancia), Ensamble y No seleccionados.
 // Se arrastra un nombre a otra columna o, en celular, se elige "Mover a…".
-export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: string; tablero: Tablero; fotos: Record<string, string>; enviado: boolean; conObra: boolean }) {
+export function CastBoard({ aid, tablero, fotos, enviado, conObra, asigna = false }: { aid: string; tablero: Tablero; fotos: Record<string, string>; enviado: boolean; conObra: boolean; asigna?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
@@ -115,7 +115,7 @@ export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: stri
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-texto-2">
-        {enviado ? "Cast enviado. Las respuestas a las ofertas llegan a Elenco y equipos."
+        {enviado ? (asigna ? "Cast enviado. Los papeles quedaron asignados y ya aparecen en Elenco y equipos." : "Cast enviado. Las respuestas a las ofertas llegan a Elenco y equipos.")
           : fijo ? "Esta es la propuesta de la votación. Solo Dirección general puede mover el cast, agregar personajes y mandarlo (en la junta)."
           : "Esta es la propuesta de la votación. Mueve a quien quieras arrastrando su nombre o con “Mover a…”: cada cambio se guarda solo."}
         {pending && <span className="ml-2 text-texto-3">Guardando…</span>}
@@ -177,16 +177,16 @@ export function CastBoard({ aid, tablero, fotos, enviado, conObra }: { aid: stri
       {!fijo && (
         <div className="flex flex-col gap-3 rounded-[18px] border border-linea bg-telon p-4">
           <h2 className="titular text-xl">Guardar y mandar</h2>
-          <p className="text-sm text-texto-2">El cast ya está guardado con cada cambio y lo puedes seguir moviendo. Cuando esté listo, manda las ofertas.</p>
+          <p className="text-sm text-texto-2">El cast ya está guardado con cada cambio y lo puedes seguir moviendo. Cuando esté listo, {asigna ? "asigna los papeles (en taller y escuela no hay que aceptar)" : "manda las ofertas"}.</p>
           <p className="text-sm font-semibold">{resumen.texto}</p>
           {!conObra ? <p className="text-sm text-aviso">Esta convocatoria no es de una obra: no hay a dónde mandar ofertas.</p> : (
-            <ActionForm action={mandarCast} hidden={{ aid }} confirm={`${resumen.texto} ¿Mandar ahora? Ya no se podrá mover el cast.`} submit="Mandar ofertas y avisos">
+            <ActionForm action={mandarCast} hidden={asigna ? { aid, asigna: "1" } : { aid }} confirm={`${resumen.texto} ¿${asigna ? "Asignar" : "Mandar"} ahora? Ya no se podrá mover el cast.`} submit={asigna ? "Asignar papeles y avisar" : "Mandar ofertas y avisos"}>
               <label className="flex flex-col gap-1.5 text-sm font-semibold">Mensaje para quienes quedaron (opcional)
                 <textarea name="mensaje" maxLength={2000} className={`${input} min-h-20 font-normal`} placeholder="¡Bienvenida al elenco! El primer ensayo es…" />
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-semibold">Responder antes de (opcional)
+              {!asigna && <label className="flex flex-col gap-1.5 text-sm font-semibold">Responder antes de (opcional)
                 <input type="datetime-local" name="responder_antes" className={`${input} max-w-xs font-normal`} />
-              </label>
+              </label>}
             </ActionForm>
           )}
         </div>
