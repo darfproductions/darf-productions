@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { agruparEnsamble, ordenarReparto } from "./elenco-orden-rules";
+import { agruparEnsamble, ordenarEnsamble, ordenarReparto } from "./elenco-orden-rules";
 
 const personajes = [
   { nombre: "McKenzie “Mack”", categoria: "protagonista", orden: 1 },
@@ -28,5 +28,13 @@ describe("agruparEnsamble", () => {
       { persona: "a", grupo: null }, { persona: "b", grupo: "Surfistas" }, { persona: "c", grupo: "Motociclistas" }, { persona: "d", grupo: "Surfistas" },
     ]);
     expect(g.map((x) => [x.grupo, x.items.map((i) => i.persona)])).toEqual([["Surfistas", ["b", "d"]], ["Motociclistas", ["c"]], ["", ["a"]]]);
+  });
+});
+
+describe("ordenarEnsamble", () => {
+  it("ordena por el orden del grupo en los personajes y deja sin grupo al final", () => {
+    const pers = [{ nombre: "Surfistas", categoria: "ensamble", orden: 17 }, { nombre: "Motociclistas", categoria: "ensamble", orden: 18 }];
+    const r = ordenarEnsamble([{ grupo: null, n: 1 }, { grupo: "Motociclistas", n: 2 }, { grupo: "Surfistas", n: 3 }], pers);
+    expect(r.map((x) => x.n)).toEqual([3, 2, 1]);
   });
 });

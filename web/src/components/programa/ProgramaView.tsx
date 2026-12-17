@@ -130,7 +130,7 @@ export function ProgramaView({ production: p, performances, c, page, sponsors, v
               <div className="mt-8">
                 {agruparEnsamble(c.ensamble).map((g) => (
                   <div key={g.grupo || "-"} className="mb-6">
-                    <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-obra-acento">{g.grupo ? `Ensamble · ${g.grupo}` : "Ensamble"}</p>
+                    <p className="mb-3 text-xs font-black uppercase tracking-[0.25em] text-obra-acento">{g.grupo || "Ensamble"}</p>
                     <ul className="flex flex-wrap gap-2">
                       {g.items.map((e, i) => <li key={`${e.persona}-${i}`} className="rounded-full border border-current/25 px-3 py-1.5 text-sm font-semibold">{e.persona}</li>)}
                     </ul>

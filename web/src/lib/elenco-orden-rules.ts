@@ -31,3 +31,10 @@ export function agruparEnsamble<T extends { grupo?: string | null }>(ensamble: T
   const sinGrupo = grupos.get("");
   return sinGrupo ? [...conNombre, { grupo: "", items: sinGrupo }] : conNombre;
 }
+
+/** Ordena el ensamble por el orden de su grupo en los personajes de la obra; sin grupo, al final. */
+export function ordenarEnsamble<T extends { grupo?: string | null }>(ensamble: T[], personajes: Personaje[]): T[] {
+  const orden = new Map(personajes.map((p, i) => [clave(p.nombre), p.orden ?? i]));
+  const k = (e: T) => (e.grupo?.trim() ? orden.get(clave(e.grupo)) ?? Number.MAX_SAFE_INTEGER - 1 : Number.MAX_SAFE_INTEGER);
+  return ensamble.map((e, i) => ({ e, i })).sort((a, b) => k(a.e) - k(b.e) || a.i - b.i).map((x) => x.e);
+}

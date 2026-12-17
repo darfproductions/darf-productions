@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { publico } from "@/lib/supabase/publico";
 import type { Capa } from "@/lib/obra-capa-rules";
-import { ordenarReparto, type Personaje } from "@/lib/elenco-orden-rules";
+import { ordenarEnsamble, ordenarReparto, type Personaje } from "@/lib/elenco-orden-rules";
 
 // Contenido artístico de una obra (tablas de la migración 0029): sinopsis,
 // ficha, canciones, créditos con foto POR OBRA, videos y agradecimientos.
@@ -120,7 +120,7 @@ function armarContenido(raw: Awaited<ReturnType<typeof leerContenido>>, capa: Ca
     actos: actos.filter((a) => a.canciones.length > 0),
     videos: capa.videos ? capa.videos.items.map((m) => ({ titulo: m.titulo, youtube: m.youtube_id })) : media.map((m) => ({ titulo: m.titulo, youtube: m.youtube_id })),
     reparto: ordenarReparto(of("reparto").map((r) => ({ personaje: r.papel ?? "", persona: r.people!.nombre, foto: foto(r), perfil: perfil(r) })), personajes),
-    ensamble: of("ensamble").map((r) => ({ persona: r.people!.nombre, foto: foto(r), perfil: perfil(r), grupo: r.papel })),
+    ensamble: ordenarEnsamble(of("ensamble").map((r) => ({ persona: r.people!.nombre, foto: foto(r), perfil: perfil(r), grupo: r.papel })), personajes),
     creativo: team("creativo"),
     produccion: team("produccion"),
     crew: team("crew"),
