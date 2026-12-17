@@ -20,6 +20,11 @@ describe("vistasCalendario", () => {
     expect(v.llamado?.filas.some((f) => f.t === "Qué traer: Traer vestuario completo")).toBe(true);
     expect(v.llamado?.filas.some((f) => f.t === "Ya confirmaste: Voy")).toBe(true);
   });
+  it("mi siguiente show aparece aunque falten más de 30 días (la agenda no)", () => {
+    const v = vistasCalendario([ev("funcion-lejos", "funcion", 24 * 37)], null);
+    expect(v.show?.numero).toBe("37");
+    expect(v.agenda).toBeNull();
+  });
   it("sin eventos, todo vacío", () => {
     const v = vistasCalendario([], null);
     expect(v.agenda).toBeNull();

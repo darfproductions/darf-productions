@@ -62,7 +62,9 @@ const plural = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno
 export function vistasCalendario(eventos: EventoCal[], confirmado: boolean | null): Pick<Vistas, "agenda" | "show" | "llamado"> {
   const ahora = Date.now();
   // Lo que sigue: lo que no ha terminado (o empezó hace menos de 2 horas si no tiene fin).
-  const vivos = eventos.filter((e) => Date.parse(e.termina ?? e.inicia) + (e.termina ? 0 : 2 * 3600e3) > ahora && Date.parse(e.inicia) < ahora + 30 * 86400e3);
+  // "futuros" no tiene tope (para mi siguiente show y mi próximo llamado, aunque falten más de 30 días); la agenda, 30 días.
+  const futuros = eventos.filter((e) => Date.parse(e.termina ?? e.inicia) + (e.termina ? 0 : 2 * 3600e3) > ahora);
+  const vivos = futuros.filter((e) => Date.parse(e.inicia) < ahora + 30 * 86400e3);
   const agenda: Vista | null = vivos.length ? {
     etiqueta: "LO QUE SIGUE",
     filas: vivos.slice(0, 6).map((e) => ({ t: e.titulo, d: [cuando(e.inicia), e.lugar].filter(Boolean).join(" · "), c: COLOR_TIPO[e.tipo], l: rutaApp(e.ruta) })),
@@ -71,7 +73,7 @@ export function vistasCalendario(eventos: EventoCal[], confirmado: boolean | nul
   } : null;
 
   // Mi siguiente show: la siguiente función de mis obras (elenco o equipo), no la de mis boletos.
-  const show = vivos.find((e) => e.tipo === "funcion" && Date.parse(e.inicia) > ahora - 3 * 3600e3);
+  const show = futuros.find((e) => e.tipo === "funcion" && Date.parse(e.inicia) > ahora - 3 * 3600e3);
   let vistaShow: Vista | null = null;
   if (show) {
     const [numero, unidad] = faltan(show.inicia);
@@ -91,7 +93,7 @@ export function vistasCalendario(eventos: EventoCal[], confirmado: boolean | nul
   }
 
   // Próximo llamado: el siguiente ensayo o llamado al que estoy citado. "Qué traer": la primera línea de las notas.
-  const ens = vivos.find((e) => e.tipo === "ensayo" && Date.parse(e.inicia) > ahora - 30 * 60e3);
+  const ens = futuros.find((e) => e.tipo === "ensayo" && Date.parse(e.inicia) > ahora - 30 * 60e3);
   let llamado: Vista | null = null;
   if (ens) {
     const traer = (ens.detalle ?? "").split("\n").map((x) => x.trim()).find(Boolean) ?? null;
