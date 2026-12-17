@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth";
 import { canSeePanel } from "@/lib/permissions";
 import { avatarUrl } from "@/lib/avatar";
 import { esSocio } from "@/lib/credencial";
+import { getAcademyPublica } from "@/lib/academy";
 import { MainNav } from "./MainNav";
 import { MenuCuenta } from "./MenuCuenta";
 import { MobileMenu } from "./MobileMenu";
@@ -18,16 +19,20 @@ export const NAV_LINKS = [
   { href: "/fan-zone", label: "Fan Zone" },
 ];
 
+// Diego 2026-12-17: con DARF Academy son 7 secciones; el menú completo sale desde 1280 px y abajo, el de hamburguesa.
 // Encabezado (guía de UI): vidrio sobre la sala, línea de luz abajo, logo original del kit
 // (DARF con PRODUCTIONS abajo), menú centrado y a la derecha cuenta + "Boletos".
 export async function SiteHeader() {
   const session = await getSession();
   // Panel: staff, Director o quien tenga un rol en alguna obra (0031).
-  const [isStaff, foto, socio] = await Promise.all([
+  const [isStaff, foto, socio, academyPublica] = await Promise.all([
     canSeePanel(session),
     session ? avatarUrl(session.profile?.foto_path) : Promise.resolve(null),
     session ? esSocio() : Promise.resolve(false),
+    getAcademyPublica(),
   ]);
+  // Diego 2026-12-17: DARF Academy entra al menú (junto a Producciones) en cuanto se publica.
+  const links = academyPublica ? [NAV_LINKS[0], { href: "/academy", label: "DARF Academy" }, ...NAV_LINKS.slice(1)] : NAV_LINKS;
   const account = session ? { href: "/cuenta", label: "Mi cuenta" } : { href: "/entrar", label: "Entrar" };
 
   return (
@@ -38,16 +43,16 @@ export async function SiteHeader() {
           <Image src="/marca/darf-principal.svg" alt="DARF Productions" width={600} height={215} unoptimized priority className="h-9 w-auto lg:h-11" />
         </Link>
 
-        <MainNav links={NAV_LINKS} />
+        <MainNav links={links} />
 
         <div className="flex items-center gap-3 lg:gap-6">
           {session ? (
             <MenuCuenta nombre={session.profile?.nombre ?? ""} email={session.email} fotoUrl={foto} panel={isStaff} socio={socio} />
           ) : (
-            <Link href="/entrar" className="hidden whitespace-nowrap text-[13px] font-semibold text-texto-2 hover:text-white lg:inline">Entrar</Link>
+            <Link href="/entrar" className="hidden whitespace-nowrap text-[13px] font-semibold text-texto-2 hover:text-white xl:inline">Entrar</Link>
           )}
           <Link href="/producciones?estado=cartelera" className="fb fb-luz fb-sm min-h-[38px] px-4 lg:min-h-[42px] lg:px-5">Boletos</Link>
-          <MobileMenu links={NAV_LINKS} account={account} panel={isStaff} sesion={!!session} />
+          <MobileMenu links={links} account={account} panel={isStaff} sesion={!!session} />
         </div>
       </div>
     </header>
