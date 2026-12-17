@@ -17,7 +17,7 @@ export function lineaObra(p: PublicProduction): string {
 
 // Tarjeta de obra (guía): póster 16:9 con ambiente (o el póster oficial), tinte de la obra y logo; estado arriba;
 // nombre, fecha y sede, y flecha en círculo. Al pasar el mouse sube y la imagen crece.
-export function ProductionCard({ p, sizes = "(min-width: 768px) 45vw, 100vw", cta, base = "/producciones" }: { p: PublicProduction; sizes?: string; /** Texto en lugar de la flecha (p. ej. "Galería y créditos"). */ cta?: string; /** DARF Academy: "/academy". */ base?: string }) {
+export function ProductionCard({ p, sizes = "(min-width: 768px) 45vw, 100vw", cta, base = "/producciones", sello = false }: { p: PublicProduction; sizes?: string; /** Texto en lugar de la flecha (p. ej. "Galería y créditos"). */ cta?: string; /** DARF Academy: "/academy". */ base?: string; /** Sello de DARF Academy: solo cuando Academy ya es pública (Diego 2026-12-17). */ sello?: boolean }) {
   const t = getTheme(p);
   // Póster oficial (0093): en celular la tarjeta es 3:4 con el póster limpio; en computadora, el 16:9.
   const movil = posterUrl(p, "tarjeta-celular");
@@ -30,7 +30,7 @@ export function ProductionCard({ p, sizes = "(min-width: 768px) 45vw, 100vw", ct
         </div>
         {/* Obra de DARF Academy en la cartelera de Productions: su sello arriba a la izquierda. */}
         <div className="absolute left-4 top-4 flex flex-col items-start gap-2 md:left-5 md:top-5">
-          {base !== "/academy" && esDeAcademy(p) && <SelloAcademy />}
+          {sello && base !== "/academy" && esDeAcademy(p) && <SelloAcademy />}
           <EstadoObra estado={p.estadoPublico} />
         </div>
       </div>

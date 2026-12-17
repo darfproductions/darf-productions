@@ -10,7 +10,7 @@ import { GRUPOS_ACADEMY, grupoAcademy, type GrupoAcademy } from "@/lib/academy-r
 import { esCasa } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
-import { abrirAcademy, guardarComoPagar, guardarDestacadaAcademy, guardarObraAcademy } from "./actions";
+import { guardarComoPagar, guardarDestacadaAcademy, guardarObraAcademy } from "./actions";
 
 export const metadata: Metadata = { title: "DARF Academy" };
 
@@ -60,12 +60,9 @@ export default async function PanelAcademy() {
             </p>
           </div>
           <Link href="/academy" target="_blank" className="rounded-full border border-linea-2 px-4 py-2 text-sm font-bold">Ver la página <Icono nombre="externo" /></Link>
-          {puede && (
-            <ActionForm inline action={abrirAcademy} hidden={{ publica: publica ? "no" : "si" }}
-              confirm={publica ? "¿Cerrar DARF Academy al público? Solo la verá Casa DARF." : "¿Abrir DARF Academy al público? Todos verán la sección y sus obras se venderán desde ahí."}
-              submit={publica ? "Cerrar al público" : "Abrir al público"} />
-          )}
         </div>
+        {/* Diego 2026-12-17: no es un interruptor de prender y apagar; la apertura se hace una sola vez, directo en el sistema. */}
+        {!publica && <p className={ayuda}>La apertura al público se hace una sola vez, cuando Dirección lo indique: ese día se publican la sección, los sellos de Academy en las obras y el «Presentado por DARF Productions».</p>}
       </Card>
 
       {/* 2. Obra destacada */}

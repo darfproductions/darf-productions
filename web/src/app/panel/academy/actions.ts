@@ -13,12 +13,8 @@ const listo = (message: string): State => {
   return { ok: true, message };
 };
 
-export async function abrirAcademy(_p: State, f: FormData): Promise<State> {
-  const publica = f.get("publica") === "si";
-  const { error } = await (await createClient()).rpc("academy_abrir", { p_publica: publica });
-  if (error) return { ok: false, message: error.message };
-  return listo(publica ? "DARF Academy ya está abierta al público." : "DARF Academy queda solo para Casa DARF.");
-}
+// Diego 2026-12-17: ya no hay botón para abrir o cerrar DARF Academy. Se abre una sola vez, directo en la base
+// (academy_abrir), cuando Dirección lo indique.
 
 export async function guardarObraAcademy(_p: State, f: FormData): Promise<State> {
   const pid = String(f.get("pid") ?? "");
