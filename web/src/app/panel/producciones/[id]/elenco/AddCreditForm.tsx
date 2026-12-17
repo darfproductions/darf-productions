@@ -23,7 +23,10 @@ export function AddCreditForm({ pid, tipo, papelLabel, listId, personajes = [] }
       <input type="hidden" name="tipo" value={tipo} />
       <div className={`grid gap-2 ${papelLabel && !conLista ? "sm:grid-cols-[1fr_1fr_auto]" : "sm:grid-cols-[1fr_auto]"}`}>
         <input className={input} name="nombre" list={listId} placeholder="Nombre completo (elige de la lista)" autoComplete="off" required />
-        {papelLabel && !conLista && <input className={input} name="papel" placeholder={papelLabel} required />}
+        {/* Ensamble: el grupo (Surfistas, Motociclistas…) es opcional; vacío = ensamble general. */}
+        {papelLabel && !conLista && (tipo === "ensamble"
+          ? <input className={input} name="papel" placeholder="Grupo (opcional)" list="grupos-ensamble" />
+          : <input className={input} name="papel" placeholder={papelLabel} required />)}
         <button disabled={pending} className={button}>{pending ? "…" : "Agregar"}</button>
       </div>
       {conLista && <ChecksPersonajes personajes={personajes} />}
