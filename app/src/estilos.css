@@ -321,3 +321,28 @@ html[data-nav="pestana"]::view-transition-old(root), html[data-nav="pestana"]::v
 /* Liquid Glass nativo (iOS 26, lib/vidrio.ts): el control web solo marca el lugar; lo dibuja iOS. */
 .barra-arriba.nativa { background: transparent; border-bottom: none; backdrop-filter: none; -webkit-backdrop-filter: none; transform: none; pointer-events: none; padding: 0; }
 .barra-arriba.nativa .lugar { position: fixed; left: 12px; right: 12px; top: calc(var(--arriba) + 6px); height: 50px; max-width: 560px; margin: 0 auto; }
+
+/* ── Hojas que suben desde abajo, como las de iOS 26: flotan con margen, esquinas grandes y fondo de vidrio. ── */
+.hoja-fondo { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; justify-content: flex-end; }
+.hoja-velo {
+  position: absolute; inset: 0; border: none; padding: 0; cursor: default; background: rgba(0, 0, 0, 0.38);
+  animation: velo-entra 0.3s ease both;
+}
+.hoja {
+  position: relative; display: flex; flex-direction: column; gap: 14px; max-height: 88vh; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 8px calc(min(var(--abajo, 0px), 12px) + 6px); padding: 10px 20px calc(max(var(--abajo, 0px) - 12px, 0px) + 22px);
+  border-radius: 38px; corner-shape: squircle; color: var(--texto);
+  background: var(--hoja-fondo); border: 1px solid var(--vidrio-borde);
+  box-shadow: var(--vidrio-luz), 0 24px 60px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(40px) saturate(190%); -webkit-backdrop-filter: blur(40px) saturate(190%);
+  animation: hoja-entra 0.5s cubic-bezier(0.22, 1.12, 0.36, 1) both;
+  touch-action: pan-y; will-change: transform;
+}
+.hoja-asa { width: 38px; height: 5px; border-radius: 3px; background: var(--suave); opacity: 0.45; align-self: center; flex-shrink: 0; margin-bottom: 2px; }
+.hoja-fondo.cerrando .hoja { transform: translateY(110%) !important; transition: transform 0.28s ease-in; }
+.hoja-fondo.cerrando .hoja-velo { opacity: 0; transition: opacity 0.28s ease; }
+@keyframes hoja-entra { from { transform: translateY(105%); } }
+@keyframes velo-entra { from { opacity: 0; } }
+:root { --hoja-fondo: rgba(30, 27, 38, 0.74); }
+:root[data-modo="dia"] { --hoja-fondo: rgba(250, 249, 252, 0.8); }
+@media (prefers-reduced-motion: reduce) { .hoja, .hoja-velo { animation: none; } }

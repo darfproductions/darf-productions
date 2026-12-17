@@ -209,8 +209,10 @@ function Chip({ children, icono, onClick }: { children: ReactNode; icono: "tecla
 
 function Hoja({ titulo, cerrar, children }: { titulo: string; cerrar: () => void; children: ReactNode }) {
   return (
-    <div role="dialog" aria-modal="true" aria-label={titulo} style={{ position: "absolute", inset: 0, zIndex: 10, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "flex-end" }} onClick={cerrar}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxHeight: "80vh", overflowY: "auto", borderRadius: "26px 26px 0 0", background: "#161616", padding: "18px 16px calc(var(--abajo) + 18px)", display: "flex", flexDirection: "column", gap: 10 }}>
+    <div role="dialog" aria-modal="true" aria-label={titulo} className="hoja-fondo">
+      <button aria-label="Cerrar" onClick={cerrar} className="hoja-velo" style={{ background: "rgba(0,0,0,0.55)" }} />
+      <div className="hoja" style={{ gap: 10, background: "rgba(24, 22, 28, 0.78)", color: "#ffffff", borderColor: "rgba(255,255,255,0.12)" }}>
+        <div className="hoja-asa" style={{ background: "#ffffff" }} />
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <span style={{ fontSize: 17, fontWeight: 900 }}>{titulo}</span>
           <button aria-label="Cerrar" onClick={cerrar} style={{ width: 40, height: 40, borderRadius: 20, border: "none", background: "#2a2a2a", color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center" }}><Icono nombre="x" tamano={18} grosor={2} /></button>

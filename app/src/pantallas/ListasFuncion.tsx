@@ -1,3 +1,4 @@
+import { AvisoFlotante } from "~/componentes/AvisoFlotante";
 import { Volver } from "~/componentes/Volver";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "react-router";
@@ -248,10 +249,10 @@ export function Pantalla({ etiqueta, obra, children }: { etiqueta: string; obra:
 
 export function Hoja({ titulo, cerrar, children }: { titulo: string; cerrar: () => void; children: ReactNode }) {
   return (
-    <div role="dialog" aria-modal="true" aria-label={titulo} style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-      <button aria-label="Cerrar" onClick={cerrar} style={{ position: "absolute", inset: 0, border: "none", background: "rgba(0,0,0,0.45)", cursor: "default" }} />
-      <div style={{ position: "relative", background: "var(--fondo)", color: "var(--texto)", borderRadius: "24px 24px 0 0", borderTop: "1px solid var(--linea)", padding: "12px 20px calc(var(--abajo, 0px) + 24px)", display: "flex", flexDirection: "column", gap: 14, maxHeight: "85vh", overflowY: "auto" }}>
-        <div style={{ width: 40, height: 5, borderRadius: 3, background: "var(--linea)", alignSelf: "center" }} />
+    <div role="dialog" aria-modal="true" aria-label={titulo} className="hoja-fondo">
+      <button aria-label="Cerrar" onClick={cerrar} className="hoja-velo" />
+      <div className="hoja" style={{ gap: 14 }}>
+        <div className="hoja-asa" />
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <h2 className="titulo-seccion" style={{ margin: 0, flex: 1 }}>{titulo}</h2>
           <button className="circulo" aria-label="Cerrar" onClick={cerrar}><Icono nombre="x" tamano={18} /></button>
@@ -266,10 +267,4 @@ export function Vacio({ texto }: { texto: string }) {
   return <div className="tarjeta" style={{ padding: 20 }}><p className="suave" style={{ margin: 0 }}>{texto}</p></div>;
 }
 
-export function Aviso({ texto }: { texto: string }) {
-  return (
-    <div role="status" style={{ position: "fixed", left: 16, right: 16, bottom: "calc(var(--abajo, 0px) + 20px)", zIndex: 70, padding: "14px 16px", borderRadius: 16, background: "var(--texto)", color: "var(--fondo)", fontWeight: 700, fontSize: 14, textAlign: "center" }}>
-      {texto}
-    </div>
-  );
-}
+export const Aviso = AvisoFlotante;

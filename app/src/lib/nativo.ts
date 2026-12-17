@@ -21,5 +21,7 @@ export const DarfNativo = registerPlugin<{
   vidrio(o: { piezas: unknown[]; oscuro: boolean }): Promise<void>;
   /** Menú de opciones del sistema (solo iOS). Regresa el índice elegido o -1. */
   menu(o: { titulo?: string; mensaje?: string; opciones: string[]; actual?: number }): Promise<{ indice: number }>;
+  /** Aviso corto con vidrio (iOS 26). mostrado=false: no hay nativo y la página enseña el suyo. */
+  aviso(o: { texto: string; simbolo?: string; error?: boolean; oscuro?: boolean }): Promise<{ mostrado: boolean }>;
   addListener(evento: "vidrioToque", f: (d: { id: string; indice: number }) => void): Promise<PluginListenerHandle>;
 }>("DarfNativo");

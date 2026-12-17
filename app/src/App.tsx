@@ -48,6 +48,7 @@ import { Comprar } from "~/pantallas/Comprar";
 import { Eventos, FanZone } from "~/pantallas/FanZone";
 import { Inicio } from "~/pantallas/Inicio";
 import { instalarDeslizarSegmentos } from "~/lib/deslizar-segmentos";
+import { instalarArrastrarHojas } from "~/lib/arrastrar-hojas";
 import { Obra } from "~/pantallas/Obra";
 import { Obras } from "~/pantallas/Obras";
 
@@ -66,6 +67,7 @@ function Marco() {
 
   // Las barras de opciones se deslizan como la de abajo.
   useEffect(() => instalarDeslizarSegmentos(), []);
+  useEffect(() => instalarArrastrarHojas(), []);
 
   // Regreso de "Continuar con Google" (com.darfproductions.app://auth/callback?code=…): abre la sesión.
   useEffect(() => {

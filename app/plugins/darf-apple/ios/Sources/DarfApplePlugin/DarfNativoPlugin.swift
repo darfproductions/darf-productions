@@ -40,7 +40,8 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "puertaTerminar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vidrioDisponible", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vidrio", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "menu", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "menu", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "aviso", returnType: CAPPluginReturnPromise)
     ]
 
     static let iconos: [String: String] = ["dorado": "AppIcon-Dorado", "casa": "AppIcon-Casa", "academy": "AppIcon-Academy"]
@@ -111,6 +112,7 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     // se dibujan aquí con el vidrio de iOS 26 en el mismo lugar, y cada toque se le avisa a la app ("vidrioToque").
 
     private var capaVidrio: AnyObject?
+    private var avisoActual: AnyObject?
 
     @objc func vidrioDisponible(_ call: CAPPluginCall) {
         if #available(iOS 26.0, *) { call.resolve(["disponible": true]) } else { call.resolve(["disponible": false]) }
@@ -158,6 +160,26 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Aviso corto (iOS 26): una cápsula de vidrio que baja desde arriba y se va sola. Sin iOS 26 regresa
+    /// mostrado=false y la página enseña el suyo.
+    @objc func aviso(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { return call.resolve(["mostrado": false]) }
+        let texto = call.getString("texto") ?? ""
+        let simbolo = call.getString("simbolo") ?? "checkmark.circle.fill"
+        let error = call.getBool("error") ?? false
+        let oscuro = call.getBool("oscuro") ?? true
+        DispatchQueue.main.async {
+            guard let vista = self.bridge?.viewController?.view, !texto.isEmpty else { return call.resolve(["mostrado": false]) }
+            (self.avisoActual as? UIView)?.removeFromSuperview()
+            let capsula = AvisoVidrio(texto: texto, simbolo: simbolo, error: error)
+            capsula.overrideUserInterfaceStyle = oscuro ? .dark : .light
+            self.avisoActual = capsula
+            capsula.mostrar(en: vista)
+            UINotificationFeedbackGenerator().notificationOccurred(error ? .error : .success)
+            call.resolve(["mostrado": true])
+        }
+    }
+
     @objc func iconoActual(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let actual = UIApplication.shared.alternateIconName
@@ -179,6 +201,77 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+
+// MARK: - Aviso
+
+@available(iOS 26.0, *)
+final class AvisoVidrio: UIView {
+    private let vidrio = UIVisualEffectView(effect: UIGlassEffect(style: .regular))
+    private var yendo = false
+
+    init(texto: String, simbolo: String, error: Bool) {
+        super.init(frame: .zero)
+        vidrio.layer.cornerCurve = .continuous
+        vidrio.clipsToBounds = true
+        vidrio.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(vidrio)
+        let icono = UIImageView(image: UIImage(systemName: simbolo, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)))
+        icono.tintColor = error ? .systemRed : .systemGreen
+        icono.setContentHuggingPriority(.required, for: .horizontal)
+        let etiqueta = UILabel()
+        etiqueta.text = texto
+        etiqueta.font = .systemFont(ofSize: 15, weight: .semibold)
+        etiqueta.textColor = .label
+        etiqueta.numberOfLines = 2
+        let pila = UIStackView(arrangedSubviews: [icono, etiqueta])
+        pila.axis = .horizontal
+        pila.spacing = 10
+        pila.alignment = .center
+        pila.translatesAutoresizingMaskIntoConstraints = false
+        vidrio.contentView.addSubview(pila)
+        NSLayoutConstraint.activate([
+            vidrio.leadingAnchor.constraint(equalTo: leadingAnchor), vidrio.trailingAnchor.constraint(equalTo: trailingAnchor),
+            vidrio.topAnchor.constraint(equalTo: topAnchor), vidrio.bottomAnchor.constraint(equalTo: bottomAnchor),
+            pila.leadingAnchor.constraint(equalTo: vidrio.contentView.leadingAnchor, constant: 18),
+            pila.trailingAnchor.constraint(equalTo: vidrio.contentView.trailingAnchor, constant: -20),
+            pila.topAnchor.constraint(equalTo: vidrio.contentView.topAnchor, constant: 13),
+            pila.bottomAnchor.constraint(equalTo: vidrio.contentView.bottomAnchor, constant: -13),
+        ])
+        let quitar = UISwipeGestureRecognizer(target: self, action: #selector(irse))
+        quitar.direction = .up
+        addGestureRecognizer(quitar)
+        addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(irse)))
+    }
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        vidrio.layer.cornerRadius = min(bounds.height / 2, 28)
+    }
+
+    func mostrar(en vista: UIView) {
+        translatesAutoresizingMaskIntoConstraints = false
+        vista.addSubview(self)
+        NSLayoutConstraint.activate([
+            centerXAnchor.constraint(equalTo: vista.centerXAnchor),
+            topAnchor.constraint(equalTo: vista.safeAreaLayoutGuide.topAnchor, constant: 6),
+            widthAnchor.constraint(lessThanOrEqualTo: vista.widthAnchor, constant: -32),
+        ])
+        vista.layoutIfNeeded()
+        transform = CGAffineTransform(translationX: 0, y: -(frame.maxY + 20)).scaledBy(x: 0.9, y: 0.9)
+        UIView.animate(withDuration: 0.55, delay: 0, usingSpringWithDamping: 0.78, initialSpringVelocity: 0.4) { self.transform = .identity }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) { [weak self] in self?.irse() }
+    }
+
+    @objc func irse() {
+        guard superview != nil, !yendo else { return }
+        yendo = true
+        UIView.animate(withDuration: 0.3, animations: {
+            self.transform = CGAffineTransform(translationX: 0, y: -(self.frame.maxY + 20))
+            self.alpha = 0
+        }, completion: { _ in self.removeFromSuperview() })
+    }
+}
 
 // MARK: - Capa de vidrio
 

@@ -94,10 +94,10 @@ export function MenuOrden({ pid, o, funciones, comprobante, operar, cerrar, list
   ];
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={`Orden ${o.codigo}`} style={{ position: "fixed", inset: 0, zIndex: 60, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
-      <button aria-label="Cerrar" onClick={cerrar} style={{ position: "absolute", inset: 0, border: "none", background: "rgba(0,0,0,0.45)", cursor: "default" }} />
-      <div style={{ position: "relative", background: "var(--fondo)", color: "var(--texto)", borderRadius: "24px 24px 0 0", borderTop: "1px solid var(--linea)", padding: "12px 20px calc(var(--abajo, 0px) + 24px)", display: "flex", flexDirection: "column", gap: 16, maxHeight: "90vh", overflowY: "auto", overscrollBehavior: "contain" }}>
-        <div style={{ width: 40, height: 5, borderRadius: 3, background: "var(--linea)", alignSelf: "center" }} />
+    <div role="dialog" aria-modal="true" aria-label={`Orden ${o.codigo}`} className="hoja-fondo">
+      <button aria-label="Cerrar" onClick={cerrar} className="hoja-velo" />
+      <div className="hoja" style={{ gap: 16 }}>
+        <div className="hoja-asa" />
         <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <span className="pildora" style={{ background: TONO_ESTADO[o.estado]?.fondo, color: TONO_ESTADO[o.estado]?.texto, fontSize: 11 }}>{ESTADO_VENTA[o.estado]}</span>
