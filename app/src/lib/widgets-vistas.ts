@@ -31,7 +31,10 @@ export type Vista = {
   corto?: string | null;
   liga: string;
 };
-export type Vistas = Partial<Record<"agenda" | "show" | "llamado" | "hoy" | "pendientes" | "semaforo" | "ocupacion" | "apartados" | "honorarios" | "clase", Vista | null>>;
+export type Vistas = Partial<Record<"agenda" | "show" | "llamado" | "hoy" | "pendientes" | "semaforo" | "ocupacion" | "apartados" | "honorarios" | "clase", Vista | null>>
+  & { [obra: `ocupacion:${string}`]: Vista };
+/** Las obras que se pueden elegir en el widget de ocupación (iOS 17+). */
+export type ObraWidget = { id: string; nombre: string };
 
 const ROJO = "#e5445a", AMBAR = "#f2b544", VERDE = "#22c55e";
 const COLOR_TIPO: Record<TipoCal, string> = {
@@ -221,7 +224,7 @@ async function armarSemaforo(a: PanelAccessData, obras: { id: string; nombre: st
 
 // ──────── Ventas: ocupación de la sala y apartados por vencer ────────
 
-async function deVentas(a: PanelAccessData): Promise<Pick<Vistas, "ocupacion" | "apartados">> {
+async function deVentas(a: PanelAccessData): Promise<{ vistas: Vistas; obras: ObraWidget[] }> {
   const ids = a.isDirector ? null : myProductionIds(a);
   let q = supabase.from("performances").select("production_id, starts_at, productions(nombre, estado)").is("cancelada_at", null)
     .gt("starts_at", new Date(Date.now() - 3 * 3600e3).toISOString()).order("starts_at").limit(50);
@@ -230,25 +233,27 @@ async function deVentas(a: PanelAccessData): Promise<Pick<Vistas, "ocupacion" | 
   const funcs = (data ?? []) as unknown as { production_id: string; starts_at: string; productions: { nombre: string; estado: string } | null }[];
   const obras = [...new Map(funcs.filter((f) => f.productions?.estado !== "archivada").map((f) => [f.production_id, f.productions?.nombre ?? "Obra"])).entries()];
 
-  // Ocupación: la obra con la función más próxima que puedo ver en ventas.
-  let ocupacion: Vista | null = null;
-  const pv = obras.find(([pid]) => can(a, pid, "ventas.ver"));
-  if (pv) {
-    const { data: t, error } = await supabase.rpc("ventas_tablero", { pid: pv[0] });
+  // Ocupación: cada obra que puedo ver en ventas ("ocupacion:<obra>", para el widget donde eliges la obra) y, sin
+  // elegir, la de la función más próxima ("ocupacion"). Hasta 6 obras, en el orden de sus funciones.
+  const ocupaciones = (await Promise.all(obras.filter(([pid]) => can(a, pid, "ventas.ver")).slice(0, 6).map(async ([pid, nombre]) => {
+    const { data: t, error } = await supabase.rpc("ventas_tablero", { pid });
     const tab = error ? null : (t as Tablero);
     const prox = (tab?.funciones ?? []).filter((f) => f.starts_at && Date.parse(f.starts_at) > Date.now() - 3 * 3600e3).sort((x, y) => x.starts_at!.localeCompare(y.starts_at!)).slice(0, 3);
-    if (prox.length) {
-      const f = prox[0];
-      const ocup = (x: typeof f) => x.pagados + x.cortesias;
-      ocupacion = {
-        etiqueta: `OCUPACIÓN · ${pv[1].toUpperCase()}`, numero: `${f.capacidad ? Math.round((ocup(f) / f.capacidad) * 100) : 0}%`, unidad: cuando(f.starts_at!),
-        avance: f.capacidad ? Math.min(1, ocup(f) / f.capacidad) : 0, privado: true,
-        filas: prox.map((x) => ({ t: cuando(x.starts_at!), d: `${ocup(x)}/${x.capacidad}${x.apartados ? ` · ${x.apartados} apart.` : ""}`, p: true })),
-        corto: `${pv[1]}: ${ocup(f)}/${f.capacidad}`,
-        liga: `/equipo/ventas/${pv[0]}`,
-      };
-    }
-  }
+    if (!prox.length) return null;
+    const f = prox[0];
+    const ocup = (x: typeof f) => x.pagados + x.cortesias;
+    const vista: Vista = {
+      etiqueta: `OCUPACIÓN · ${nombre.toUpperCase()}`, numero: `${f.capacidad ? Math.round((ocup(f) / f.capacidad) * 100) : 0}%`, unidad: cuando(f.starts_at!),
+      avance: f.capacidad ? Math.min(1, ocup(f) / f.capacidad) : 0, privado: true,
+      filas: prox.map((x) => ({ t: cuando(x.starts_at!), d: `${ocup(x)}/${x.capacidad}${x.apartados ? ` · ${x.apartados} apart.` : ""}`, p: true })),
+      corto: `${nombre}: ${ocup(f)}/${f.capacidad}`,
+      liga: `/equipo/ventas/${pid}`,
+    };
+    return { pid, nombre, vista };
+  }))).filter((x): x is { pid: string; nombre: string; vista: Vista } => !!x);
+  const ocupacion: Vista | null = ocupaciones[0]?.vista ?? null;
+  const porObraOcup = Object.fromEntries(ocupaciones.map((o) => [`ocupacion:${o.pid}`, o.vista]));
+  const obrasVentas = ocupaciones.map((o) => ({ id: o.pid, nombre: o.nombre }));
 
   // Apartados por vencer: en todas mis obras donde opero ventas.
   const hoy = hoyMx();
@@ -279,7 +284,7 @@ async function deVentas(a: PanelAccessData): Promise<Pick<Vistas, "ocupacion" | 
       liga: `/equipo/ventas/${primera.pid}`,
     };
   }
-  return { ocupacion, apartados };
+  return { vistas: { ocupacion, apartados, ...porObraOcup }, obras: obrasVentas };
 }
 
 // ──────── Mis honorarios ────────
@@ -356,15 +361,15 @@ async function deClase(): Promise<Vista | null> {
 }
 
 /** Todas las vistas de la persona. Cada bloque falla solo (queda null) sin tumbar los demás. */
-export async function armarVistas(uid: string | null, acceso: PanelAccessData | null, conEquipo: boolean): Promise<Vistas> {
-  if (!uid) return {};
+export async function armarVistas(uid: string | null, acceso: PanelAccessData | null, conEquipo: boolean): Promise<{ vistas: Vistas; obras: ObraWidget[] }> {
+  if (!uid) return { vistas: {}, obras: [] };
   const nada = <T,>(p: Promise<T>, otro: T) => p.catch(() => otro);
   const [cal, eq, ven, hon, clase] = await Promise.all([
     nada(deCalendario(uid), {}),
     acceso && conEquipo ? nada(deEquipo(acceso), {}) : Promise.resolve({}),
-    acceso && conEquipo ? nada(deVentas(acceso), {}) : Promise.resolve({}),
+    acceso && conEquipo ? nada(deVentas(acceso), { vistas: {}, obras: [] }) : Promise.resolve({ vistas: {}, obras: [] }),
     nada(deHonorarios(uid), null),
     acceso && conEquipo ? nada(deClase(), null) : Promise.resolve(null),
   ]);
-  return { ...cal, ...eq, ...ven, honorarios: hon, clase };
+  return { vistas: { ...cal, ...eq, ...ven.vistas, honorarios: hon, clase }, obras: ven.obras };
 }

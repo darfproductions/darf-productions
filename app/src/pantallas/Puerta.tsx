@@ -7,6 +7,8 @@ import { MOMENTOS_ENTREGA, notaBeneficio, textoBeneficio, type BeneficioBoleto }
 import { mensajeError } from "@/lib/errores";
 import { Camara } from "~/componentes/Camara";
 import { Icono } from "~/componentes/Icono";
+import { Capacitor } from "@capacitor/core";
+import { DarfNativo } from "~/lib/nativo";
 import { supabase } from "~/lib/supabase";
 import { useCarga } from "~/lib/usar";
 
@@ -69,6 +71,17 @@ export function Puerta() {
     const t = setInterval(() => { if (document.visibilityState !== "hidden") void actualizar(); }, 15000);
     return () => clearInterval(t);
   }, [actualizar]);
+
+  // Modo puerta en vivo: el día de la función, cuántos han entrado se ve en la pantalla de bloqueo y en la isla dinámica
+  // (Android: una notificación). Se actualiza con cada conteo y se quita sola 3 horas después de que empieza.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform() || !conteo || !datos) return;
+    const fx = datos.funciones.find((x) => x.id === funcion);
+    if (!fx) return;
+    const t = Date.parse(fx.starts_at);
+    if (Date.now() < t - 12 * 3600e3 || Date.now() > t + 3 * 3600e3) return;
+    DarfNativo.puertaIniciar({ obra: datos.obra, funcion: t, entraron: conteo.entraron, vendidos: conteo.vendidos, liga: `/equipo/puerta/${pid}` }).catch(() => {});
+  }, [conteo, funcion, datos, pid]);
 
   const leer = useCallback(async (code: string) => {
     if (!funcion) return;

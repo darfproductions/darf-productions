@@ -1,6 +1,8 @@
 import WidgetKit
 import SwiftUI
 import Security
+import ActivityKit
+import AppIntents
 
 // Widgets de DARF (fase 6e). La app guarda un resumen en el llavero compartido (DarfNativoPlugin.guardarWidget);
 // aquí solo se dibuja. Sin red ni sesión: lo que se ve es lo último que la app supo.
@@ -18,6 +20,9 @@ struct Instantanea: Codable {
     let cartelera: Cartelera?
     let equipo: Equipo?
     let vistas: [String: Vista]?
+    /// Obras para elegir en "Ocupación de una obra" (iOS 17+).
+    let obras: [ObraRef]?
+    struct ObraRef: Codable { let id: String; let nombre: String }
 
     static func leer() -> Instantanea? {
         guard let grupo = Bundle.main.object(forInfoDictionaryKey: "DarfLlavero") as? String else { return nil }
@@ -53,9 +58,9 @@ struct Instantanea: Codable {
         ]
         let json0: String = "{\"boleto\":{\"obra\":\"Showman\",\"lugar\":\"F12, F13\",\"lugares\":2,\"inicia\":\"\(en(76))\",\"venue\":\"Teatro IMSS\",\"zona\":\"Oro\",\"fondo\":null,\"acento\":null,\"texto\":null},"
         let json1: String = "\"cartelera\":{\"id\":\"showman\",\"obra\":\"Showman\",\"venue\":\"Teatro IMSS\",\"desde\":450,\"inicia\":\"\(en(76))\"},"
-        let json2: String = "\"equipo\":{\"pendientes\":3,\"obra\":\"Showman\",\"vendidos\":340,\"funcion\":\"\(en(76))\"},\"vistas\":{" + vistas.joined(separator: ",") + "}}"
+        let json2: String = "\"obras\":[{\"id\":\"showman\",\"nombre\":\"Showman\"}],\"equipo\":{\"pendientes\":3,\"obra\":\"Showman\",\"vendidos\":340,\"funcion\":\"\(en(76))\"},\"vistas\":{" + vistas.joined(separator: ",") + "}}"
         let json = json0 + json1 + json2
-        return (try? JSONDecoder().decode(Instantanea.self, from: Data(json.utf8))) ?? Instantanea(boleto: nil, cartelera: nil, equipo: nil, vistas: nil)
+        return (try? JSONDecoder().decode(Instantanea.self, from: Data(json.utf8))) ?? Instantanea(boleto: nil, cartelera: nil, equipo: nil, vistas: nil, obras: nil)
     }
 }
 
@@ -74,6 +79,7 @@ extension Instantanea {
         equipo = (try? c.decodeIfPresent(Suave<Equipo>.self, forKey: .equipo))?.valor
         let vs: [String: Suave<Vista>]? = try? c.decodeIfPresent([String: Suave<Vista>].self, forKey: .vistas)
         vistas = vs?.compactMapValues { $0.valor }
+        obras = ((try? c.decodeIfPresent([Suave<ObraRef>].self, forKey: .obras)) ?? nil)?.compactMap { $0.valor }
     }
 }
 
@@ -612,6 +618,157 @@ struct ClaseWidget: Widget {
     }
 }
 
+// MARK: - Ocupación de una obra (iOS 17): tú eliges la obra al editar el widget.
+
+@available(iOS 17.0, *)
+struct ObraWidgetEntidad: AppEntity {
+    let id: String
+    let nombre: String
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "Obra"
+    static var defaultQuery = ObrasConsulta()
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(nombre)") }
+}
+
+@available(iOS 17.0, *)
+struct ObrasConsulta: EntityQuery {
+    func todas() -> [ObraWidgetEntidad] {
+        let obras: [Instantanea.ObraRef] = Instantanea.leer()?.obras ?? []
+        return obras.map { ObraWidgetEntidad(id: $0.id, nombre: $0.nombre) }
+    }
+    func entities(for identifiers: [String]) async throws -> [ObraWidgetEntidad] { todas().filter { identifiers.contains($0.id) } }
+    func suggestedEntities() async throws -> [ObraWidgetEntidad] { todas() }
+}
+
+@available(iOS 17.0, *)
+struct ElegirObra: WidgetConfigurationIntent {
+    static var title: LocalizedStringResource = "Elegir obra"
+    static var description = IntentDescription("La obra que quieres ver en el widget.")
+    @Parameter(title: "Obra") var obra: ObraWidgetEntidad?
+}
+
+struct EntradaObra: TimelineEntry {
+    let date: Date
+    let datos: Instantanea?
+    let obra: String?
+    /// La vista de la obra elegida; sin elegir (o si ya no está), la de la función más próxima.
+    var clave: String {
+        if let o = obra, datos?.vistas?["ocupacion:" + o] != nil { return "ocupacion:" + o }
+        return "ocupacion"
+    }
+}
+
+@available(iOS 17.0, *)
+struct ProveedorObra: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> EntradaObra { EntradaObra(date: Date(), datos: .ejemplo, obra: nil) }
+    func snapshot(for configuration: ElegirObra, in context: Context) async -> EntradaObra {
+        EntradaObra(date: Date(), datos: context.isPreview ? .ejemplo : Instantanea.leer(), obra: configuration.obra?.id)
+    }
+    func timeline(for configuration: ElegirObra, in context: Context) async -> Timeline<EntradaObra> {
+        let e = EntradaObra(date: Date(), datos: Instantanea.leer(), obra: configuration.obra?.id)
+        return Timeline(entries: [e], policy: .after(Date().addingTimeInterval(3600)))
+    }
+}
+
+@available(iOS 17.0, *)
+struct OcupacionObraWidget: Widget {
+    var body: some WidgetConfiguration {
+        AppIntentConfiguration(kind: "DarfOcupacionObra", intent: ElegirObra.self, provider: ProveedorObra()) { e in
+            VistaWidget(entrada: Entrada(date: e.date, datos: e.datos), clave: e.clave, vacio: "Para quien ve ventas: elige una obra al editar el widget.", fondo: AnyView(FONDO))
+        }
+        .configurationDisplayName("Ocupación de una obra")
+        .description("Tú eliges la obra (mantén presionado el widget y toca Editar). Se oculta con el teléfono bloqueado.")
+        .supportedFamilies(tamanos([.systemSmall, .systemMedium], circulo: true))
+    }
+}
+
+// MARK: - Modo puerta en vivo (pantalla de bloqueo e isla dinámica)
+
+/// Igual que en DarfNativoPlugin.swift (mismo nombre y campos): así la app y el widget hablan de la misma actividad.
+@available(iOS 16.1, *)
+public struct PuertaAtributos: ActivityAttributes {
+    public struct ContentState: Codable, Hashable {
+        public var entraron: Int
+        public var vendidos: Int
+        public var actualizado: Date
+    }
+    public var obra: String
+    public var funcion: Date
+    public var liga: String
+}
+
+@available(iOS 16.1, *)
+struct PuertaCuenta: View {
+    let funcion: Date
+    var body: some View {
+        if Date() < funcion {
+            Text(timerInterval: Date()...funcion, countsDown: true).monospacedDigit()
+        } else {
+            Text("En función")
+        }
+    }
+}
+
+@available(iOS 16.1, *)
+struct PuertaBloqueo: View {
+    let obra: String
+    let funcion: Date
+    let estado: PuertaAtributos.ContentState
+    var body: some View {
+        let total: Double = Double(max(estado.vendidos, 1))
+        let pct: Int = estado.vendidos > 0 ? Int((Double(estado.entraron) / Double(estado.vendidos) * 100).rounded()) : 0
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("PUERTA · " + obra.uppercased()).font(.system(size: 11, weight: .heavy)).foregroundColor(.white.opacity(0.7)).lineLimit(1)
+                Spacer()
+                PuertaCuenta(funcion: funcion).font(.system(size: 12, weight: .bold)).foregroundColor(.white.opacity(0.8))
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(estado.entraron)").font(.system(size: 34, weight: .black)).foregroundColor(.white)
+                Text("de \(estado.vendidos) entraron").font(.system(size: 14, weight: .semibold)).foregroundColor(.white.opacity(0.75))
+                Spacer()
+                Text("\(pct)%").font(.system(size: 18, weight: .heavy)).foregroundColor(Color(red: 0.133, green: 0.773, blue: 0.369))
+            }
+            ProgressView(value: Double(min(estado.entraron, estado.vendidos)), total: total).tint(Color(red: 0.133, green: 0.773, blue: 0.369))
+        }
+        .padding(16)
+    }
+}
+
+@available(iOS 16.1, *)
+struct PuertaActividad: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: PuertaAtributos.self) { ctx in
+            PuertaBloqueo(obra: ctx.attributes.obra, funcion: ctx.attributes.funcion, estado: ctx.state)
+                .activityBackgroundTint(Color(red: 0.07, green: 0.05, blue: 0.1))
+                .activitySystemActionForegroundColor(.white)
+                .widgetURL(URL(string: ligaApp(ctx.attributes.liga)))
+        } dynamicIsland: { ctx in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) {
+                    Text(ctx.attributes.obra).font(.system(size: 14, weight: .bold)).lineLimit(1)
+                }
+                DynamicIslandExpandedRegion(.trailing) {
+                    PuertaCuenta(funcion: ctx.attributes.funcion).font(.system(size: 14, weight: .bold))
+                }
+                DynamicIslandExpandedRegion(.bottom) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("\(ctx.state.entraron) de \(ctx.state.vendidos) entraron").font(.system(size: 15, weight: .heavy))
+                        ProgressView(value: Double(min(ctx.state.entraron, ctx.state.vendidos)), total: Double(max(ctx.state.vendidos, 1)))
+                            .tint(Color(red: 0.133, green: 0.773, blue: 0.369))
+                    }
+                }
+            } compactLeading: {
+                Image(systemName: "ticket.fill").foregroundColor(Color(red: 0.133, green: 0.773, blue: 0.369))
+            } compactTrailing: {
+                Text("\(ctx.state.entraron)/\(ctx.state.vendidos)").font(.system(size: 13, weight: .bold)).monospacedDigit()
+            } minimal: {
+                Text("\(ctx.state.entraron)").font(.system(size: 12, weight: .bold))
+            }
+            .widgetURL(URL(string: ligaApp(ctx.attributes.liga)))
+        }
+    }
+}
+
 // WidgetBundle acepta pocos widgets por bloque: se agrupan en dos.
 struct WidgetsPublico: WidgetBundle {
     var body: some Widget {
@@ -634,10 +791,19 @@ struct WidgetsEquipo: WidgetBundle {
     }
 }
 
+/// Los que piden un iOS más nuevo: modo puerta en vivo (16.1) y elegir obra (17).
+struct WidgetsNuevos: WidgetBundle {
+    var body: some Widget {
+                if #available(iOS 16.1, *) { PuertaActividad() }
+                if #available(iOS 17.0, *) { OcupacionObraWidget() }
+    }
+}
+
 @main
 struct DarfWidgets: WidgetBundle {
     var body: some Widget {
         WidgetsPublico().body
         WidgetsEquipo().body
+        WidgetsNuevos().body
     }
 }

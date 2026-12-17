@@ -13,4 +13,8 @@ export const DarfNativo = registerPlugin<{
   guardarWidget(o: { datos: string }): Promise<void>;
   cambiarIcono(o: { nombre: NombreIcono }): Promise<{ nombre: NombreIcono }>;
   iconoActual(): Promise<{ nombre: NombreIcono }>;
+  /** Modo puerta en vivo: iPhone, pantalla de bloqueo e isla dinámica (iOS 16.2+); Android, una notificación.
+   *  funcion: la hora de la función en milisegundos. Se quita sola 3 horas después de que empieza. */
+  puertaIniciar(o: { obra: string; funcion: number; entraron: number; vendidos: number; liga: string }): Promise<{ activa?: boolean }>;
+  puertaTerminar(): Promise<void>;
 }>("DarfNativo");

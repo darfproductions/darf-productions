@@ -93,9 +93,11 @@ function Marco() {
   const uid = sesion?.user.id ?? null;
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
+    // Los widgets se refrescan al abrir, al volver a la app, al salir de ella y cada 10 minutos mientras está abierta.
     void actualizarWidgets(uid, acceso);
-    const h = AppNativa.addListener("appStateChange", ({ isActive }) => { if (!isActive) void actualizarWidgets(uid, acceso); });
-    return () => { h.then((x) => x.remove()); };
+    const h = AppNativa.addListener("appStateChange", () => { void actualizarWidgets(uid, acceso); });
+    const t = setInterval(() => { if (document.visibilityState !== "hidden") void actualizarWidgets(uid, acceso); }, 10 * 60_000);
+    return () => { h.then((x) => x.remove()); clearInterval(t); };
   }, [uid, acceso]);
 
   // Avisos push: tocar uno abre su pantalla; con sesión y permiso ya dado, el teléfono se vuelve a registrar.

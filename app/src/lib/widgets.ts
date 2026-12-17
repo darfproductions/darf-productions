@@ -4,7 +4,7 @@ import { leerOrdenes } from "~/lib/boletos";
 import { leerCartelera } from "~/lib/datos";
 import { DarfNativo, type NombreIcono } from "~/lib/nativo";
 import { supabase } from "~/lib/supabase";
-import { armarVistas, type Vistas } from "~/lib/widgets-vistas";
+import { armarVistas, type ObraWidget, type Vistas } from "~/lib/widgets-vistas";
 
 // Widgets (fase 6e). La app arma un resumen pequeño y lo guarda en el teléfono (llavero compartido en iOS,
 // SharedPreferences en Android); los widgets solo lo dibujan, sin red ni sesión propia. Se actualiza al abrir
@@ -19,6 +19,8 @@ export type Instantanea = {
   equipo: { pendientes: number; obra: string | null; vendidos: number | null; funcion: string | null } | null;
   /** Fase 1 de widgets: la vista ya armada de cada widget nuevo (widgets-vistas.ts). */
   vistas: Vistas;
+  /** Obras para elegir en el widget de ocupación (iOS 17+). */
+  obras: ObraWidget[];
   actualizado: string;
 };
 
@@ -71,16 +73,16 @@ export async function actualizarWidgets(uid: string | null, acceso: PanelAccessD
   if (!Capacitor.isNativePlatform()) return;
   try {
     const conEquipo = !!acceso && hasAnyAccess(acceso);
-    const [boleto, cart, eq, vistas] = await Promise.all([
+    const [boleto, cart, eq, armadas] = await Promise.all([
       uid ? miBoleto(uid).catch(() => null) : Promise.resolve(null),
       cartelera().catch(() => null),
       acceso && conEquipo ? equipo(acceso).catch(() => null) : Promise.resolve(null),
-      armarVistas(uid, uid ? acceso : null, conEquipo).catch(() => ({})),
+      armarVistas(uid, uid ? acceso : null, conEquipo).catch(() => ({ vistas: {} as Vistas, obras: [] as ObraWidget[] })),
     ]);
     // Sin sesión (al cerrarla) todo lo personal va vacío, para que el widget no siga con datos de la cuenta anterior.
     // Las vistas vacías no se mandan: un null en la lista dejaba a todos los widgets de iPhone en blanco.
-    const llenas = Object.fromEntries(Object.entries(vistas).filter(([, v]) => !!v)) as Vistas;
-    const datos: Instantanea = { boleto, cartelera: cart, equipo: uid ? eq : null, vistas: llenas, actualizado: new Date().toISOString() };
+    const llenas = Object.fromEntries(Object.entries(armadas.vistas).filter(([, v]) => !!v)) as Vistas;
+    const datos: Instantanea = { boleto, cartelera: cart, equipo: uid ? eq : null, vistas: llenas, obras: uid ? armadas.obras : [], actualizado: new Date().toISOString() };
     await DarfNativo.guardarWidget({ datos: JSON.stringify(datos) });
   } catch { /* los widgets se quedan con lo último que tenían */ }
 }
