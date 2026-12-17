@@ -47,6 +47,7 @@ import { Audicion, Audiciones } from "~/pantallas/Audiciones";
 import { Comprar } from "~/pantallas/Comprar";
 import { Eventos, FanZone } from "~/pantallas/FanZone";
 import { Inicio } from "~/pantallas/Inicio";
+import { instalarDeslizarSegmentos } from "~/lib/deslizar-segmentos";
 import { Obra } from "~/pantallas/Obra";
 import { Obras } from "~/pantallas/Obras";
 
@@ -62,6 +63,9 @@ function Marco() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
   const vista = useTransicion(CON_BARRA);
+
+  // Las barras de opciones se deslizan como la de abajo.
+  useEffect(() => instalarDeslizarSegmentos(), []);
 
   // Regreso de "Continuar con Google" (com.darfproductions.app://auth/callback?code=…): abre la sesión.
   useEffect(() => {

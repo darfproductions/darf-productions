@@ -76,6 +76,7 @@ export function EquipoHoy() {
                     : (p.tipo === "notas_equipo" || p.tipo === "avisos_equipo") ? navegar(`/equipo/espacio/${p.production_id ?? "general"}`)
                     : p.tipo === "solicitudes" && p.ref_id ? navegar(`/equipo/audicion/${p.ref_id}`)
                     : p.tipo === "pagos_evento" && p.ref_id ? navegar(`/equipo/evento/${p.ref_id}`)
+                    : p.tipo === "advertencias" && p.production_id ? navegar(`/equipo/atencion/${p.production_id}`)
                     : abrirWeb(pendienteHref(p)))} />
               ))}
             </div>

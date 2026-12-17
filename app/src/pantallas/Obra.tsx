@@ -17,7 +17,13 @@ import { paletaObra, variables } from "~/lib/tema";
 import { abrir, useCarga } from "~/lib/usar";
 import { textoVenta } from "~/lib/venta-texto";
 import { SelloAcademy } from "~/componentes/SelloAcademy";
+import { elegir } from "@/lib/poster";
 import { aHex, useVidrio } from "~/lib/vidrio";
+import { inscripcionAbierta } from "@/lib/audition-rules";
+import { Haptics, ImpactStyle } from "@capacitor/haptics";
+import { useSesion } from "~/lib/sesion";
+import { supabase } from "~/lib/supabase";
+import { recordarRegreso } from "./Acceso";
 
 // Página de una obra con SUS colores (el kit de la obra en su modo y la versión aclarada u oscurecida en el otro) y
 // el mismo contenido que la página de la web: funciones y precios, historia, ficha, canciones, elenco, equipos,
@@ -26,6 +32,49 @@ import { aHex, useVidrio } from "~/lib/vidrio";
 /** El botón grande de compra, abajo. En iOS 26 es un botón de vidrio nativo teñido con el color de la obra. */
 // "30 de Junio de 2025" → "30 de junio de 2025": en español los meses van en minúscula.
 const minusculaMes = (t: string) => t.replace(/\b(de|del) (Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Octubre|Noviembre|Diciembre)\b/g, (_, d: string, m: string) => `${d} ${m.toLowerCase()}`);
+
+const SUBE_POSTER = 56;
+
+/**
+ * Sin boletos a la venta: si la obra tiene audiciones abiertas, "Inscribirme" lleva a la audición; si no,
+ * "Avísame cuando haya fechas" (se activa y desactiva; llega una notificación cuando se anuncien).
+ */
+function PieSinVenta({ obraId }: { obraId: string }) {
+  const navegar = useNavigate();
+  const { sesion } = useSesion();
+  const uid = sesion?.user.id ?? null;
+  const { datos: aud } = useCarga(async () => {
+    const { data } = await supabase.from("auditions").select("id, titulo, estado, inscripcion_cierra")
+      .eq("production_id", obraId).eq("estado", "abierta").eq("visibilidad", "publica").eq("permanente", false).order("created_at", { ascending: false });
+    return ((data ?? []) as { id: string; titulo: string; estado: string; inscripcion_cierra: string | null }[]).filter((a) => inscripcionAbierta(a));
+  }, [obraId]);
+  const [aviso, setAviso] = useState<boolean | null>(null);
+  const [falla, setFalla] = useState(false);
+  useEffect(() => {
+    if (!uid) { setAviso(false); return; }
+    void supabase.from("obra_avisos").select("production_id").eq("production_id", obraId).eq("user_id", uid).maybeSingle()
+      .then(({ data, error }) => { setAviso(!error && !!data); });
+  }, [obraId, uid]);
+  if (aud === null || aud === undefined) return null;
+  if (aud.length) {
+    const a = aud[0];
+    const cierra = a.inscripcion_cierra ? `Inscripción hasta el ${fechaLarga(a.inscripcion_cierra)}` : "Audiciones abiertas";
+    return <BotonCompra texto="Inscribirme" detalle={aud.length > 1 ? `${aud.length} audiciones abiertas` : cierra} onClick={() => navegar(aud.length > 1 ? "/audiciones" : `/audiciones/${a.id}`)} />;
+  }
+  const alternar = async () => {
+    if (!uid) { recordarRegreso(`/obras/${obraId}`); navegar("/acceso"); return; }
+    const { data, error } = await supabase.rpc("obra_aviso_alternar", { pid: obraId });
+    if (error) { setFalla(true); return; }
+    setFalla(false);
+    setAviso(!!data);
+    void Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
+  };
+  return (
+    <BotonCompra texto={aviso ? "Te avisaremos" : "Avísame cuando haya fechas"}
+      detalle={falla ? "No se pudo guardar. Intenta de nuevo." : aviso ? "Toca para dejar de recibir el aviso" : "Te llega una notificación cuando se anuncien"}
+      onClick={() => void alternar()} />
+  );
+}
 
 function BotonCompra({ texto, detalle, onClick }: { texto: string; detalle: string | null; onClick: () => void }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -52,7 +101,7 @@ export function Obra() {
     const ver = () => {
       setBajo(window.scrollY > 300);
       const y = Math.max(0, Math.min(window.scrollY, 600));
-      if (fotoHero.current) fotoHero.current.style.transform = `translateY(${y * 0.35}px) scale(1.08)`;
+      if (fotoHero.current) fotoHero.current.style.transform = `translateY(${y * 0.35 - SUBE_POSTER}px) scale(1.08)`;
     };
     window.addEventListener("scroll", ver, { passive: true });
     return () => window.removeEventListener("scroll", ver);
@@ -92,6 +141,9 @@ export function Obra() {
   const { obra, zonas } = detalle;
   // Como la web en el celular: la versión vertical limpia del póster; si no hay, la destacada o el ambiente.
   const hero = poster(obra, "voy") ?? poster(obra, "destacada-celular");
+  // Con póster: encabezado alto y la imagen un poco más arriba (su centro quedaba bajo el logo). Sin póster: encabezado
+  // compacto con el sello, el logo grande al centro y la información.
+  const conPoster = !!(elegir(obra, "voy") ?? elegir(obra, "destacada-celular"));
   const logo = imagen(obra.logo_path);
   const funcion = vendibles.find((f) => f.id === elegida) ?? null;
   const desde = zonas.length ? Math.min(...zonas.map((z) => z.price)) : 0;
@@ -120,17 +172,18 @@ export function Obra() {
   return (
     <main className={`pantalla completa sin-barra${esDeAcademy(obra) ? " de-academy" : ""}`} style={paleta ? (variables(paleta) as React.CSSProperties) : undefined}>
       <div aria-hidden="true" className="barra-estado" style={{ zIndex: 16, transition: "opacity .2s", opacity: bajo ? 1 : 0 }} />
-      <section style={{ position: "relative", height: "calc(540px + var(--arriba))", overflow: "hidden", background: obra.color_fondo ?? "#0b0b0b" }}>
-        {hero && <img ref={fotoHero} src={hero} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: "scale(1.08)", willChange: "transform" }} />}
+      <section style={{ position: "relative", overflow: "hidden", background: obra.color_fondo ?? "#0b0b0b",
+        ...(conPoster ? { height: "calc(540px + var(--arriba))" } : { paddingTop: `calc(var(--arriba) + ${esDeAcademy(obra) ? 128 : 66}px)`, paddingBottom: 18 }) }}>
+        {hero && <img ref={fotoHero} src={hero} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "center top", transform: `translateY(${conPoster ? -SUBE_POSTER : 0}px) scale(1.08)`, willChange: "transform" }} />}
         <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, color-mix(in srgb, var(--fondo) 50%, transparent) 0%, transparent 25%, color-mix(in srgb, var(--fondo) 20%, transparent) 55%, var(--fondo) 100%)" }} />
         <div style={{ position: "absolute", top: "calc(var(--arriba) + 12px)", left: 20, right: 20, display: "flex", justifyContent: "space-between" }}>
           <Volver a="/obras" className="circulo vidrio" etiqueta="Volver" />
           <button className="circulo vidrio" onClick={compartir} aria-label="Compartir"><Icono nombre="compartir" tamano={20} /></button>
         </div>
         {esDeAcademy(obra) && <SelloAcademy grande style={{ top: "calc(var(--arriba) + 72px)", left: 20 }} />}
-        <div style={{ position: "absolute", left: 20, right: 20, bottom: 18, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
+        <div style={{ ...(conPoster ? { position: "absolute", left: 20, right: 20, bottom: 18 } : { position: "relative", margin: "0 20px" }), display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
           {logo
-            ? <img src={logo} alt={obra.nombre} style={{ width: 300, maxWidth: "88%", height: 140, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />
+            ? <img src={logo} alt={obra.nombre} style={{ width: conPoster ? 300 : 360, maxWidth: conPoster ? "88%" : "100%", height: conPoster ? 140 : 210, objectFit: "contain", filter: "drop-shadow(0 6px 18px color-mix(in srgb, var(--texto) 22%, transparent))" }} />
             : <h1 className="titulo-grande" style={{ textTransform: "uppercase" }}>{obra.nombre}</h1>}
           {logo && <h1 className="oculto">{obra.nombre}</h1>}
           {obra.frase && <p style={{ margin: 0, fontSize: 15, fontWeight: 600, lineHeight: 1.5, opacity: 0.92 }}>{obra.frase}</p>}
@@ -298,12 +351,12 @@ export function Obra() {
         )}
       </div>
 
-      {obra.concluded || !funcion ? (
+      {obra.concluded ? (
         <div className="pie" style={{ ["--pie-fondo" as string]: "var(--superficie)", paddingRight: 22 }}>
-          <p style={{ margin: 0, flex: 1, fontSize: 14, fontWeight: 700 }}>
-            {obra.concluded ? "Esta obra ya concluyó. Gracias por ser parte de su historia." : "Muy pronto anunciaremos fechas. Activa los avisos en Cuenta para enterarte primero."}
-          </p>
+          <p style={{ margin: 0, flex: 1, fontSize: 14, fontWeight: 700 }}>Esta obra ya concluyó. Gracias por ser parte de su historia.</p>
         </div>
+      ) : !funcion ? (
+        <PieSinVenta obraId={obra.id} />
       ) : (
         <BotonCompra texto={tv.boton} onClick={comprar}
           detalle={funcion.starts_at ? `${fechaLarga(funcion.starts_at)} · ${hora(funcion.starts_at)}${mostrarPrecios ? ` · Desde ${dinero(desde)}` : ""}` : null} />

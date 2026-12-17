@@ -109,7 +109,7 @@ function ObraGrande({ o }: { o: ObraPublica }) {
       {academy && <SelloAcademy style={{ top: 16, left: 16 }} />}
       <span className="pildora vidrio-pildora" style={{ position: "absolute", top: 16, ...(academy ? { right: 16 } : { left: 16 }), padding: "8px 14px", fontSize: 11, letterSpacing: "0.08em", color: "#ffffff" }}>{ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}</span>
       {logo && !conPoster && (
-        <img src={logo} alt={o.nombre} style={{ position: "absolute", left: "8%", width: "84%", top: 64, height: 210, objectFit: "contain", filter: esClaro(fondo) ? undefined : "drop-shadow(0 8px 22px rgba(0,0,0,0.55))" }} />
+        <img src={logo} alt={o.nombre} style={{ position: "absolute", left: "8%", width: "84%", top: 92, height: 210, objectFit: "contain", filter: esClaro(fondo) ? undefined : "drop-shadow(0 8px 22px rgba(0,0,0,0.55))" }} />
       )}
       <div style={{ position: "absolute", left: 20, right: 20, bottom: 20, display: "flex", flexDirection: "column", gap: 10 }}>
         {logo && conPoster && <img src={logo} alt={o.nombre} style={{ width: 170, maxWidth: "70%", height: 72, objectFit: "contain", objectPosition: "left center", filter: "drop-shadow(0 6px 18px rgba(0,0,0,0.5))" }} />}

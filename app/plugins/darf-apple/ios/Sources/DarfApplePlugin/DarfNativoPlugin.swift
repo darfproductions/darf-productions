@@ -330,7 +330,17 @@ final class PiezaVidrio: UIView {
             }, for: .touchUpInside)
             vidrio.contentView.addSubview(b)
             botones = [b]
+            // Tocar la barra (fuera del botón de regresar) sube la pantalla hasta arriba: índice 1.
+            let tap = UITapGestureRecognizer(target: self, action: #selector(tocarBarra(_:)))
+            tap.cancelsTouchesInView = false
+            vidrio.contentView.addGestureRecognizer(tap)
         }
+    }
+
+    @objc private func tocarBarra(_ g: UITapGestureRecognizer) {
+        if let b = botones.first, b.bounds.insetBy(dx: -6, dy: -6).contains(g.location(in: b)) { return }
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        alToque?(id, 1)
     }
 
     private func pestanas(_ d: JSObject) {

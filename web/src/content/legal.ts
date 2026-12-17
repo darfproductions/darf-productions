@@ -21,7 +21,7 @@ export const PRIVACIDAD: LegalDoc = {
   resumen: "Qué datos guardamos, para qué los usamos, quién los ve y cómo puedes pedir que los corrijamos o borremos.",
   secciones: [
     { titulo: "Quién es responsable de tus datos", parrafos: [
-      `${E.razonSocial}, quien opera con el nombre comercial "${E.nombre}", con domicilio en ${E.domicilio}, es responsable del tratamiento de tus datos personales. Para cualquier tema de privacidad escríbenos a ${E.correo}.`,
+      `${E.nombre}, con domicilio en ${E.domicilio}, es responsable del tratamiento de tus datos personales. Para cualquier tema de privacidad escríbenos a ${E.correo}.`,
     ] },
     { titulo: "Qué datos guardamos", parrafos: [
       "Cuenta: nombre, correo, teléfono, fecha de nacimiento y foto de perfil si la subes.",
@@ -91,7 +91,7 @@ export const TERMINOS: LegalDoc = {
     { titulo: "Uso correcto", parrafos: [
       "No está permitido revender boletos a sobreprecio, usar la página para mandar spam, ni intentar entrar a secciones que no te corresponden.",
     ] },
-    { titulo: "Contacto", parrafos: [`${E.razonSocial} · ${E.domicilio} · ${E.correo}. Última actualización: ${E.actualizado}.`] },
+    { titulo: "Contacto", parrafos: [`${E.nombre} · ${E.domicilio} · ${E.correo}. Última actualización: ${E.actualizado}.`] },
   ],
 };
 

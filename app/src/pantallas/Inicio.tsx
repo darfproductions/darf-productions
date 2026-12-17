@@ -70,7 +70,7 @@ export function Inicio() {
   const base = dia ? "#f4f4f4" : "#070b16";
   // Con póster (Showman) la portada crece para que se vea el póster completo y el logo; sin póster, el logo va más grande.
   const hayPoster = portada.some((o) => posterPortada(o));
-  const alto = hayPoster ? "min(calc(100vw * 4 / 3 + 250px), 94dvh)" : "min(600px, 76dvh)";
+  const alto = hayPoster ? "min(calc(100vw * 4 / 3 + 224px), 90dvh)" : "min(574px, 73dvh)";
   // El velo de arriba toma el color de la obra mientras estás en la portada; al bajar, el del fondo.
   const [arriba, setArriba] = useState(true);
   useEffect(() => {
@@ -116,7 +116,7 @@ export function Inicio() {
                   : <img src={foto} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", maskImage: FUNDIDO, WebkitMaskImage: FUNDIDO }} />)}
                 {esDeAcademy(o) && <SelloAcademy grande style={{ top: "calc(var(--arriba) + 80px)", left: 20 }} />}
                 <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: `linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.12) 16%, transparent 32%, transparent 46%, color-mix(in srgb, ${o.color_fondo ?? "#0a1226"} 55%, transparent) 72%, transparent 100%)` }} />
-                <div style={{ position: "absolute", left: 20, right: 20, bottom: 78, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
+                <div style={{ position: "absolute", left: 20, right: 20, bottom: 50, display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
                   <span className="pildora" style={{ padding: "7px 14px", background: o.color_acento ?? "#d7a312", color: textoSobre(o.color_acento ?? "#d7a312"), fontSize: 11, letterSpacing: "0.08em" }}>
                     {ETIQUETA_ESTADO[o.estadoPublico].toUpperCase()}{venta ? ` · ${tv.estado}` : ""}
                   </span>
@@ -135,7 +135,7 @@ export function Inicio() {
         </div>
 
         {portada.length > 1 && (
-          <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 48, display: "flex", justifyContent: "center", gap: 6, pointerEvents: "none" }}>
+          <div aria-hidden="true" style={{ position: "absolute", left: 0, right: 0, bottom: 24, display: "flex", justifyContent: "center", gap: 6, pointerEvents: "none" }}>
             {portada.map((o, i) => <span key={o.id} style={{ width: i === activa ? 22 : 6, height: 6, borderRadius: 3, background: i === activa ? "#ffffff" : "rgba(255,255,255,0.4)", transition: "width 0.3s ease" }} />)}
           </div>
         )}
@@ -155,7 +155,7 @@ export function Inicio() {
         </header>
       </section>
 
-      <div className="contenido" style={{ padding: "22px 20px 0", gap: 26, color: dia ? "var(--texto)" : "#ffffff" }}>
+      <div className="contenido" style={{ padding: "12px 20px 0", gap: 26, color: dia ? "var(--texto)" : "#ffffff" }}>
         {new URLSearchParams(window.location.search).get("cuenta") === "eliminada" && (
           <p className="aviso" role="status" style={{ margin: 0 }}>Tu cuenta se eliminó. Gracias por haber sido parte de DARF.</p>
         )}
