@@ -1,4 +1,5 @@
 import { marcarAtrasConBoton } from "~/lib/transicion";
+import { elegirNativo } from "~/lib/vidrio";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Haptics, NotificationType } from "@capacitor/haptics";
@@ -125,7 +126,7 @@ export function Puerta() {
       {funcion && !hoja && <Camara busy={ocupado} onCode={leer} onRepetido={leer} onError={setCamaraError} />}
       <div style={{ position: "absolute", top: "calc(var(--arriba) + 8px)", left: 16, right: 16, display: "flex", gap: 10, alignItems: "center", zIndex: 2 }}>
         <button aria-label="Cerrar" onClick={() => { marcarAtrasConBoton(); navegar(-1); }} style={{ ...boton, width: 44, height: 44, borderRadius: 22, display: "flex", alignItems: "center", justifyContent: "center" }}><Icono nombre="x" tamano={20} grosor={2} /></button>
-        <button onClick={() => setHoja("funciones")} style={{ ...boton, flex: 1, minHeight: 44, borderRadius: 22, fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 12px" }}>
+        <button onClick={async () => { if (!datos) return; const i = await elegirNativo("¿Qué función está entrando?", datos.funciones.map((x) => fecha(x.starts_at)), datos.funciones.findIndex((x) => x.id === funcion)); if (i === null) setHoja("funciones"); else if (i >= 0) { setFuncion(datos.funciones[i].id); setRes(null); } }} style={{ ...boton, flex: 1, minHeight: 44, borderRadius: 22, fontSize: 13, fontWeight: 800, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "0 12px" }}>
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{datos?.obra ?? "Puerta"}{f ? ` · ${fecha(f.starts_at)}` : ""}</span><Icono nombre="abajo" tamano={16} grosor={2} />
         </button>
       </div>

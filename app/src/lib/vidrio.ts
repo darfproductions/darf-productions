@@ -122,3 +122,12 @@ export function aHex(color: string): string | undefined {
   const v = String(ctx.fillStyle);
   return /^#[0-9a-f]{6}$/i.test(v) ? v : undefined;
 }
+
+/**
+ * Elegir una opción con el menú del sistema en iPhone (con vidrio en iOS 26). Regresa el índice, -1 si se canceló,
+ * o null si no hay menú nativo (Android o web): entonces la pantalla muestra su hoja de siempre.
+ */
+export async function elegirNativo(titulo: string, opciones: string[], actual = -1): Promise<number | null> {
+  if (Capacitor.getPlatform() !== "ios" || !Capacitor.isPluginAvailable("DarfNativo")) return null;
+  try { return (await DarfNativo.menu({ titulo, opciones, actual })).indice; } catch { return null; }
+}

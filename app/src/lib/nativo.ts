@@ -19,5 +19,7 @@ export const DarfNativo = registerPlugin<{
   puertaTerminar(): Promise<void>;
   /** Liquid Glass nativo (iOS 26): las piezas flotantes y si la app está en modo noche (lib/vidrio.ts). */
   vidrio(o: { piezas: unknown[]; oscuro: boolean }): Promise<void>;
+  /** Menú de opciones del sistema (solo iOS). Regresa el índice elegido o -1. */
+  menu(o: { titulo?: string; mensaje?: string; opciones: string[]; actual?: number }): Promise<{ indice: number }>;
   addListener(evento: "vidrioToque", f: (d: { id: string; indice: number }) => void): Promise<PluginListenerHandle>;
 }>("DarfNativo");

@@ -1,4 +1,5 @@
 import { Volver } from "~/componentes/Volver";
+import { elegirNativo } from "~/lib/vidrio";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useParams } from "react-router";
 import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
@@ -84,7 +85,7 @@ export function Taquilla() {
         {base.datos && base.datos.funciones.length === 0 && <Vacio texto="No hay funciones próximas para vender." />}
 
         {f && (
-          <button className="tarjeta" onClick={() => setHoja("funciones")} style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", cursor: "pointer", color: "var(--texto)" }}>
+          <button className="tarjeta" onClick={async () => { const fs = base.datos?.funciones ?? []; const i = await elegirNativo("Elige la función", fs.map((x) => fecha(x.starts_at!) + (x.on_sale ? "" : " · sin venta en línea")), fs.findIndex((x) => x.id === fid)); if (i === null) setHoja("funciones"); else if (i >= 0) setFid(fs[i].id); }} style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 12, textAlign: "left", cursor: "pointer", color: "var(--texto)" }}>
             <Icono nombre="calendario" />
             <span style={{ flex: 1 }}><span className="etiqueta">Función</span><b style={{ display: "block" }}>{fecha(f.starts_at!)}</b></span>
             <Icono nombre="abajo" tamano={16} />

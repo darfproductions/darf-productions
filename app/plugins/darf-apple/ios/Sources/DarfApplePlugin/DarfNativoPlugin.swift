@@ -39,7 +39,8 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "puertaIniciar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "puertaTerminar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vidrioDisponible", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "vidrio", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "vidrio", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "menu", returnType: CAPPluginReturnPromise)
     ]
 
     static let iconos: [String: String] = ["dorado": "AppIcon-Dorado", "casa": "AppIcon-Casa", "academy": "AppIcon-Academy"]
@@ -133,6 +134,27 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
             capa.overrideUserInterfaceStyle = oscuro ? .dark : .light
             capa.poner(piezas)
             call.resolve()
+        }
+    }
+
+    /// Menú de opciones del sistema (en iOS 26, con vidrio). Regresa el índice elegido o -1 si se canceló.
+    @objc func menu(_ call: CAPPluginCall) {
+        let titulo = call.getString("titulo")
+        let mensaje = call.getString("mensaje")
+        let opciones = call.getArray("opciones", String.self) ?? []
+        let actual = call.getInt("actual") ?? -1
+        DispatchQueue.main.async {
+            guard let vc = self.bridge?.viewController else { return call.resolve(["indice": -1]) }
+            let hoja = UIAlertController(title: titulo, message: mensaje, preferredStyle: .actionSheet)
+            for (i, texto) in opciones.enumerated() {
+                hoja.addAction(UIAlertAction(title: i == actual ? texto + " · actual" : texto, style: .default) { _ in call.resolve(["indice": i]) })
+            }
+            hoja.addAction(UIAlertAction(title: "Cancelar", style: .cancel) { _ in call.resolve(["indice": -1]) })
+            if let pop = hoja.popoverPresentationController {
+                pop.sourceView = vc.view
+                pop.sourceRect = CGRect(x: vc.view.bounds.midX, y: vc.view.bounds.maxY - 80, width: 1, height: 1)
+            }
+            vc.present(hoja, animated: true)
         }
     }
 
