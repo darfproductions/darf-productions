@@ -60,10 +60,10 @@ export default async function ProduccionesPage({ searchParams }: PageProps<"/pro
         {ver("cartelera") &&
           (g.cartelera.length ? (
             <section aria-label="En cartelera" className="flex flex-col gap-6">
-              <ObraPanoramica p={destacada} />
+              <ObraPanoramica p={destacada} sello={academyPublica} />
               {otras.length > 0 && (
                 <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                  {otras.map((p) => <li key={p.id}><ProductionCard p={p} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" /></li>)}
+                  {otras.map((p) => <li key={p.id}><ProductionCard p={p} sello={academyPublica} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" /></li>)}
                 </ul>
               )}
             </section>
@@ -77,7 +77,7 @@ export default async function ProduccionesPage({ searchParams }: PageProps<"/pro
         {ver("proximamente") && g.proximamente.length > 0 && (
           <SeccionObras id="proximamente" titulo="Próximamente">
             <ul className="grid gap-6 xl:grid-cols-2">
-              {g.proximamente.map((p) => <li key={p.id}><ObraHorizontal p={p} /></li>)}
+              {g.proximamente.map((p) => <li key={p.id}><ObraHorizontal p={p} sello={academyPublica} /></li>)}
             </ul>
           </SeccionObras>
         )}
@@ -85,7 +85,7 @@ export default async function ProduccionesPage({ searchParams }: PageProps<"/pro
         {ver("archivo") && g.archivo.length > 0 && (
           <SeccionObras id="archivo" titulo="Archivo" nota={rango}>
             <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {g.archivo.map((p) => <li key={p.id}><ProductionCard p={p} cta="Galería y créditos" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" /></li>)}
+              {g.archivo.map((p) => <li key={p.id}><ProductionCard p={p} sello={academyPublica} cta="Galería y créditos" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" /></li>)}
             </ul>
           </SeccionObras>
         )}

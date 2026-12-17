@@ -48,7 +48,7 @@ export function MobileMenu({ links, account, panel, sesion = false }: { links: N
         aria-label="Abrir menú"
         aria-expanded={abierto}
         aria-controls="menu-movil"
-        className="flex h-11 w-11 items-center justify-center rounded-full border border-linea-2 lg:hidden"
+        className="flex h-11 w-11 items-center justify-center rounded-full border border-linea-2 xl:hidden"
       >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <path d="M4 7h16M4 12h16M4 17h16" />
@@ -56,7 +56,7 @@ export function MobileMenu({ links, account, panel, sesion = false }: { links: N
       </button>
       {/* En un portal: el encabezado tiene desenfoque (backdrop-filter) y eso encerraría el menú fijo. */}
       {abierto && createPortal(
-        <div id="menu-movil" role="dialog" aria-modal="true" aria-label="Menú" className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-sala lg:hidden">
+        <div id="menu-movil" role="dialog" aria-modal="true" aria-label="Menú" className="fixed inset-0 z-[60] flex flex-col overflow-y-auto bg-sala xl:hidden">
           <div aria-hidden="true" className="haz absolute inset-0 opacity-50" />
           <div className="relative flex h-[68px] shrink-0 items-center justify-between border-b border-linea px-5">
             <span className="text-xs font-bold uppercase tracking-[0.32em] text-texto-3">Menú</span>

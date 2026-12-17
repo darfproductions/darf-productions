@@ -7,6 +7,7 @@ import { getPublicSiteBanner } from "@/lib/banner";
 import { EstadoObra } from "@/components/EstadoObra";
 import { SelloAcademy } from "@/components/academy/SelloAcademy";
 import { esDeAcademy } from "@/lib/academy-rules";
+import { getAcademyPublica } from "@/lib/academy";
 import { ArtFill } from "@/components/PosterArt";
 import { ProductionCard } from "@/components/ProductionCard";
 import { ETIQUETA_ESTADO, type EstadoPublico } from "@/lib/home-rules";
@@ -30,7 +31,7 @@ const equipoPublico = publico("equipo", async (sb) => { const r = await sb.rpc("
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
-  const [{ productions, featured }, equipoRes, franja, eventos] = await Promise.all([getHomeData(), equipoPublico(), getPublicSiteBanner(), getEventosCartelera(5)]);
+  const [{ productions, featured }, equipoRes, franja, eventos, academyPublica] = await Promise.all([getHomeData(), equipoPublico(), getPublicSiteBanner(), getEventosCartelera(5), getAcademyPublica()]);
   const equipo = ((equipoRes.data ?? []) as Miembro[]).slice(0, 5);
   const current = featured?.production ?? null;
   const enCartelera = featured?.mode === "cartelera";
@@ -91,7 +92,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   {/* En celular las dos etiquetas no caben en una línea: se acomodan una debajo de la otra en vez de encimarse. */}
                   <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
                     <span className="flex flex-col items-start gap-2">
-                      {esDeAcademy(current) && <SelloAcademy />}
+                      {academyPublica && esDeAcademy(current) && <SelloAcademy />}
                       <EstadoObra estado={current.estadoPublico} texto={enCartelera ? "Ahora en cartelera" : proxima ? "Próximamente" : "Lo último que presentamos"} />
                     </span>
                     {current.temporada && <span className="chip chip-oro bg-sala/60 backdrop-blur">Temporada {current.temporada}</span>}
@@ -173,7 +174,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <p className="tarjeta p-6 text-texto-2">No hay producciones en esta sección por ahora.</p>
         ) : (
           <ul className="grid gap-6 sm:grid-cols-2">
-            {lista.map((p) => <li key={p.id}><ProductionCard p={p} /></li>)}
+            {lista.map((p) => <li key={p.id}><ProductionCard p={p} sello={academyPublica} /></li>)}
           </ul>
         )}
       </section>

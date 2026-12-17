@@ -31,7 +31,7 @@ export function MenuCuenta({ nombre, email, fotoUrl, panel, socio }: { nombre: s
 
   const item = "block rounded-xl px-3 py-2.5 text-sm font-semibold text-texto-2 hover:bg-white/5 hover:text-white";
   return (
-    <div ref={caja} className="relative hidden lg:block">
+    <div ref={caja} className="relative hidden xl:block">
       <button
         ref={boton}
         type="button"
