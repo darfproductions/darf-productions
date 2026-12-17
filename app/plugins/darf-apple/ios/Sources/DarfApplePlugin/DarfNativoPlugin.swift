@@ -37,7 +37,9 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cambiarIcono", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "iconoActual", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "puertaIniciar", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "puertaTerminar", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "puertaTerminar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vidrioDisponible", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "vidrio", returnType: CAPPluginReturnPromise)
     ]
 
     static let iconos: [String: String] = ["dorado": "AppIcon-Dorado", "casa": "AppIcon-Casa", "academy": "AppIcon-Academy"]
@@ -103,6 +105,37 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
         call.resolve()
     }
 
+    // MARK: Liquid Glass nativo (iOS 26)
+    // La app dibuja sus pantallas en web; los controles que flotan encima (pestañas, barra de arriba, botón de compra…)
+    // se dibujan aquí con el vidrio de iOS 26 en el mismo lugar, y cada toque se le avisa a la app ("vidrioToque").
+
+    private var capaVidrio: AnyObject?
+
+    @objc func vidrioDisponible(_ call: CAPPluginCall) {
+        if #available(iOS 26.0, *) { call.resolve(["disponible": true]) } else { call.resolve(["disponible": false]) }
+    }
+
+    @objc func vidrio(_ call: CAPPluginCall) {
+        guard #available(iOS 26.0, *) else { return call.resolve() }
+        let piezas = call.getArray("piezas", JSObject.self) ?? []
+        let oscuro = call.getBool("oscuro") ?? true
+        DispatchQueue.main.async {
+            guard let vista = self.bridge?.viewController?.view else { return call.resolve() }
+            let capa: CapaVidrio
+            if let c = self.capaVidrio as? CapaVidrio { capa = c } else {
+                capa = CapaVidrio(frame: vista.bounds)
+                capa.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+                capa.alToque = { [weak self] id, indice in self?.notifyListeners("vidrioToque", data: ["id": id, "indice": indice]) }
+                vista.addSubview(capa)
+                self.capaVidrio = capa
+            }
+            vista.bringSubviewToFront(capa)
+            capa.overrideUserInterfaceStyle = oscuro ? .dark : .light
+            capa.poner(piezas)
+            call.resolve()
+        }
+    }
+
     @objc func iconoActual(_ call: CAPPluginCall) {
         DispatchQueue.main.async {
             let actual = UIApplication.shared.alternateIconName
@@ -121,5 +154,230 @@ public class DarfNativoPlugin: CAPPlugin, CAPBridgedPlugin {
                 if let error = error { call.reject(error.localizedDescription) } else { call.resolve(["nombre": nombre]) }
             }
         }
+    }
+}
+
+
+// MARK: - Capa de vidrio
+
+/// Deja pasar los toques a la página salvo donde hay una pieza.
+@available(iOS 26.0, *)
+final class CapaVidrio: UIView {
+    var alToque: ((String, Int) -> Void)?
+    private var piezas: [String: PiezaVidrio] = [:]
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let v = super.hitTest(point, with: event)
+        return v === self ? nil : v
+    }
+
+    func poner(_ datos: [JSObject]) {
+        var vistas = Set<String>()
+        for d in datos {
+            guard let id = d["id"] as? String, let tipo = d["tipo"] as? String else { continue }
+            vistas.insert(id)
+            let pieza: PiezaVidrio
+            if let p = piezas[id], p.tipo == tipo { pieza = p } else {
+                piezas[id]?.removeFromSuperview()
+                pieza = PiezaVidrio(id: id, tipo: tipo)
+                pieza.alToque = { [weak self] i, n in self?.alToque?(i, n) }
+                pieza.alpha = 0
+                addSubview(pieza)
+                piezas[id] = pieza
+            }
+            pieza.actualizar(d)
+        }
+        for (id, p) in piezas where !vistas.contains(id) {
+            piezas[id] = nil
+            UIView.animate(withDuration: 0.2, animations: { p.alpha = 0 }, completion: { _ in p.removeFromSuperview() })
+        }
+    }
+}
+
+/// Una pieza: "pestanas" (barra de pestañas), "boton" (círculo con símbolo), "pildora" (botón grande con texto,
+/// con tinte) o "barra" (barra de arriba con regresar y título).
+@available(iOS 26.0, *)
+final class PiezaVidrio: UIView {
+    let id: String
+    let tipo: String
+    var alToque: ((String, Int) -> Void)?
+    private let vidrio = UIVisualEffectView(effect: nil)
+    private let pila = UIStackView()
+    private let burbuja = UIView()
+    private var botones: [UIControl] = []
+    private var boton: UIButton?
+    private let titulo = UILabel()
+    private var activa = -1
+    private var firma = ""
+
+    init(id: String, tipo: String) {
+        self.id = id
+        self.tipo = tipo
+        super.init(frame: .zero)
+        if tipo == "boton" || tipo == "pildora" {
+            let b = UIButton(type: .system)
+            b.addAction(UIAction { [weak self] _ in
+                guard let self = self else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                self.alToque?(self.id, 0)
+            }, for: .touchUpInside)
+            addSubview(b)
+            boton = b
+        } else {
+            let efecto = UIGlassEffect(style: .regular)
+            efecto.isInteractive = true
+            vidrio.effect = efecto
+            vidrio.layer.cornerCurve = .continuous
+            vidrio.clipsToBounds = true
+            addSubview(vidrio)
+            burbuja.backgroundColor = UIColor.label.withAlphaComponent(0.12)
+            burbuja.layer.cornerCurve = .continuous
+            burbuja.isUserInteractionEnabled = false
+            vidrio.contentView.addSubview(burbuja)
+            pila.axis = .horizontal
+            pila.distribution = .fillEqually
+            pila.spacing = 2
+            vidrio.contentView.addSubview(pila)
+            titulo.font = .systemFont(ofSize: 15, weight: .heavy)
+            titulo.textColor = .label
+            titulo.textAlignment = .center
+            vidrio.contentView.addSubview(titulo)
+        }
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) no se usa") }
+
+    func actualizar(_ d: JSObject) {
+        let x = (d["x"] as? Double) ?? 0, y = (d["y"] as? Double) ?? 0
+        let w = (d["w"] as? Double) ?? 0, h = (d["h"] as? Double) ?? 0
+        let marco = CGRect(x: x, y: y, width: w, height: h)
+        let visible = (d["visible"] as? Bool) ?? true
+        if frame != marco { frame = marco }
+        switch tipo {
+        case "pestanas": pestanas(d)
+        case "barra": barra(d)
+        default: botonDe(d)
+        }
+        setNeedsLayout()
+        layoutIfNeeded()
+        let alfa: CGFloat = visible ? 1 : 0
+        if alpha != alfa {
+            UIView.animate(withDuration: 0.35, delay: 0, usingSpringWithDamping: 0.85, initialSpringVelocity: 0, options: []) {
+                self.alpha = alfa
+                self.transform = visible ? .identity : CGAffineTransform(translationX: 0, y: self.tipo == "barra" ? -12 : 12)
+            }
+        }
+        isUserInteractionEnabled = visible
+    }
+
+    private func botonDe(_ d: JSObject) {
+        guard let b = boton else { return }
+        var c: UIButton.Configuration = tipo == "pildora" ? .prominentGlass() : .glass()
+        if let s = d["simbolo"] as? String { c.image = UIImage(systemName: s, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)) }
+        if let t = d["texto"] as? String {
+            var a = AttributeContainer()
+            a.font = UIFont.systemFont(ofSize: 15, weight: .heavy)
+            c.attributedTitle = AttributedString(t, attributes: a)
+        }
+        if let t = d["detalle"] as? String {
+            var a = AttributeContainer()
+            a.font = UIFont.systemFont(ofSize: 11, weight: .semibold)
+            c.attributedSubtitle = AttributedString(t, attributes: a)
+            c.titleAlignment = .center
+        }
+        if let tinte = d["tinte"] as? String, let color = UIColor(hex: tinte) { c.baseBackgroundColor = color; c.baseForegroundColor = .white }
+        c.cornerStyle = .capsule
+        b.configuration = c
+        b.accessibilityLabel = (d["etiqueta"] as? String) ?? (d["texto"] as? String)
+        b.frame = bounds
+        b.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    }
+
+    private func barra(_ d: JSObject) {
+        titulo.text = d["texto"] as? String
+        if botones.isEmpty {
+            var c = UIButton.Configuration.glass()
+            c.image = UIImage(systemName: (d["simbolo"] as? String) ?? "chevron.left", withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold))
+            c.cornerStyle = .capsule
+            let b = UIButton(configuration: c)
+            b.accessibilityLabel = (d["etiqueta"] as? String) ?? "Volver"
+            b.addAction(UIAction { [weak self] _ in
+                guard let self = self else { return }
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                self.alToque?(self.id, 0)
+            }, for: .touchUpInside)
+            vidrio.contentView.addSubview(b)
+            botones = [b]
+        }
+    }
+
+    private func pestanas(_ d: JSObject) {
+        let items = (d["items"] as? [JSObject]) ?? []
+        let firmaNueva = items.map { "\($0["texto"] ?? "")|\($0["simbolo"] ?? "")" }.joined(separator: ",")
+        if firmaNueva != firma {
+            firma = firmaNueva
+            botones.forEach { $0.removeFromSuperview() }
+            botones = items.enumerated().map { (i, item) in
+                let b = UIButton(type: .system)
+                var c = UIButton.Configuration.plain()
+                c.image = UIImage(systemName: (item["simbolo"] as? String) ?? "circle", withConfiguration: UIImage.SymbolConfiguration(pointSize: 19, weight: .semibold))
+                c.imagePlacement = .top
+                c.imagePadding = 3
+                var a = AttributeContainer()
+                a.font = UIFont.systemFont(ofSize: 10, weight: .semibold)
+                c.attributedTitle = AttributedString((item["texto"] as? String) ?? "", attributes: a)
+                b.configuration = c
+                b.accessibilityLabel = item["texto"] as? String
+                b.addAction(UIAction { [weak self] _ in
+                    guard let self = self else { return }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                    self.mover(a: i)
+                    self.alToque?(self.id, i)
+                }, for: .touchUpInside)
+                pila.addArrangedSubview(b)
+                return b
+            }
+        }
+        let nueva = (d["activa"] as? Int) ?? -1
+        if nueva != activa { mover(a: nueva) }
+    }
+
+    private func mover(a i: Int) {
+        activa = i
+        for (j, b) in botones.enumerated() { (b as? UIButton)?.tintColor = j == i ? .label : .secondaryLabel }
+        burbuja.isHidden = i < 0
+        UIView.animate(withDuration: 0.5, delay: 0, usingSpringWithDamping: 0.75, initialSpringVelocity: 0, options: []) { self.ubicarBurbuja() }
+    }
+
+    private func ubicarBurbuja() {
+        let n = max(botones.count, 1)
+        let ancho = (pila.bounds.width - CGFloat(n - 1) * 2) / CGFloat(n)
+        burbuja.frame = CGRect(x: pila.frame.minX + CGFloat(max(activa, 0)) * (ancho + 2), y: pila.frame.minY, width: ancho, height: pila.bounds.height)
+        burbuja.layer.cornerRadius = pila.bounds.height / 2
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard tipo == "pestanas" || tipo == "barra" else { return }
+        vidrio.frame = bounds
+        vidrio.layer.cornerRadius = bounds.height / 2
+        if tipo == "pestanas" {
+            pila.frame = bounds.insetBy(dx: 6, dy: 6)
+            ubicarBurbuja()
+        } else {
+            let lado = bounds.height - 12
+            botones.first?.frame = CGRect(x: 6, y: 6, width: lado, height: lado)
+            titulo.frame = bounds.insetBy(dx: lado + 14, dy: 0)
+        }
+    }
+}
+
+extension UIColor {
+    /// "#rrggbb" → color.
+    convenience init?(hex: String) {
+        var t = hex.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("#") { t.removeFirst() }
+        guard t.count == 6, let v = UInt32(t, radix: 16) else { return nil }
+        self.init(red: CGFloat((v >> 16) & 0xff) / 255, green: CGFloat((v >> 8) & 0xff) / 255, blue: CGFloat(v & 0xff) / 255, alpha: 1)
     }
 }

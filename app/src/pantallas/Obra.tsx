@@ -17,10 +17,27 @@ import { paletaObra, variables } from "~/lib/tema";
 import { abrir, useCarga } from "~/lib/usar";
 import { textoVenta } from "~/lib/venta-texto";
 import { SelloAcademy } from "~/componentes/SelloAcademy";
+import { aHex, useVidrio } from "~/lib/vidrio";
 
 // Página de una obra con SUS colores (el kit de la obra en su modo y la versión aclarada u oscurecida en el otro) y
 // el mismo contenido que la página de la web: funciones y precios, historia, ficha, canciones, elenco, equipos,
 // galería, videos y agradecimientos. Cada sección aparece solo si la obra la tiene.
+
+/** El botón grande de compra, abajo. En iOS 26 es un botón de vidrio nativo teñido con el color de la obra. */
+function BotonCompra({ texto, detalle, onClick }: { texto: string; detalle: string | null; onClick: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [tinte, setTinte] = useState<string | undefined>();
+  useEffect(() => { if (ref.current) setTinte(aHex(getComputedStyle(ref.current).getPropertyValue("--acento"))); }, []);
+  useVidrio(ref, { id: "compra", tipo: "pildora", texto, detalle: detalle ?? undefined, tinte }, onClick);
+  return (
+    <button ref={ref} className="pie solo boton principal" onClick={onClick} aria-label={texto}>
+      <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+        <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: "0.02em" }}>{texto}</span>
+        {detalle && <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.8, textTransform: "none", letterSpacing: 0 }}>{detalle}</span>}
+      </span>
+    </button>
+  );
+}
 
 export function Obra() {
   const navegar = useNavigate();
@@ -277,12 +294,8 @@ export function Obra() {
           </p>
         </div>
       ) : (
-        <button className="pie solo boton principal" onClick={comprar} aria-label={tv.boton}>
-          <span style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
-            <span style={{ fontSize: 15, fontWeight: 900, letterSpacing: "0.02em" }}>{tv.boton}</span>
-            {funcion.starts_at && <span style={{ fontSize: 11, fontWeight: 700, opacity: 0.8, textTransform: "none", letterSpacing: 0 }}>{fechaLarga(funcion.starts_at)} · {hora(funcion.starts_at)}{mostrarPrecios ? ` · Desde ${dinero(desde)}` : ""}</span>}
-          </span>
-        </button>
+        <BotonCompra texto={tv.boton} onClick={comprar}
+          detalle={funcion.starts_at ? `${fechaLarga(funcion.starts_at)} · ${hora(funcion.starts_at)}${mostrarPrecios ? ` · Desde ${dinero(desde)}` : ""}` : null} />
       )}
     </main>
   );

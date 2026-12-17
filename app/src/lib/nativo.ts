@@ -1,4 +1,4 @@
-import { registerPlugin } from "@capacitor/core";
+import { registerPlugin, type PluginListenerHandle } from "@capacitor/core";
 
 // Complemento propio de iOS (plugins/darf-apple): Iniciar sesión con Apple y Añadir a Apple Wallet.
 export type RespuestaApple = { identityToken: string; nombre: string; apellido: string; correo: string };
@@ -17,4 +17,7 @@ export const DarfNativo = registerPlugin<{
    *  funcion: la hora de la función en milisegundos. Se quita sola 3 horas después de que empieza. */
   puertaIniciar(o: { obra: string; funcion: number; entraron: number; vendidos: number; liga: string }): Promise<{ activa?: boolean }>;
   puertaTerminar(): Promise<void>;
+  /** Liquid Glass nativo (iOS 26): las piezas flotantes y si la app está en modo noche (lib/vidrio.ts). */
+  vidrio(o: { piezas: unknown[]; oscuro: boolean }): Promise<void>;
+  addListener(evento: "vidrioToque", f: (d: { id: string; indice: number }) => void): Promise<PluginListenerHandle>;
 }>("DarfNativo");

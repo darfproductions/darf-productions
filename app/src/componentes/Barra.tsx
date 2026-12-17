@@ -3,10 +3,16 @@ import { Capacitor } from "@capacitor/core";
 import { useRef, useState, type PointerEvent } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { Icono, type NombreIcono } from "~/componentes/Icono";
+import { useVidrio } from "~/lib/vidrio";
 import { useEquipo } from "~/lib/equipo-contexto";
 
 // Barra de pestañas flotante de vidrio (abajo, al alcance del pulgar). La burbuja de la pestaña activa se desliza
 // con resorte de una pestaña a otra, como la barra Liquid Glass de iOS.
+/** Símbolo de iOS (SF Symbols) de cada pestaña, para la barra de vidrio nativa (iOS 26). */
+const SIMBOLO: Partial<Record<NombreIcono, string>> = {
+  inicio: "house.fill", obras: "theatermasks.fill", boletos: "ticket.fill", equipo: "person.3.fill", mascara: "theatermasks", cuenta: "person.crop.circle.fill",
+};
+
 const PESTANAS: { a: string; texto: string; icono: NombreIcono }[] = [
   { a: "/", texto: "Inicio", icono: "inicio" },
   { a: "/obras", texto: "Obras", icono: "obras" },
@@ -52,6 +58,9 @@ export function Barra() {
     if (pestanas[i] && pathname !== pestanas[i].a) navegar(pestanas[i].a);
   };
   const visible = dedo ?? activa;
+  // iOS 26: la barra la dibuja iOS con su vidrio (lib/vidrio.ts); esta se queda invisible marcando el lugar.
+  useVidrio(nav, { id: "pestanas", tipo: "pestanas", activa, items: pestanas.map((p) => ({ texto: p.texto, simbolo: SIMBOLO[p.icono] ?? "circle" })) },
+    (i) => { if (pestanas[i] && pathname !== pestanas[i].a) navegar(pestanas[i].a); });
   return (
     <nav ref={nav} className={dedo !== null ? "barra arrastrando" : "barra"} aria-label="Navegación principal"
       onPointerDown={(e) => { if (e.button !== 0) return; nav.current?.setPointerCapture(e.pointerId); setDedo(bajo(e)); tocar(); }}

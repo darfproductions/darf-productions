@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
-import { useLocation } from "react-router";
-import { Volver } from "~/componentes/Volver";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { Volver, hayAnterior } from "~/componentes/Volver";
+import { marcarAtrasConBoton } from "~/lib/transicion";
+import { VIDRIO, useVidrio } from "~/lib/vidrio";
 
 /** En las pantallas de adentro (sin barra de pestañas): si bajaste y subes un poquito, aparece arriba una barra de vidrio
  *  con el botón de regresar y el título, como en iPhone, para no tener que subir hasta arriba para regresar. */
@@ -22,6 +24,13 @@ export function BarraArriba() {
     window.addEventListener("scroll", al, { passive: true });
     return () => window.removeEventListener("scroll", al);
   }, [pathname]);
+  const navegar = useNavigate();
+  const { key } = useLocation();
+  const lugar = useRef<HTMLDivElement>(null);
+  // iOS 26: barra de vidrio nativa (cápsula flotante con regresar y título) en lugar de la franja web.
+  useVidrio(lugar, { id: "barra-arriba", tipo: "barra", texto: titulo, simbolo: "chevron.left", etiqueta: "Volver", visible: ver },
+    () => { if (hayAnterior(key)) { marcarAtrasConBoton(); navegar(-1); } else navegar("/", { replace: true }); });
+  if (VIDRIO) return <div className="barra-arriba nativa" aria-hidden="true"><div ref={lugar} className="lugar" /></div>;
   return (
     <div className={ver ? "barra-arriba visible" : "barra-arriba"} aria-hidden={!ver}>
       <Volver className="circulo vidrio" etiqueta="Volver" style={{ flexShrink: 0, width: 40, height: 40 }} />
