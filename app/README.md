@@ -107,3 +107,7 @@ El flujo `.github/workflows/app-movil.yml` compila en las computadoras de GitHub
 2. **Avisos push del servidor:** la app ya registra el teléfono (`push_registrar`, migración 0193); 0193 ya está
    aplicada y `push-app` publicada; solo faltan las llaves (APNs y Firebase) en sus secretos.
 3. Cuenta de Google Play, fichas de las tiendas y revisión de Apple. Lista de pruebas: `PRUEBAS.md`.
+4. **Privacidad en las tiendas:** respuestas listas en `TIENDAS-PRIVACIDAD.md` (App Privacy de Apple y Seguridad de
+   los datos de Google). El manifiesto de Apple ya está en `ios/App/App/PrivacyInfo.xcprivacy`.
+5. **Cuenta de prueba para el revisor de Apple** (con boletos y dentro de una obra) y decidir cómo se presenta el
+   Club Fan (si da contenido digital dentro de la app, Apple puede pedir su sistema de compras).
