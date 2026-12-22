@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { App as AppNativa } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
@@ -60,6 +60,9 @@ const SIN_VELO = /^\/(obras|academy)\/[^/]+$/;
 // Pantallas que ya tienen su propio encabezado fijo o son de pantalla completa (escáner, compra, acceso): sin barra que reaparece.
 const SIN_BARRA_ARRIBA = /^\/(acceso|buscar|comprar|equipo\/puerta|equipo\/taquilla|equipo\/funcion\/[^/]+\/sin-internet|cuenta\/credencial)/;
 
+/** La liga con la que se abrió la app (widget) ya se usó. */
+let ligaDeArranqueUsada = false;
+
 function Marco() {
   const { pathname } = useLocation();
   const navegar = useNavigate();
@@ -82,16 +85,32 @@ function Marco() {
   }, [navegar]);
 
   // Ligas de los widgets (com.darfproductions.app://ir/boletos, …/ir/equipo, …/ir/obras/<id>).
+  // La liga con la que se abrió la app se usa UNA sola vez (antes se volvía a leer en cada cambio de pantalla y te
+  // regresaba a la del widget). Se entra con Inicio debajo, para que "atrás" lleve a Inicio y no se quede trabado.
+  const navegarRef = useRef(navegar);
+  navegarRef.current = navegar;
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
+    let ultima = "";
     const ir = (url?: string) => {
       const m = url?.match(/^com\.darfproductions\.app:\/\/ir(\/[\w/-]*)?/);
-      if (m) navegar(m[1] || "/");
+      if (!m || !url) return;
+      // getLaunchUrl y appUrlOpen pueden llegar los dos con la misma liga al abrir la app: solo una vez.
+      if (url === ultima) return;
+      ultima = url;
+      setTimeout(() => { if (ultima === url) ultima = ""; }, 1500);
+      const destino = m[1] || "/";
+      const nav = navegarRef.current;
+      nav("/", { replace: true });
+      if (destino !== "/") nav(destino);
     };
-    void AppNativa.getLaunchUrl().then((u) => ir(u?.url)).catch(() => {});
+    if (!ligaDeArranqueUsada) {
+      ligaDeArranqueUsada = true;
+      void AppNativa.getLaunchUrl().then((u) => ir(u?.url)).catch(() => {});
+    }
     const h = AppNativa.addListener("appUrlOpen", ({ url }) => ir(url));
     return () => { h.then((x) => x.remove()); };
-  }, [navegar]);
+  }, []);
 
   // Widgets: se actualizan al abrir la app y cada vez que pasa al fondo (lo último que vio la persona).
   const { sesion } = useSesion();
