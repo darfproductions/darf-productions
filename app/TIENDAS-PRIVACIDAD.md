@@ -58,5 +58,4 @@ Permisos de Android: Internet y Cámara (escanear boletos y gafetes, fotos de do
   > para funciones presenciales) y para el elenco y el equipo de cada obra (ensayos, avisos, pagos de la producción).
   > Los boletos son para funciones en vivo y se pagan por transferencia o en taquilla (servicios presenciales, guía
   > 3.1.3(e)). La cuenta de prueba ya tiene boletos y pertenece a una obra.
-- Pendiente de decidir: cómo se presenta el **Club Fan** si su membresía da contenido digital dentro de la app
-  (guía 3.1.1).
+- El **Club Fan** es gratis (solo te unes), así que no entra en la regla de compras dentro de la app.
