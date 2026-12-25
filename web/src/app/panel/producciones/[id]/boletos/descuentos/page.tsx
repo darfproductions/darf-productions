@@ -9,6 +9,7 @@ import { requirePanel } from "@/lib/permissions";
 import { formatPerformanceDate } from "@/lib/productions";
 import { createClient } from "@/lib/supabase/server";
 import { deleteDiscount, deletePromo, saveDiscount, savePromo } from "../actions";
+import { CompartirCodigo } from "./CompartirCodigo";
 
 export const metadata: Metadata = { title: "Descuentos" };
 
@@ -79,13 +80,15 @@ export default async function DiscountsPage({ params }: PageProps<"/panel/produc
   const access = await requirePanel(`/panel/producciones/${id}/boletos/descuentos`);
   if (!can(access, id, "descuentos.gestionar")) redirect(salidaBoletos(access, id, "boletos/descuentos"));
   const supabase = await createClient();
-  const [{ data, error }, zonas, todas, promosRes] = await Promise.all([
+  const [{ data, error }, zonas, todas, promosRes, obraRes] = await Promise.all([
     supabase.rpc("admin_list_discount_codes", { target_production_id: id }),
     listZones(id),
     listPerformances(id),
     supabase.from("promos").select("id, nombre, percent, valid_from, valid_until, is_active, promo_performances(performance_id), promo_categories(price_category_id)").eq("production_id", id).order("created_at"),
+    supabase.from("productions").select("nombre").eq("id", id).maybeSingle(),
   ]);
   const codes = (data ?? []) as Code[];
+  const obra = (obraRes.data?.nombre as string | undefined) ?? id;
   const funciones = todas.filter((f) => !f.cancelada_at);
   const ahoraIso = new Date().toISOString();
   const promos: Promo[] = ((promosRes.data ?? []) as unknown as (Omit<Promo, "funciones" | "zonas"> & { promo_performances: { performance_id: string }[]; promo_categories: { price_category_id: string }[] })[])
@@ -143,6 +146,7 @@ export default async function DiscountsPage({ params }: PageProps<"/panel/produc
               <ActionForm inline action={deleteDiscount} hidden={{ pid: id, id: c.id }} confirm={`¿Eliminar ${c.codigo}? Si ya se usó, solo se desactiva.`} submit="Eliminar" submitClass={ghost} />
             </div>
           </details>
+          {c.is_active && <CompartirCodigo pid={id} codigo={c.codigo} percent={c.percent} hasta={c.valid_until} obra={obra} />}
         </Card>
       ))}
       <Card>

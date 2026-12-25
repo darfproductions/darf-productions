@@ -29,6 +29,8 @@ export function SeatPicker(props: {
   defaultPhone: string;
   defaultSeller?: string;
   defaultSellerCheck?: { ok: boolean; text: string; code: string } | null;
+  /** Código de descuento que trae la liga (/d/obra/CODIGO): ya viene escrito y, con sesión, aplicado. */
+  codigoInicial?: string;
   /** Sin sesión: se ve el mapa y se elige; para apartar se entra (los asientos se conservan). */
   sinSesion?: boolean;
   /** Asientos elegidos antes de entrar (?asientos=…). */
@@ -49,7 +51,7 @@ export function SeatPicker(props: {
   const [seller, setSeller] = useState(props.defaultSeller ?? "");
   // Código de vendedor: se revisa al escribirlo; uno no válido no deja comprar (0050).
   const [sellerCheck, setSellerCheck] = useState<{ ok: boolean; text: string; code: string } | null>(props.defaultSellerCheck ?? null);
-  const [codeInput, setCodeInput] = useState("");
+  const [codeInput, setCodeInput] = useState(props.codigoInicial ?? "");
   const [discount, setDiscount] = useState<DiscountPreview | null>(null);
   const [discountMsg, setDiscountMsg] = useState("");
   const [error, setError] = useState("");
@@ -103,6 +105,13 @@ export function SeatPicker(props: {
       return next;
     });
   }
+
+  // El código de la liga se aplica solo al abrir (una vez; si ya no vale, se dice por qué y se puede quitar).
+  useEffect(() => {
+    if (!props.codigoInicial || props.sinSesion) return;
+    void applyCode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir
+  }, []);
 
   async function applyCode() {
     if (discount) { setDiscount(null); setDiscountMsg(""); setCodeInput(""); return; }
