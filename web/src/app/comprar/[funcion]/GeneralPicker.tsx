@@ -3,7 +3,7 @@
 import { BeneficiosZona } from "@/components/BeneficiosZona";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { GeneralZone } from "@/lib/boleteria";
 import { formatMoney } from "@/lib/tickets";
@@ -17,6 +17,7 @@ const field = "rounded-lg bg-sala px-3 py-3 font-normal";
 
 // Entrada general (Fase 4C): eliges zona y cuántos boletos; sin asiento. La base cuenta el cupo.
 export function GeneralPicker(props: { performanceId: string; productionName: string; zones: GeneralZone[]; defaultPhone: string; defaultSeller?: string; sinSesion?: boolean;
+  /** Código de descuento que trae la liga (/d/obra/CODIGO). */ codigoInicial?: string;
   /** 0120: 'web' (checkout) o 'hibrido' (directo a WhatsApp); y si se ven precios y total. */ modo?: "web" | "hibrido"; mostrarTotal?: boolean }) {
   const conTotal = props.mostrarTotal !== false;
   const hibrido = props.modo === "hibrido";
@@ -24,7 +25,7 @@ export function GeneralPicker(props: { performanceId: string; productionName: st
   const [cantidad, setCantidad] = useState(1);
   const [phone, setPhone] = useState(props.defaultPhone);
   const [seller, setSeller] = useState(props.defaultSeller ?? "");
-  const [codigo, setCodigo] = useState("");
+  const [codigo, setCodigo] = useState(props.codigoInicial ?? "");
   const [nota, setNota] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Extract<OrderResult, { ok: true }> | null>(null);
@@ -32,12 +33,24 @@ export function GeneralPicker(props: { performanceId: string; productionName: st
   const z = props.zones.find((x) => x.price_category_id === zone);
   const tope = Math.min(MAX, z?.libres ?? 0);
 
+  async function notaCodigo(c: string): Promise<string> {
+    const { data, error: e } = await createClient().rpc("preview_discount_code", { target_performance_id: props.performanceId, target_code: c });
+    return e ? mensajeError(e) : `Código ${(data as { codigo: string }).codigo}: ${(data as { percent: number }).percent}% de descuento (se confirma al apartar).`;
+  }
   async function revisarCodigo() {
     setNota("");
     if (!codigo.trim()) return;
-    const { data, error: e } = await createClient().rpc("preview_discount_code", { target_performance_id: props.performanceId, target_code: codigo.trim() });
-    setNota(e ? mensajeError(e) : `Código ${(data as { codigo: string }).codigo}: ${(data as { percent: number }).percent}% de descuento (se confirma al apartar).`);
+    setNota(await notaCodigo(codigo.trim()));
   }
+
+  // El código de la liga se revisa solo al abrir.
+  useEffect(() => {
+    if (!props.codigoInicial || props.sinSesion) return;
+    let vivo = true;
+    void notaCodigo(props.codigoInicial).then((n) => { if (vivo) setNota(n); });
+    return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al abrir
+  }, []);
 
   function apartar() {
     setError("");
