@@ -252,9 +252,9 @@ export function boletosSubtabs(a: PanelAccessData, pid: string): SubTab[] {
   ].filter((t) => t.show).map(({ id, label, path }) => ({ id, label, path }));
 }
 
-// 0173: Ventas en 10 secciones, en el orden en que se trabaja la venta. Ninguna página de antes se pierde: todas
-// quedan dentro de alguna sección (Taquilla y Venta física en Órdenes; Funciones, Zonas, Beneficios, Preventa y
-// Descuentos en Configuración; Hoy, Puerta y Entregas en Acceso). Las rutas no cambian.
+// 0173: Ventas en 11 secciones (Descuentos aparte desde 0201), en el orden en que se trabaja la venta. Ninguna página de antes se pierde: todas
+// quedan dentro de alguna sección (Taquilla y Venta física en Órdenes; Funciones, Zonas, Beneficios y Preventa en
+// Configuración; Hoy, Puerta y Entregas en Acceso). Las rutas no cambian.
 const SECCIONES_BOLETOS: { id: string; label: string; items: string[] }[] = [
   { id: "v-resumen", label: "Resumen", items: ["resumen-venta"] },
   { id: "v-ordenes", label: "Órdenes", items: ["boletos", "taquilla", "venta-fisica"] },
@@ -263,16 +263,18 @@ const SECCIONES_BOLETOS: { id: string; label: string; items: string[] }[] = [
   { id: "v-vendedores", label: "Vendedores y códigos", items: ["vendedores"] },
   { id: "v-instituciones", label: "Instituciones y grupos", items: ["instituciones"] },
   { id: "v-cortesias", label: "Cortesías", items: ["cortesias"] },
+  // Descuentos (códigos y promos) con su propia sección para encontrarlos rápido (antes en Configuración).
+  { id: "v-descuentos", label: "Descuentos", items: ["descuentos"] },
   { id: "v-dinero", label: "Dinero y conciliación", items: ["dinero", "corte"] },
   { id: "v-acceso", label: "Acceso el día de la función", items: ["hoy", "puerta", "vip", "entregas"] },
-  { id: "v-config", label: "Configuración", items: ["plan", "paquetes", "mensajes", "funciones", "mapa", "beneficios", "preventa", "descuentos"] },
+  { id: "v-config", label: "Configuración", items: ["plan", "paquetes", "mensajes", "funciones", "mapa", "beneficios", "preventa"] },
 ];
 const ETIQUETA_BOLETOS: Record<string, string> = {
   funciones: "Funciones y horarios", mapa: "Zonas y mapa", boletos: "Órdenes", preventa: "Preventa privada", vendedores: "Vendedores y códigos",
   instituciones: "Instituciones y grupos",
 };
 
-/** Páginas de Ventas que veo agrupadas en sus 10 secciones (solo las que tienen algo). */
+/** Páginas de Ventas que veo agrupadas en sus 11 secciones (solo las que tienen algo). */
 export function boletosSecciones(a: PanelAccessData, pid: string, conPuerta: boolean): SubTab[] {
   const paginas = new Map(boletosSubtabs(a, pid).map((t) => [t.id, { ...t, label: ETIQUETA_BOLETOS[t.id] ?? t.label }]));
   // "Hoy" junta el día de función para quien lo coordina; quien solo escanea entra directo a Puerta.
