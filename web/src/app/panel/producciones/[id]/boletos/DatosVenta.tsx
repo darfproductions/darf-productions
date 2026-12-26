@@ -38,7 +38,26 @@ export function EtiquetasVenta({ v, l }: { v: OrdenVenta | undefined; l: ListasV
   );
 }
 
-// Datos de la venta de una orden (0173): canal, vendedor, institución, nota, fecha límite, paquete, comprobante,
+/** 0201: alias y nota de la orden, plegados. Solo los ve el equipo; si están vacíos no se muestra nada en la orden. */
+export function AliasNota({ pid, o, v }: { pid: string; o: SaleOrder; v: OrdenVenta | undefined }) {
+  const tiene = !!(o.alias || v?.nota);
+  return (
+    <details>
+      <summary className={`${resumenBtn} w-fit`}>{tiene ? "Editar alias o nota" : "Agregar alias o nota"}</summary>
+      <div className={panel}>
+        <ActionForm action={datosOrden} hidden={{ pid, order: o.id }} submit="Guardar" submitClass={chico}>
+          <div className="grid gap-2">
+            <label className={etiqueta}>Alias (cómo la conocen)<input name="alias" maxLength={60} defaultValue={o.alias ?? ""} className={campo} placeholder="Ej. Tía de Sofi, Maestra Rosa" /></label>
+            <label className={etiqueta}>Nota<textarea name="nota_venta" maxLength={500} rows={2} defaultValue={v?.nota ?? ""} className={campo} placeholder="Ej. plazo de pago extendido hasta el viernes" /></label>
+            <p className="text-[11px] text-texto-3">Solo lo ve el equipo en el panel. Déjalos vacíos para quitarlos.</p>
+          </div>
+        </ActionForm>
+      </div>
+    </details>
+  );
+}
+
+// Datos de la venta de una orden (0173): canal, vendedor, institución, fecha límite, paquete, comprobante,
 // cambiar de función, cambiar un lugar y precio especial. Todo queda en la bitácora.
 export function DatosVenta({ pid, o, v, l }: { pid: string; o: SaleOrder; v: OrdenVenta | undefined; l: ListasVenta }) {
   if (!v || o.status === "rechazado") return null;
@@ -73,7 +92,6 @@ export function DatosVenta({ pid, o, v, l }: { pid: string; o: SaleOrder; v: Ord
             {o.status === "pendiente" && (
               <label className={etiqueta}>Fecha límite de pago<input type="date" name="limite_pago" defaultValue={v.limite ?? ""} className={campo} /></label>
             )}
-            <label className={`${etiqueta} sm:col-span-2`}>Nota<input name="nota_venta" maxLength={500} defaultValue={v.nota ?? ""} className={campo} placeholder="Ej. paga la maestra Rosa el viernes" /></label>
           </div>
         </ActionForm>
 

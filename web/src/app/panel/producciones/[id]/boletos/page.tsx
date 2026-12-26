@@ -23,7 +23,7 @@ import { Icono } from "@/components/Icono";
 import { codigoOrden, PREFIJO_ORDEN, restoCodigo } from "@/lib/codigo-orden";
 import { instituciones as listaInstituciones, ordenesVenta, planVenta, vendedoresAvance } from "@/lib/ventas-plan";
 import { nombresCortos } from "@/lib/ventas-plan-rules";
-import { DatosVenta, EtiquetasVenta, type ListasVenta } from "./DatosVenta";
+import { AliasNota, DatosVenta, EtiquetasVenta, type ListasVenta } from "./DatosVenta";
 import { SelectorFuncion } from "@/components/ventas/comun";
 
 export const metadata: Metadata = { title: "Ventas y órdenes" };
@@ -131,7 +131,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
         <form className="mt-3 flex flex-wrap gap-2 px-5" role="search">
           {funcion && <input type="hidden" name="funcion" value={funcion} />}
           {estado && <input type="hidden" name="estado" value={estado} />}
-          <input name="q" defaultValue={buscar} aria-label="Buscar por nombre o teléfono" placeholder="Buscar por nombre o teléfono" className="min-w-0 flex-1 rounded-lg bg-sala px-3 py-2 text-sm sm:max-w-xs" />
+          <input name="q" defaultValue={buscar} aria-label="Buscar por nombre, alias o teléfono" placeholder="Buscar por nombre, alias o teléfono" className="min-w-0 flex-1 rounded-lg bg-sala px-3 py-2 text-sm sm:max-w-xs" />
           <button className="rounded-full border border-linea-2 px-4 py-2 text-xs font-bold hover:border-white/50">Buscar</button>
           {buscar && <Link href={q("q", "")} className="self-center text-xs font-bold text-violeta-claro">Quitar búsqueda</Link>}
         </form>
@@ -156,7 +156,7 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
                     {o.status === "pendiente" && tiempoRestante(o.expires_at ?? null) && <span className="ml-1 text-xs text-aviso">vence en {tiempoRestante(o.expires_at ?? null)}</span>}
                     {o.status === "pendiente" && !o.expires_at && <span className="ml-1 text-xs text-texto-3">sin vencimiento</span>}
                   </p>
-                  <p className="text-sm text-texto-2">{o.buyer_nombre} · <a href={`tel:${o.buyer_telefono}`} className="underline">{o.buyer_telefono}</a></p>
+                  <p className="text-sm text-texto-2">{o.alias && <span className="mr-1 rounded-full bg-violeta-claro/15 px-2 py-0.5 text-xs font-bold text-violeta-claro">{o.alias}</span>}{o.buyer_nombre} · <a href={`tel:${o.buyer_telefono}`} className="underline">{o.buyer_telefono}</a></p>
                   <p className="text-xs text-texto-3"><span>{nombreFuncion.get(o.performance_id)}</span> · pidió {fecha(o.created_at)}</p>
                   {(o.approved_by || o.created_by_staff_id) && o.status === "aprobado" && (
                     <p className="text-xs text-texto-3">
@@ -186,7 +186,12 @@ export default async function SalesPage({ params, searchParams }: PageProps<"/pa
                 </p>
               )}
               <EtiquetasVenta v={ventaDe.get(o.id)} l={listas} />
-              {operar && <DatosVenta pid={id} o={o} v={ventaDe.get(o.id)} l={listas} />}
+              {operar && o.status !== "rechazado" && (
+                <div className="flex flex-wrap items-start gap-2">
+                  <AliasNota pid={id} o={o} v={ventaDe.get(o.id)} />
+                  <DatosVenta pid={id} o={o} v={ventaDe.get(o.id)} l={listas} />
+                </div>
+              )}
               {operar && <OrderActions pid={id} o={o} obra={obra} funcion={nombreFuncion.get(o.performance_id) ?? ""} limite={o.status === "pendiente" && o.expires_at ? limiteTexto(o.expires_at) : null} ligaCuenta={ligaCuenta} puertas={puertasDe.get(o.performance_id) ?? null} comprobante={!!ventaDe.get(o.id)?.comprobante} />}
             </li>
           ))}

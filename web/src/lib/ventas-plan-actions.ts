@@ -167,7 +167,7 @@ export async function canjearPremio(_p: PlanState, f: FormData): Promise<PlanSta
 export async function datosOrden(_p: PlanState, f: FormData): Promise<PlanState> {
   const pid = pidDe(f);
   const p: Record<string, string> = {};
-  for (const k of ["canal_id", "institucion_id", "seller_id", "nota_venta", "limite_pago", "cuenta_deposito"]) {
+  for (const k of ["canal_id", "institucion_id", "seller_id", "nota_venta", "alias", "limite_pago", "cuenta_deposito"]) {
     if (f.has(k)) p[k] = String(f.get(k) ?? "").trim();
   }
   const { error } = await (await createClient()).rpc("orden_datos_venta", { p_order: String(f.get("order")), p });
