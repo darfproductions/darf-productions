@@ -84,7 +84,7 @@ export async function listOrders(pid: string, opts: { funcion?: string; estado?:
   const consulta = () => {
     let q = supabase
       .from("orders")
-      .select("id, order_code, performance_id, status, buyer_nombre, buyer_telefono, total, discount_codigo, discount_amount, created_at, created_by_staff_id, expires_at, vencida_at, motivo, metodo_pago, referencia, approved_by, rejected_by, cancelada_por_comprador_at, tickets(id, is_active, checked_in_at, cancel_motivo, cancelled_by, seats(seat_label), price_categories(nombre))")
+      .select("id, order_code, performance_id, status, buyer_nombre, buyer_telefono, total, discount_codigo, discount_amount, created_at, created_by_staff_id, expires_at, vencida_at, motivo, metodo_pago, referencia, approved_by, rejected_by, cancelada_por_comprador_at, alias, tickets(id, is_active, checked_in_at, cancel_motivo, cancelled_by, seats(seat_label), price_categories(nombre))")
       .in("performance_id", opts.funcion ? [opts.funcion] : perfIds)
       .order("created_at", { ascending: false })
       .order("id");
@@ -92,9 +92,9 @@ export async function listOrders(pid: string, opts: { funcion?: string; estado?:
     // Código completo (DARF- y 6 más): exacto; si escribieron solo una parte, las que empiezan así.
     if (opts.codigo) q = opts.codigo.length >= 11 ? q.eq("order_code", opts.codigo) : q.ilike("order_code", `${opts.codigo}%`);
     if (opts.buscar) {
-      // Nombre (cualquier parte) o teléfono (al menos 4 dígitos, sin espacios ni guiones).
+      // Nombre o alias (cualquier parte) o teléfono (al menos 4 dígitos, sin espacios ni guiones).
       const digitos = opts.buscar.replace(/\D/g, "");
-      q = q.or([`buyer_nombre.ilike.*${opts.buscar}*`, ...(digitos.length >= 4 ? [`buyer_telefono.ilike.*${digitos}*`] : [])].join(","));
+      q = q.or([`buyer_nombre.ilike.*${opts.buscar}*`, `alias.ilike.*${opts.buscar}*`, ...(digitos.length >= 4 ? [`buyer_telefono.ilike.*${digitos}*`] : [])].join(","));
     }
     return q;
   };

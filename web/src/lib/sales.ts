@@ -23,6 +23,8 @@ export type SaleOrder = {
   approved_by?: string | null;
   rejected_by?: string | null;
   cancelada_por_comprador_at?: string | null;
+  /** 0201: cómo la conoce el equipo ("Tía de Sofi"); solo se ve en el panel. */
+  alias?: string | null;
   tickets: SaleTicket[];
 };
 

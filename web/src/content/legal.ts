@@ -6,7 +6,7 @@ export const LEGAL_EMPRESA = {
   nombre: "DARF Productions",
   domicilio: "Av. Villas del Mesón 56, Fracc. Villas del Mesón, Juriquilla, 76226 Santiago de Querétaro, Qro., México",
   correo: "contact@darfproductions.com",
-  actualizado: "17 de diciembre de 2026",
+  actualizado: "26 de diciembre de 2026",
 };
 
 export type LegalSeccion = { titulo: string; parrafos: string[] };
@@ -82,7 +82,7 @@ export const TERMINOS: LegalDoc = {
       "Cada boleto entra una sola vez y solo a su función. Presenta tu QR en el celular o impreso. Llega con tiempo: el acceso puede cerrarse al empezar la función.",
     ] },
     { titulo: "Cambios en las funciones", parrafos: [
-      "Si una función se cambia o se cancela, te avisaremos por los datos de tu cuenta y te ofreceremos opciones según la Política de cambios y reembolsos. Si cancelamos un boleto u orden, verás el motivo en Mi cuenta.",
+      "Si una función se cambia, se aplaza o se cancela, te avisaremos por los datos de tu cuenta y te ofreceremos opciones según la Política de cambios y reembolsos. Si cancelamos un boleto u orden, verás el motivo en Mi cuenta.",
     ] },
     { titulo: "Audiciones y elenco", parrafos: [
       "Inscribirte a una audición no garantiza un papel. Las ofertas de papel llegan a Mi cuenta y se aceptan o rechazan ahí. Participar en un elenco o taller implica seguir su reglamento.",
@@ -97,14 +97,15 @@ export const TERMINOS: LegalDoc = {
 export const REEMBOLSOS: LegalDoc = {
   slug: "reembolsos",
   titulo: "Cambios y reembolsos",
-  resumen: "Qué pasa si no puedes ir, si se cambia una función o si se cancela.",
+  resumen: "Qué pasa si no puedes ir o si una función se cambia, se aplaza o se cancela.",
   secciones: [
     { titulo: "Si no puedes asistir", parrafos: [
       "Si todavía no pagas, cancela tu apartado en Mi cuenta y no pasa nada.",
-      "Si ya pagaste, escríbenos por WhatsApp o desde Contacto con tu código de orden, de preferencia al menos 48 horas antes de la función. Según la disponibilidad te ofreceremos cambiar a otra función; los reembolsos de boletos pagados se revisan caso por caso y no aplican el día de la función ni después.",
+      "Si ya pagaste, escríbenos por WhatsApp o desde Contacto con tu código de orden. Las solicitudes de reembolso de boletos pagados se revisan caso por caso y solo si nos escribes al menos 30 días antes de la función.",
+      "Con menos de 30 días para la función no hay reembolso; según la disponibilidad, te ofreceremos cambiar tus boletos a otra función.",
     ] },
-    { titulo: "Si DARF cambia o cancela una función", parrafos: [
-      "Te ofreceremos cambiar tus boletos a otra función disponible o, si no te funciona, el reembolso completo de lo que pagaste, por el mismo medio de pago, en un máximo de 10 días hábiles.",
+    { titulo: "Si DARF cancela, aplaza o cambia una función", parrafos: [
+      "Te ofreceremos cambiar tus boletos a otra función disponible o, si no te funciona, el reembolso completo de lo que pagaste, por el mismo medio de pago, en un máximo de 30 días calendario.",
     ] },
     { titulo: "Eventos con costo", parrafos: [
       "Si DARF cancela un evento que pagaste, te reembolsamos lo que pagaste. Si no puedes ir a un evento ya pagado, escríbenos antes del evento.",
