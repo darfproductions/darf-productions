@@ -66,7 +66,7 @@ export default async function Solicitudes({ params, searchParams }: PageProps<"/
             <li key={r.id} className="min-w-0">
               <RequestCard r={r} url={r.archivo_path ? urls.get(r.archivo_path) : undefined} persona={nombre.get(r.user_id) ?? "Integrante"}>
                 {verFicha && <Link href={`/panel/producciones/${id}/expedientes/${r.user_id}`} className="self-start text-xs font-bold text-violeta-claro">Ver su ficha <Icono nombre="flecha-der" /></Link>}
-                {r.estado === "pendiente" && <ReviewForm pid={id} id={r.id} tipo={r.tipo} monto={r.monto} conDoc={!!r.doc_type_id} />}
+                {r.estado === "pendiente" && <ReviewForm pid={id} id={r.id} tipo={r.tipo} monto={r.monto} conDoc={!!r.doc_type_id} queAprueba={r.concepto === "extra" ? `Al aprobar, el pago se registra en ${r.cobro ?? "el cobro"} con este monto y le llega su recibo.` : undefined} />}
               </RequestCard>
             </li>
           ))}

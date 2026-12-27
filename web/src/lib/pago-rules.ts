@@ -8,14 +8,20 @@ export const METODOS: Record<string, string> = { efectivo: "Efectivo", transfere
 /** Recibo tal como lo devuelve payment_receipt (0079). */
 export type Recibo = {
   id: string; folio: string; production_id: string; obra: string; user_id: string; nombre: string;
-  concepto: "mensualidad" | "inscripcion"; periodo: string; monto: number; metodo: string; nota: string | null;
+  concepto: "mensualidad" | "inscripcion" | "extra"; periodo: string; monto: number; metodo: string; nota: string | null;
   registrado_at: string; registrado_por: string | null; anulado_at: string | null; motivo_anulacion: string | null;
   telefono: string | null;
+  /** 0202: en un cobro extra, su concepto ("Vestuario"). */
+  cobro?: string | null;
 };
 
-/** "Inscripción" o "Mensualidad de marzo de 2027". */
-export function conceptoPago(p: { concepto?: string; periodo: string }): string {
-  return p.concepto === "inscripcion" ? "Inscripción" : `Mensualidad de ${mesNombre(p.periodo)}`;
+/** 0202: los conceptos de cuota (mensualidades e inscripción). Los cobros extra ('extra') no cuentan en adeudos ni recaudación de cuotas. */
+export const CONCEPTOS_CUOTA = ["mensualidad", "inscripcion"];
+
+/** "Inscripción", "Mensualidad de marzo de 2027" o, en un cobro extra (0202), su concepto ("Vestuario"). */
+export function conceptoPago(p: { concepto?: string; periodo: string | null; cobro?: string | null }): string {
+  if (p.concepto === "extra") return p.cobro || "Cobro extra";
+  return p.concepto === "inscripcion" ? "Inscripción" : `Mensualidad de ${p.periodo ? mesNombre(p.periodo) : ""}`.trim();
 }
 
 /** Los primeros 10 minutos se puede borrar (error al capturar); después solo anular. */

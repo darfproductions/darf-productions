@@ -211,7 +211,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(sec("resumen")).toEqual([["", ["Resumen", "Ficha de la producción"]]]);
     expect(sec("gente")).toEqual([
       ["Elenco", ["Elenco y equipos"]],
-      ["Integrantes", ["Expedientes", "Cuotas y recaudación", "Adeudos", "Solicitudes", "Evaluaciones"]],
+      ["Integrantes", ["Expedientes", "Cuotas y recaudación", "Adeudos", "Cobros extra", "Solicitudes", "Evaluaciones"]],
       ["Equipo", ["Notas y juntas", "Tareas", "Permisos"]],
     ]);
     expect(sec("ensayos")).toEqual([["", ["Ensayos", "Avisos al elenco", "Materiales", "Preguntas"]]]);
@@ -257,7 +257,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     const g = productionGroups(directorG, "showman", false, { tipo: "escuela", con_boleteria: false });
     expect(g.map((x) => x.id)).toEqual(["resumen", "gente", "ensayos", "audiciones", "publico", "mas"]);
     expect(g.find((x) => x.id === "gente")!.tabs.map((t) => [t.label, t.items?.map((i) => i.id)])).toEqual([
-      ["Elenco", ["elenco"]], ["Integrantes", ["expedientes", "solicitudes", "evaluaciones"]], ["Equipo", ["equipo", "tareas", "permisos"]],
+      ["Elenco", ["elenco"]], ["Integrantes", ["expedientes", "cobros", "solicitudes", "evaluaciones"]], ["Equipo", ["equipo", "tareas", "permisos"]],
     ]);
     expect(g.find((x) => x.id === "publico")!.tabs.map((t) => t.label)).toEqual(["Página", "Promoción"]);
     const mas = g.find((x) => x.id === "mas")!;

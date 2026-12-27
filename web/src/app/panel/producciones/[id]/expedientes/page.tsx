@@ -15,6 +15,7 @@ import { addBasicDocs, addDocType, removeDocType, saveDiscipline } from "./actio
 import { AjustesSeccion } from "@/components/panel/AjustesSeccion";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 import { Icono } from "@/components/Icono";
+import { CONCEPTOS_CUOTA } from "@/lib/pago-rules";
 
 export const metadata: Metadata = { title: "Expedientes" };
 
@@ -51,7 +52,7 @@ export default async function Expedientes({ params, searchParams }: PageProps<"/
     supabase.from("member_doc_types").select("id, nombre, solo_menores, obligatorio, aplica, grupo, personas, descripcion").eq("production_id", id).order("orden"),
     verExp ? supabase.from("member_docs").select("user_id, doc_type_id, archivo_path, subido_at, entregado_at").eq("production_id", id) : Promise.resolve({ data: [] }),
     supabase.from("production_fees").select("monto, desde, hasta, dia_limite, cobrar, inscripcion, vence_sabado").eq("production_id", id).maybeSingle(),
-    verCuotas ? todasLasFilas((a, b) => supabase.from("member_payments").select("user_id, periodo, monto, concepto, registrado_at, anulado_at").eq("production_id", id).order("id").range(a, b)) : Promise.resolve({ data: [] }),
+    verCuotas ? todasLasFilas((a, b) => supabase.from("member_payments").select("user_id, periodo, monto, concepto, registrado_at, anulado_at").eq("production_id", id).in("concepto", CONCEPTOS_CUOTA).order("id").range(a, b)) : Promise.resolve({ data: [] }),
     verCuotas ? supabase.from("member_fee_terms").select("user_id, beca, cuota_especial, sin_inscripcion").eq("production_id", id) : Promise.resolve({ data: [] }),
     verDisc || verCuotas ? supabase.rpc("discipline_summary", { pid: id }) : Promise.resolve({ data: [] }),
     supabase.from("production_discipline").select("*").eq("production_id", id).maybeSingle(),

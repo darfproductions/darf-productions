@@ -15,10 +15,10 @@ const QUE_PASA: Record<string, string> = {
 };
 
 // Aprobar o rechazar (con respuesta) una solicitud pendiente.
-export function ReviewForm({ pid, id, tipo, monto, conDoc }: { pid: string; id: string; tipo: string; monto: number | null; conDoc: boolean }) {
+export function ReviewForm({ pid, id, tipo, monto, conDoc, queAprueba }: { pid: string; id: string; tipo: string; monto: number | null; conDoc: boolean; queAprueba?: string }) {
   const [state, run, pending] = useActionState<ReviewState, FormData>(reviewRequest, null);
   if (state?.ok) return <p role="status" className="font-bold text-exito"><Icono nombre="check" /> {state.message}</p>;
-  const nota = tipo === "documento" && !conDoc ? "Es un documento fuera de la lista: al aprobar solo queda registrado." : QUE_PASA[tipo];
+  const nota = queAprueba ?? (tipo === "documento" && !conDoc ? "Es un documento fuera de la lista: al aprobar solo queda registrado." : QUE_PASA[tipo]);
   return (
     <FormSinBorrar action={run} limpiarCon={state} className="mt-1 flex flex-col gap-2 border-t border-linea pt-3">
       <input type="hidden" name="pid" value={pid} />

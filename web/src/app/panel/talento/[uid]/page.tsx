@@ -217,7 +217,7 @@ export default async function TalentPage({ params, searchParams }: PageProps<"/p
               <ul className="flex flex-col divide-y divide-linea rounded-xl bg-sala text-sm">
                 {g.items.map((p) => (
                   <li key={p.id} className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 ${p.anulado_at ? "opacity-60" : ""}`}>
-                    <span><span className="font-mono text-xs text-texto-3">{p.folio}</span> <b className={p.anulado_at ? "line-through" : ""}>{p.concepto === "inscripcion" ? "Inscripción" : p.periodo ? mayus(mesNombre(p.periodo)) : "Mensualidad"}</b> · {METODOS[p.metodo] ?? p.metodo}{p.anulado_at ? " · anulado" : ""}</span>
+                    <span><span className="font-mono text-xs text-texto-3">{p.folio}</span> <b className={p.anulado_at ? "line-through" : ""}>{p.concepto === "extra" ? "Cobro extra" : p.concepto === "inscripcion" ? "Inscripción" : p.periodo ? mayus(mesNombre(p.periodo)) : "Mensualidad"}</b> · {METODOS[p.metodo] ?? p.metodo}{p.anulado_at ? " · anulado" : ""}</span>
                     <span>{pesos(Number(p.monto))} <span className="text-xs text-texto-3">· {fecha(p.registrado_at)}</span></span>
                   </li>
                 ))}

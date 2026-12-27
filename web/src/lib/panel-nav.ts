@@ -182,7 +182,7 @@ const GRUPOS: { id: GrupoObra; label: string; secciones: { id: string; label: st
   { id: "resumen", label: "Resumen", secciones: [{ id: "sec-resumen", label: "", items: ["resumen", "ficha"] }] },
   { id: "gente", label: "Equipo y elenco", secciones: [
     { id: "sec-elenco", label: "Elenco", items: ["elenco"] },
-    { id: "sec-integrantes", label: "Integrantes", items: ["expedientes", "cuotas", "adeudos", "solicitudes", "evaluaciones"] },
+    { id: "sec-integrantes", label: "Integrantes", items: ["expedientes", "cuotas", "adeudos", "cobros", "solicitudes", "evaluaciones"] },
     { id: "sec-equipo", label: "Equipo", items: ["equipo", "tareas", "permisos"] },
   ] },
   { id: "ensayos", label: "Ensayos", secciones: [{ id: "sec-ensayos", label: "", items: ["ensayos", "comunicados", "materiales", "preguntas"] }] },
@@ -207,6 +207,8 @@ function paginasObra(a: PanelAccessData, pid: string, mias: Map<string, Tab>): M
   const cobra = mias.has("expedientes") && can(a, pid, "mensualidades.gestionar");
   extra("cuotas", "Cuotas y recaudación", "expedientes/cuotas", cobra);
   extra("adeudos", "Adeudos", "expedientes/adeudos", cobra);
+  // 0202: cobros aparte de la mensualidad (vestuario, fotos, viaje…); aplican en cualquier tipo de obra con elenco.
+  extra("cobros", "Cobros extra", "expedientes/cobros", cobra);
   const edita = mias.has("pagina") && can(a, pid, "obra.editar");
   extra("contenido", "Textos", "pagina/contenido", edita);
   extra("imagen", "Imágenes", "pagina/imagen", edita);
