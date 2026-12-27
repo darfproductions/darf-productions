@@ -139,9 +139,11 @@ export async function subirExpediente(pid: string, uid: string, prefijo: string,
 }
 
 /** 0191 "Ya pagué": avisa un pago de mensualidad o inscripción (efectivo sin archivo; transferencia con comprobante). */
-export async function yaPague(pid: string, p: { concepto: "mensualidad" | "inscripcion"; periodo: string | null; monto: number; metodo: "efectivo" | "transferencia"; fecha: string; archivo: string | null; nota: string | null }) {
+export async function yaPague(pid: string, p: { concepto: "mensualidad" | "inscripcion" | "extra"; periodo: string | null; monto: number; metodo: "efectivo" | "transferencia"; fecha: string; archivo: string | null; nota: string | null; cobro?: string | null }) {
+  // p_cobro solo va en cobros extra (0202): así la llamada de siempre sigue sirviendo aunque la base no lo tenga todavía.
   const { error } = await supabase.rpc("pago_ya_pague", {
     pid, p_concepto: p.concepto, p_periodo: p.periodo, p_monto: p.monto, p_metodo: p.metodo, p_fecha: p.fecha, p_archivo: p.archivo, p_nota: p.nota,
+    ...(p.cobro ? { p_cobro: p.cobro } : {}),
   });
   if (error) throw new Error(error.message);
 }

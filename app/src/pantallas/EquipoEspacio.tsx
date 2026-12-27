@@ -253,7 +253,7 @@ export function SolicitudCard({ r, persona, ocupado, revisar }: { r: MemberReque
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <b style={{ fontSize: 15 }}>{persona}</b>
-          <span className="suave" style={{ fontSize: 13 }}>{resumenSolicitud(r, mesNombre)}</span>
+          <span className="suave" style={{ fontSize: 13 }}>{r.tipo === "pago" && (r.concepto as string | null) === "extra" ? `Ya pagué: ${(r as { cobro_concepto?: string }).cobro_concepto ?? "otro pago"}` : resumenSolicitud(r, mesNombre)}</span>
         </span>
         <span className="pildora" style={{ background: TONO[r.estado].fondo, color: TONO[r.estado].texto }}>{ESTADO_SOLICITUD[r.estado].label}</span>
       </div>

@@ -124,6 +124,20 @@ export function EquipoHoy() {
           </section>
         )}
 
+        {datos && acceso && datos.obras.some((o) => can(acceso, o.id, "mensualidades.gestionar")) && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <h2 className="titulo-seccion">Cobros</h2>
+            <div className="grupo">
+              {datos.obras.filter((o) => can(acceso, o.id, "mensualidades.gestionar")).map((o) => (
+                <Link key={o.id} to={`/equipo/cobros/${o.id}`} className="fila">
+                  <span className="crece">{o.nombre}<span className="suave" style={{ display: "block", fontSize: 12 }}>Vestuario, fotos y otros pagos</span></span>
+                  <Icono nombre="derecha" tamano={16} />
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {datos && acceso && (acceso.isDirector || datos.obras.some((o) => ["expedientes.ver", "ensayos.gestionar", "elenco.gestionar"].some((x) => can(acceso, o.id, x)))) && (
           <div className="grupo">
             <Link to="/equipo/atencion" className="fila">

@@ -17,6 +17,8 @@ import { ajustar, mezclar, textoSobre } from "~/lib/tema";
 import { nombreDe, useSesion } from "~/lib/sesion";
 import { useCarga } from "~/lib/usar";
 import { miBoleto } from "~/lib/widgets";
+import { misPendientes, resumenPendientes } from "~/lib/cobros";
+import { pesos } from "@/lib/member-rules";
 import { textoVenta } from "~/lib/venta-texto";
 
 // Inicio (diseño "Escenario vivo"): portada a pantalla completa que se desliza entre las obras en cartelera y viste
@@ -57,6 +59,9 @@ export function Inicio() {
       .eq("estado", "abierta").eq("visibilidad", "publica").eq("permanente", false).order("created_at", { ascending: false }).limit(5);
     return ((data ?? []) as unknown as { id: string; titulo: string; estado: string; inscripcion_cierra: string | null; productions: { nombre: string } | null }[]).filter((a) => inscripcionAbierta(a));
   }, []);
+  // Mensualidades, inscripción y cobros extra pendientes de todas tus obras (0202). Sin la función, no se muestra.
+  const { datos: pendientes } = useCarga(() => (uid ? misPendientes() : Promise.resolve([])), [uid]);
+  const debe = resumenPendientes(pendientes ?? []);
   const sinLeer = noLeidas ?? 0;
   const { visible: academy } = useAcademy();
   const [activa, setActiva] = useState(0);
@@ -160,6 +165,18 @@ export function Inicio() {
           <p className="aviso" role="status" style={{ margin: 0 }}>Tu cuenta se eliminó. Gracias por haber sido parte de DARF.</p>
         )}
         {error && <p className="aviso error" style={{ margin: 0 }}>No pudimos cargar la cartelera. Revisa tu conexión e intenta de nuevo.</p>}
+
+        {debe && (
+          <Link to={debe.ruta} className="tarjeta presionable" style={{ borderRadius: 22, padding: 16, display: "flex", alignItems: "center", gap: 14, color: "var(--texto)", border: "1px solid rgba(229,68,90,0.45)", background: "linear-gradient(180deg, rgba(229,68,90,0.16), var(--tarjeta))" }}>
+            <span className="ico-color" style={{ width: 44, height: 44, borderRadius: 14, background: "var(--acento)" }}><Icono nombre="wallet" tamano={22} /></span>
+            <span style={{ flex: 1, display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+              <span style={{ fontSize: 12, opacity: 0.75 }}>{debe.n === 1 ? "Tienes un pago pendiente" : `Tienes ${debe.n} pagos pendientes`}</span>
+              <span style={{ fontSize: 20, fontWeight: 900 }}>{pesos(debe.total)}</span>
+              <span style={{ fontSize: 12, opacity: 0.75 }}>{debe.vencido ? "Tienes un pago vencido" : debe.vence ? `El próximo vence el ${new Date(`${debe.vence.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "America/Mexico_City" })}` : "Págalo en Mis pagos"}</span>
+            </span>
+            <span className="boton acento" style={{ minHeight: 36, padding: "0 16px", fontSize: 12 }}>Pagar</span>
+          </Link>
+        )}
 
         {boleto && (
           <Link to="/boletos" className="presionable" style={{ borderRadius: 24, padding: 14, display: "flex", alignItems: "center", gap: 14, color: textoTarjeta, background: dia ? "rgba(255,255,255,0.55)" : `color-mix(in srgb, ${fondo} 22%, rgba(255,255,255,0.08))`, backdropFilter: "blur(24px) saturate(1.6)", WebkitBackdropFilter: "blur(24px) saturate(1.6)", border: `1px solid ${dia ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.16)"}`, boxShadow: dia ? "0 10px 28px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.9)" : "0 16px 36px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.18)", transition: "background 0.6s ease" }}>

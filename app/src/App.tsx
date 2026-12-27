@@ -1,3 +1,4 @@
+import { CobrosObra } from "~/pantallas/CobrosObra";
 import { useEffect, useRef } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import { App as AppNativa } from "@capacitor/app";
@@ -204,6 +205,8 @@ function Marco() {
         <Route path="/equipo/vip/:pid" element={<ListaVip />} />
         <Route path="/equipo/entregas/:pid" element={<Entregas />} />
         <Route path="/equipo/pagos" element={<PagosEquipo />} />
+        <Route path="/equipo/cobros/:pid" element={<CobrosObra />} />
+        <Route path="/equipo/cobros/:pid/:cid" element={<CobrosObra />} />
         <Route path="/equipo/atencion" element={<Atencion />} />
         <Route path="/equipo/atencion/:pid" element={<Atencion />} />
         <Route path="/equipo/eventos" element={<EventosEquipo />} />

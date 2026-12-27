@@ -25,6 +25,7 @@ import { nombreDe, useSesion } from "~/lib/sesion";
 import { abrir, useCarga } from "~/lib/usar";
 import { Fila, Titulo } from "~/pantallas/Cuenta";
 import { Aviso, Hoja, Vacio } from "~/pantallas/ListasFuncion";
+import { ESTADO_COBRO, faltaCobro, misCobros, puedeYaPague, type MetodoCobro, type MiCobro } from "~/lib/cobros";
 
 // Pestaña "Mi obra": el portal del integrante (elenco, taller, equipo de una obra) dentro de la app.
 // /mi-obra/:pid muestra Hoy (lo que sigue, con Voy / Voy tarde / No puedo ir), los avisos y los atajos;
@@ -36,7 +37,7 @@ const TITULOS: Record<Ver, string> = {
   pedir: "Pedir o avisar", obra: "La obra", avisos: "Avisos", evaluaciones: "Mis evaluaciones",
 };
 type Forma = { tipo: "falta" | "llegada"; rid: string } | { tipo: "documento" | "pago" | "otro" } | { tipo: "mensaje"; para: string; nombre: string }
-  | { tipo: "ya_pague"; concepto: "mensualidad" | "inscripcion"; periodo: string | null; monto: number; que: string };
+  | { tipo: "ya_pague"; concepto: "mensualidad" | "inscripcion" | "extra"; periodo: string | null; monto: number; que: string; cobro?: string; metodos?: MetodoCobro[] };
 
 const TONOS = {
   verde: { fondo: "rgba(34,197,94,0.15)", texto: "#4ade80" },
@@ -52,6 +53,7 @@ const TONO_SOL: Record<string, Tono> = { pendiente: "ambar", aprobada: "verde", 
 const TONO_ASIS = (e: string): Tono => (e === "presente" ? "verde" : e === "retardo" || e === "justificada" ? "ambar" : e === "falta" ? "rojo" : "gris");
 
 const fechaCorta = (iso: string) => new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", hour: "numeric", hourCycle: "h23", minute: "2-digit", timeZone: "America/Mexico_City" }).format(new Date(iso));
+const fechaLimite = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "long", timeZone: "America/Mexico_City" });
 const fechaDia = (iso: string) => new Date(iso.length === 10 ? `${iso}T12:00:00Z` : iso).toLocaleDateString("es-MX", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Mexico_City" });
 
 /** /mi-obra: si solo hay una obra, entra directo a su portal; si hay varias, las lista (LoMio). */
@@ -71,6 +73,8 @@ export function MiObra() {
   const uid = sesion?.user.id ?? null;
   const [vuelta, setVuelta] = useState(0);
   const { datos: d, cargando, error } = useCarga(() => (uid ? leerMiObra(pid, uid) : Promise.resolve(null)), [uid, pid, vuelta]);
+  const { datos: cobrosDatos } = useCarga(() => (uid ? misCobros(pid) : Promise.resolve([])), [uid, pid, vuelta]);
+  const cobros: MiCobro[] = cobrosDatos ?? [];
   const { datos: evals } = useCarga(() => (uid ? leerEvaluaciones(pid, uid).catch(() => []) : Promise.resolve([])), [uid, pid]);
   const [forma, setForma] = useState<Forma | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -83,6 +87,8 @@ export function MiObra() {
   };
 
   const c = useMemo(() => (d && uid ? calcular(d, uid) : null), [d, uid]);
+  const debeCobros = cobros.filter((x) => x.estado === "pendiente" || x.estado === "vencido").reduce((s, x) => s + faltaCobro(x), 0);
+  const conceptoDe = new Map(cobros.flatMap((x) => x.pagos.map((p) => [p.id, x.concepto] as const)));
   if (!cargandoSesion && !sesion) return <Navigate to="/acceso" replace />;
   const irA = (v: Ver | null) => setSp(v ? { ver: v } : {}, { replace: false });
   const { key } = useLocation();
@@ -186,7 +192,7 @@ export function MiObra() {
 
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
           <Atajo icono="documento" t="Mis documentos" s={c.falta.length ? (c.falta.length === 1 ? "Falta 1 cosa" : `Faltan ${c.falta.length} cosas`) : c.sem === "amarillo" ? "En revisión" : "Completo"} alerta={c.falta.length > 0} onClick={() => irA("documentos")} />
-          <Atajo icono="wallet" t="Mis pagos" s={!c.conPagos ? "Sin pagos" : c.debeHoy > 0 ? `${pesos(c.debeHoy)} pendiente` : "Al corriente"} alerta={c.conPagos && c.debeHoy > 0} onClick={() => irA("pagos")} />
+          <Atajo icono="wallet" t="Mis pagos" s={!c.conPagos && !cobros.length ? "Sin pagos" : (c.conPagos ? c.debeHoy : 0) + debeCobros > 0 ? `${pesos((c.conPagos ? c.debeHoy : 0) + debeCobros)} pendiente` : "Al corriente"} alerta={(c.conPagos && c.debeHoy > 0) || debeCobros > 0} onClick={() => irA("pagos")} />
           <Atajo icono="calendario" t="Ensayos" s={`${c.proximos.length} próximos`} onClick={() => irA("ensayos")} />
           {d.materiales.length > 0 && <Atajo icono="play" t="Materiales" s={`${d.materiales.length} ${d.materiales.length === 1 ? "archivo" : "archivos"}`} onClick={() => irA("materiales")} />}
           {c.activa && <Atajo icono="correo" t="Pedir o avisar" s={c.pendSol ? `${c.pendSol} por revisar` : "Faltas, documentos, pagos"} onClick={() => irA("pedir")} />}
@@ -262,12 +268,56 @@ export function MiObra() {
       </>
     );
   } else if (ver === "pagos") {
+  const recibosVista = () => (
+    <>
+        {c.recibos.length > 0 && <Titulo>Recibos</Titulo>}
+        {c.recibos.length > 0 && (
+          <div className="tarjeta" style={{ padding: "0 16px" }}>
+            {c.recibos.map((p) => (
+              <div key={p.id} style={{ minHeight: 56, padding: "8px 0", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--linea)" }}>
+                <span style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  <span style={{ fontWeight: 700, fontSize: 14 }}>{(p.concepto as string) === "extra" ? conceptoDe.get(p.id) ?? "Otro pago" : conceptoPago(p)}</span>
+                  <span className="suave" style={{ fontSize: 12 }}>{p.folio} · {METODOS[p.metodo] ?? p.metodo} · {fechaDia(p.fecha_pago ?? p.registrado_at)}</span>
+                </span>
+                <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                  <span style={{ fontWeight: 900 }}>{pesos(p.monto)}</span>
+                  <button className="liga" style={{ fontSize: 12, padding: 0 }} disabled={ocupado === p.id} onClick={() => pdf(p.id, () => bajarRecibo(p.id))}>{ocupado === p.id ? "Preparando…" : "Recibo PDF"}</button>
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+    </>
+  );
+
     const acciones = accionesYaPague(c.meses, d.solicitudes);
-    cuerpo = !c.conPagos ? <Vacio texto="Esta obra no tiene cuotas para ti." /> : (
+    const listaCobros = cobros.length > 0 && (
+      <>
+        <Titulo>Otros pagos</Titulo>
+        <div className="tarjeta" style={{ padding: "0 16px" }}>
+          {cobros.map((x) => (
+            <div key={x.id} style={{ minHeight: 56, padding: "8px 0", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--linea)" }}>
+              <span style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+                <span style={{ fontWeight: 700, fontSize: 14 }}>{x.concepto}</span>
+                <span className="suave" style={{ fontSize: 12 }}>
+                  {x.pagado > 0 && x.pagado < x.monto ? `${pesos(x.pagado)} de ${pesos(x.monto)}` : pesos(x.monto)}
+                  {x.fecha_limite && x.estado !== "pagado" && x.estado !== "perdonado" ? ` · vence el ${fechaLimite(x.fecha_limite)}` : ""}
+                </span>
+                {x.descripcion && <span className="suave" style={{ fontSize: 12, lineHeight: 1.4 }}>{x.descripcion}</span>}
+              </span>
+              {c.activa && puedeYaPague(x)
+                ? <button className="boton acento" style={{ minHeight: 34, padding: "0 14px", fontSize: 11 }} onClick={() => setForma({ tipo: "ya_pague", concepto: "extra", periodo: null, monto: faltaCobro(x), que: x.concepto, cobro: x.id, metodos: x.metodos })}>Ya pagué</button>
+                : <Pild t={x.estado === "por_confirmar" ? "En revisión" : ESTADO_COBRO[x.estado].t} tono={ESTADO_COBRO[x.estado].tono} />}
+            </div>
+          ))}
+        </div>
+      </>
+    );
+    cuerpo = !c.conPagos ? (cobros.length ? <>{listaCobros}{recibosVista()}</> : <Vacio texto="Esta obra no tiene cuotas para ti." />) : (
       <>
         <div className="tarjeta" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 4 }}>
-          <span className="etiqueta">{c.debeHoy > 0 ? "Pendiente hoy" : "Estás al corriente"}</span>
-          <span style={{ fontSize: 30, fontWeight: 900, color: c.debeHoy > 0 ? TONOS.rojo.texto : undefined }}>{pesos(c.debeHoy)}</span>
+          <span className="etiqueta">{c.debeHoy + debeCobros > 0 ? "Pendiente hoy" : "Estás al corriente"}</span>
+          <span style={{ fontSize: 30, fontWeight: 900, color: c.debeHoy + debeCobros > 0 ? TONOS.rojo.texto : undefined }}>{pesos(c.debeHoy + debeCobros)}</span>
           {c.cuota !== null && <span className="suave" style={{ fontSize: 13 }}>Mensualidad de {pesos(c.cuota)} · {textoVencimiento(d.fee!)}</span>}
           {d.terms.beca && <span className="suave" style={{ fontSize: 13 }}>Tienes beca.</span>}
           <button className="boton texto" disabled={ocupado === "estado"} onClick={() => pdf("estado", () => bajarEstadoCuenta(d, nombre))}>{ocupado === "estado" ? "Preparando…" : "Estado de cuenta (PDF)"}</button>
@@ -290,6 +340,7 @@ export function MiObra() {
               : <Pild t={INSCRIPCION_LABEL[c.insc.estado].label} tono={c.insc.estado === "pagado" || c.insc.estado === "exento" ? "verde" : "ambar"} />}
           </div>
         )}
+        {listaCobros}
         <Titulo>Mensualidades</Titulo>
         <div className="tarjeta" style={{ padding: "0 16px" }}>
           {c.meses.map((m) => (
@@ -303,23 +354,7 @@ export function MiObra() {
             </div>
           ))}
         </div>
-        {c.recibos.length > 0 && <Titulo>Recibos</Titulo>}
-        {c.recibos.length > 0 && (
-          <div className="tarjeta" style={{ padding: "0 16px" }}>
-            {c.recibos.map((p) => (
-              <div key={p.id} style={{ minHeight: 56, padding: "8px 0", display: "flex", alignItems: "center", gap: 10, borderBottom: "1px solid var(--linea)" }}>
-                <span style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-                  <span style={{ fontWeight: 700, fontSize: 14 }}>{conceptoPago(p)}</span>
-                  <span className="suave" style={{ fontSize: 12 }}>{p.folio} · {METODOS[p.metodo] ?? p.metodo} · {fechaDia(p.fecha_pago ?? p.registrado_at)}</span>
-                </span>
-                <span style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
-                  <span style={{ fontWeight: 900 }}>{pesos(p.monto)}</span>
-                  <button className="liga" style={{ fontSize: 12, padding: 0 }} disabled={ocupado === p.id} onClick={() => pdf(p.id, () => bajarRecibo(p.id))}>{ocupado === p.id ? "Preparando…" : "Recibo PDF"}</button>
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        {recibosVista()}
       </>
     );
   } else if (ver === "ensayos") {
@@ -482,8 +517,10 @@ function calcular(d: MiObraDatos, uid: string) {
   const e = edad(d.person?.fecha_nacimiento ?? null);
   const ctx = { uid, esMenor: e !== null && e < 18, tipos: d.prod.tipos };
   const pend = docsPendientes(d.tipos, d.docs, ctx);
-  const meses = d.fee ? estadoCuotas(d.fee, d.terms, d.pagos, ahora, d.alta) : [];
-  const insc = d.fee ? estadoInscripcion(d.fee, d.terms, d.pagos) : null;
+  // Los cobros extra (0202) no tienen mes: no cuentan en mensualidades ni inscripción.
+  const cuotas = d.pagos.filter((p) => p.concepto !== ("extra" as string));
+  const meses = d.fee ? estadoCuotas(d.fee, d.terms, cuotas, ahora, d.alta) : [];
+  const insc = d.fee ? estadoInscripcion(d.fee, d.terms, cuotas) : null;
   const faltaDe = (rid: string): MemberRequest | null => {
     const de = d.solicitudes.filter((q) => (q.tipo === "falta" || q.tipo === "llegada") && q.ensayos.some((x) => x.id === rid));
     return de.find((q) => q.estado === "pendiente" || q.estado === "aprobada") ?? de.find((q) => q.estado === "rechazada") ?? null;
@@ -606,7 +643,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
   // En Academy solo se ofrecen los métodos que la producción escribió en academy_pago.
   const ambos = ["transferencia", "efectivo"] as const;
   const conTexto = ambos.filter((x) => !!d.academy?.[x]);
-  const metodosYaPague = conTexto.length ? conTexto : ambos;
+  const metodosYaPague = forma.tipo === "ya_pague" && forma.metodos?.length ? ambos.filter((x) => forma.metodos!.includes(x)) : conTexto.length ? conTexto : ambos;
   const [metodo, setMetodo] = useState<string>(forma.tipo === "ya_pague" && metodosYaPague.length === 1 ? metodosYaPague[0] : "transferencia");
   const [docType, setDocType] = useState("");
   const [docNombre, setDocNombre] = useState("");
@@ -638,7 +675,7 @@ function FormaSolicitud({ forma, d, pid, uid, cerrar, listo }: { forma: Forma; d
         const efectivo = metodo === "efectivo";
         if (!efectivo && !archivo) throw new Error("Sube tu comprobante de la transferencia.");
         const path = !efectivo && archivo ? await subirExpediente(pid, uid, "solicitud", archivo) : null;
-        await yaPague(pid, { concepto: forma.concepto, periodo: forma.periodo, monto: cuanto, metodo: efectivo ? "efectivo" : "transferencia", fecha, archivo: path, nota: m || null });
+        await yaPague(pid, { concepto: forma.concepto, periodo: forma.periodo, monto: cuanto, metodo: efectivo ? "efectivo" : "transferencia", fecha, archivo: path, nota: m || null, cobro: forma.cobro ?? null });
         return listo("¡Listo! Avisamos a la producción. Te llega un aviso cuando lo aprueben.");
       } else if (forma.tipo === "mensaje") {
         if (!m) throw new Error("Escribe tu mensaje.");

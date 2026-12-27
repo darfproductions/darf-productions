@@ -43,7 +43,7 @@ export function rutaEnApp(href: string | null): string | null {
   const portal = href.match(/^\/cuenta\/produccion\/([^/?#]+)(?:[?#](.*))?$/);
   if (portal) {
     const ancla = portal[2] ?? "";
-    const ver = /avisos/.test(ancla) ? "avisos" : /pedir|solicitud/.test(ancla) ? "pedir" : /docs|documentos/.test(ancla) ? "documentos" : /pagos|cuotas|recibo/.test(ancla) ? "pagos" : /materiales/.test(ancla) ? "materiales" : /ensayos/.test(ancla) ? "ensayos" : /evaluacion|boleta/.test(ancla) ? "evaluaciones" : null;
+    const ver = /avisos/.test(ancla) ? "avisos" : /pedir|solicitud/.test(ancla) ? "pedir" : /docs|documentos/.test(ancla) ? "documentos" : /pagos|cuotas|recibo|cobros/.test(ancla) ? "pagos" : /materiales/.test(ancla) ? "materiales" : /ensayos/.test(ancla) ? "ensayos" : /evaluacion|boleta/.test(ancla) ? "evaluaciones" : null;
     return `/mi-obra/${portal[1]}${ver ? `?ver=${ver}` : ""}`;
   }
   if (href.startsWith("/cuenta/notificaciones")) return "/notificaciones";
