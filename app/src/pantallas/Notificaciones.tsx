@@ -34,6 +34,8 @@ export function rutaEnApp(href: string | null): string | null {
   if (ventas) return `/equipo/ventas/${ventas[1]}`;
   const aud = /^\/panel\/audiciones\/([0-9a-f-]{36})/.exec(href);
   if (aud) return `/equipo/audicion/${aud[1]}`;
+  const cobro = /^\/panel\/producciones\/([^/?#]+)\/expedientes\/cobros(?:\/([0-9a-f-]{36}))?/.exec(href);
+  if (cobro) return `/equipo/cobros/${cobro[1]}${cobro[2] ? `/${cobro[2]}` : ""}`;
   const solElenco = /^\/panel\/producciones\/([^/?#]+)\/solicitudes(?:[?#]|$)/.exec(href);
   if (solElenco) return `/equipo/solicitudes/${solElenco[1]}`;
   const equipo = /^\/cuenta\/equipo\/([^/?#]+)/.exec(href);

@@ -15,7 +15,7 @@ import { ResumenPagos } from "~/componentes/ResumenPagos";
 // puede ver. Los "Ya pagué" se aprueban aquí mismo (request_review); boletos llevan a Ventas; honorarios y nómina
 // se muestran para tenerlos a la vista (se pagan desde el panel de la web).
 
-type Mensualidad = { id: string; production_id: string; obra: string; nombre: string; concepto: "mensualidad" | "inscripcion" | null; periodo: string | null; monto: number | null; metodo: string | null; fecha_pago: string | null; archivo_path: string | null; motivo: string | null; created_at: string };
+type Mensualidad = { id: string; production_id: string; obra: string; nombre: string; concepto: "mensualidad" | "inscripcion" | null; periodo: string | null; monto: number | null; metodo: string | null; fecha_pago: string | null; archivo_path: string | null; motivo: string | null; created_at: string; cobro?: string | null };
 type Boletos = { production_id: string; obra: string; n: number; total: number };
 type Hon = { tipo: "mes" | "cierre"; ref: string; nombre: string; monto: number; no_llego_at: string | null; no_llego_nota: string | null; titulo: string };
 type NomNoLlego = { id: string; nombre: string; empresa: string; tipo: string; monto: number; fecha: string; concepto: string | null; no_llego_at: string; no_llego_nota: string | null };
@@ -43,7 +43,7 @@ export const pendientesBandeja = (b: Bandeja | null) =>
 const comoSolicitud = (m: Mensualidad): MemberRequest => ({
   id: m.id, production_id: m.production_id, user_id: "", tipo: "pago", estado: "pendiente", motivo: m.motivo, archivo_path: m.archivo_path,
   doc_type_id: null, doc_nombre: null, concepto: m.concepto, periodo: m.periodo, monto: m.monto === null ? null : Number(m.monto), metodo: m.metodo,
-  monto_aprobado: null, respuesta: null, revisado_at: null, created_at: m.created_at, fecha_pago: m.fecha_pago, ensayos: [],
+  monto_aprobado: null, respuesta: null, ...(m.cobro ? { cobro_concepto: m.cobro } : {}), revisado_at: null, created_at: m.created_at, fecha_pago: m.fecha_pago, ensayos: [],
 });
 const tipoMov = (t: string) => MOVIMIENTOS.find((x) => x.id === t)?.label ?? t;
 
