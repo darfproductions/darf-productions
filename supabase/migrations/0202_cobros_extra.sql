@@ -855,6 +855,55 @@ begin
   return n;
 end $function$;
 
+CREATE OR REPLACE FUNCTION public.notify_request()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare dest uuid[]; enc uuid[];
+begin
+  begin
+    if tg_op = 'INSERT' then
+      if new.para is not null then
+        perform notify(array[new.para], 'solicitud', display_name(new.user_id) || ' te escribió',
+          concat_ws(' · ', production_name(new.production_id), left(new.motivo, 300)),
+          '/panel/producciones/' || new.production_id || '/solicitudes', new.production_id);
+        return new;
+      end if;
+      if new.tipo in ('falta', 'llegada') then
+        select coalesce(array_agg(distinct e), '{}') into enc
+          from member_request_rehearsals x join rehearsals r on r.id = x.rehearsal_id
+          cross join lateral unnest(r.encargados) e
+         where x.request_id = new.id
+           and exists (select 1 from production_members m where m.production_id = r.production_id and m.user_id = e);
+        dest := case when cardinality(enc) > 0 then enc else users_with_perm(new.production_id, 'ensayos.gestionar') end;
+      elsif new.tipo = 'documento' then dest := users_with_perm(new.production_id, 'expedientes.ver');
+      elsif new.tipo = 'pago' then dest := users_with_perm(new.production_id, 'mensualidades.gestionar');
+      else
+        dest := _produccion_uids(new.production_id);
+        if cardinality(dest) = 0 then
+          dest := users_with_perm(new.production_id, 'ensayos.gestionar') || users_with_perm(new.production_id, 'expedientes.ver')
+               || users_with_perm(new.production_id, 'mensualidades.gestionar');
+        end if;
+      end if;
+      perform notify(dest, 'solicitud', display_name(new.user_id) || ' mandó una solicitud',
+        concat_ws(' · ', production_name(new.production_id), request_label(new), left(new.motivo, 120)),
+        -- 0202: el «Ya pagué» de un cobro extra abre ese cobro.
+        case when new.cobro_id is not null then '/panel/producciones/' || new.production_id || '/expedientes/cobros/' || new.cobro_id
+             else '/panel/producciones/' || new.production_id || '/solicitudes' end, new.production_id);
+    elsif old.estado = 'pendiente' and new.estado in ('aprobada', 'rechazada') then
+      perform notify(array[new.user_id], 'solicitud',
+        case when new.para is not null then 'Te respondieron tu mensaje'
+             when new.estado = 'aprobada' then 'Tu solicitud fue aprobada' else 'Tu solicitud fue rechazada' end,
+        concat_ws(' · ', production_name(new.production_id), case when new.para is null then request_label(new) end, left(new.respuesta, 160)),
+        '/cuenta/produccion/' || new.production_id || '#pedir', new.production_id);
+    end if;
+  exception when others then null;
+  end;
+  return new;
+end $function$;
+
 revoke all on function cobro_candidatos(text) from public, anon;
 grant execute on function cobro_candidatos(text) to authenticated;
 revoke all on function cobro_crear(text, text, text, numeric, date, text, text[], uuid[], uuid[], text[]) from public, anon;
