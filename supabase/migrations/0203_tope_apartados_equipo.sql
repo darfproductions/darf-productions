@@ -1,8 +1,7 @@
 -- 0203: el tope de 3 apartados pendientes por persona (0023, 0055) no aplica a (Diego, 2026-12-28):
 --   · Casa DARF (directivos y todo su equipo; también cuentas admin),
---   · quien dirige la obra de esos boletos (rol Dirección),
---   · el equipo de producción de esa obra (dirección general, producción, staff y crew; como 0198).
--- El público sigue con el tope de 3.
+--   · en la obra de esos boletos: dirección general, producción y dirección (director, maestros, asistentes).
+-- Siguen con el tope de 3: el público, el elenco y el staff y crew de la obra (puerta, registro, taquilla, maquillaje…).
 begin;
 
 create or replace function sin_tope_apartados(p_performance uuid) returns boolean
@@ -13,8 +12,7 @@ language sql stable security definer set search_path = public as $$
                  join production_members m on m.production_id = pf.production_id and m.user_id = auth.uid()
                  join panel_roles r on r.id = m.role_id
                 where pf.id = p_performance
-                  and m.role_id not in ('integrante', 'direccion_general_darf')
-                  and (m.role_id = 'direccion' or r.categoria in ('direccion_general', 'produccion', 'staff', 'crew'))))
+                  and r.categoria in ('direccion_general', 'produccion', 'direccion')))
 $$;
 revoke all on function sin_tope_apartados(uuid) from public, anon;
 grant execute on function sin_tope_apartados(uuid) to authenticated;
