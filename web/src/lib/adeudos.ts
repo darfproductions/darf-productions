@@ -1,5 +1,5 @@
 import type { Enrollment, Fee, FeeTerms } from "@/lib/member-rules";
-import { adeudoDetalle, type Adeudo } from "@/lib/pago-rules";
+import { adeudoDetalle, type Adeudo, CONCEPTOS_CUOTA } from "@/lib/pago-rules";
 import { createClient } from "@/lib/supabase/server";
 import { todasLasFilas } from "@/lib/supabase/paginar";
 
@@ -16,7 +16,7 @@ type CuotaFicha = { person_id: string; ingreso: string | null; baja_at: string |
 export async function getPagosFicha(pid: string): Promise<{ pagos: PagoFicha[]; cuotas: CuotaFicha[] }> {
   const supabase = await createClient();
   const [pagos, cuotas] = await Promise.all([
-    supabase.from("member_payments_ficha").select("person_id, concepto, periodo, monto, pagado_at").eq("production_id", pid).order("pagado_at"),
+    supabase.from("member_payments_ficha").select("person_id, concepto, periodo, monto, pagado_at").eq("production_id", pid).in("concepto", CONCEPTOS_CUOTA).order("pagado_at"),
     supabase.from("ficha_cuotas").select("person_id, ingreso, baja_at, beca, sin_inscripcion, people(nombre, profile_id)").eq("production_id", pid),
   ]);
   return { pagos: (pagos.data ?? []) as PagoFicha[], cuotas: (cuotas.data ?? []) as unknown as CuotaFicha[] };
@@ -31,7 +31,7 @@ async function base(pid: string) {
   const [roster, fee, pagos, terms, altas] = await Promise.all([
     supabase.rpc("cast_roster", { pid }),
     supabase.from("production_fees").select("monto, desde, hasta, dia_limite, cobrar, inscripcion, vence_sabado").eq("production_id", pid).maybeSingle(),
-    todasLasFilas((a, b) => supabase.from("member_payments").select("id, user_id, folio, concepto, periodo, monto, metodo, nota, registrado_at, anulado_at, motivo_anulacion").eq("production_id", pid).order("registrado_at").order("id").range(a, b)),
+    todasLasFilas((a, b) => supabase.from("member_payments").select("id, user_id, folio, concepto, periodo, monto, metodo, nota, registrado_at, anulado_at, motivo_anulacion").eq("production_id", pid).in("concepto", CONCEPTOS_CUOTA).order("registrado_at").order("id").range(a, b)),
     supabase.from("member_fee_terms").select("user_id, beca, cuota_especial, sin_inscripcion").eq("production_id", pid),
     supabase.from("member_enrollment").select("user_id, ingreso, baja_at, baja_motivo").eq("production_id", pid),
   ]);

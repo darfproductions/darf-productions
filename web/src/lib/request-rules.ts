@@ -7,7 +7,9 @@ export type RequestEstado = "pendiente" | "aprobada" | "rechazada" | "cancelada"
 export type MemberRequest = {
   id: string; production_id: string; user_id: string; tipo: RequestTipo; estado: RequestEstado;
   motivo: string | null; archivo_path: string | null; doc_type_id: string | null; doc_nombre: string | null;
-  concepto: "mensualidad" | "inscripcion" | null; periodo: string | null; monto: number | null; metodo: string | null;
+  concepto: "mensualidad" | "inscripcion" | "extra" | null;
+  /** 0202: el cobro extra de un «Ya pagué» (y su concepto, para mostrarlo). */
+  cobro_id?: string | null; cobro?: string | null; periodo: string | null; monto: number | null; metodo: string | null;
   monto_aprobado: number | null; respuesta: string | null; revisado_at: string | null; created_at: string;
   /** 0191: día en que dice que pagó («Ya pagué»). */
   fecha_pago?: string | null;
@@ -64,11 +66,12 @@ export function montoValido(s: string): number | null {
 }
 
 /** Resumen corto de una solicitud para listas. */
-export function resumenSolicitud(r: Pick<MemberRequest, "tipo" | "doc_nombre" | "concepto" | "periodo" | "ensayos" | "llegada_hora" | "para">, mesNombre: (p: string) => string): string {
+export function resumenSolicitud(r: Pick<MemberRequest, "tipo" | "doc_nombre" | "concepto" | "periodo" | "ensayos" | "llegada_hora" | "para"> & { cobro?: string | null }, mesNombre: (p: string) => string): string {
   if (r.para) return "Mensaje al equipo";
   if (r.tipo === "falta") return r.ensayos.length === 1 ? `Falta a ${r.ensayos[0].titulo}` : `Falta a ${r.ensayos.length} ensayos`;
   if (r.tipo === "llegada") return `Llegada tarde a ${r.ensayos[0]?.titulo ?? "un ensayo"}${r.llegada_hora ? ` · ${horaMx(r.llegada_hora)}` : ""}`;
   if (r.tipo === "documento") return r.doc_nombre ?? "Documento";
+  if (r.tipo === "pago" && r.concepto === "extra") return `Ya pagué: ${r.cobro ?? "cobro extra"}`;
   if (r.tipo === "pago") return r.concepto === "inscripcion" ? "Ya pagué: inscripción" : `Ya pagué: ${r.periodo ? mesNombre(r.periodo) : "mensualidad"}`;
   return "Solicitud";
 }

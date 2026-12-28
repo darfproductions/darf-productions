@@ -13,7 +13,7 @@ import { ReviewForm } from "../producciones/[id]/solicitudes/ReviewForm";
 
 export const metadata: Metadata = { title: "Pagos" };
 
-type Mens = { id: string; production_id: string; obra: string; nombre: string; concepto: string; periodo: string | null; monto: number; metodo: string; fecha_pago: string | null; archivo_path: string | null; motivo: string | null; created_at: string };
+type Mens = { id: string; production_id: string; obra: string; nombre: string; concepto: string; cobro?: string | null; periodo: string | null; monto: number; metodo: string; fecha_pago: string | null; archivo_path: string | null; motivo: string | null; created_at: string };
 type Boletos = { production_id: string; obra: string; n: number; total: number };
 type Hon = { tipo: "mes" | "cierre"; ref: string; nombre: string; monto: number; no_llego_at: string; no_llego_nota: string | null; titulo: string };
 type Nom = { id: string; nombre: string; empresa: string; tipo: string; monto: number; fecha: string; concepto: string | null; no_llego_at?: string; no_llego_nota?: string | null };
@@ -63,7 +63,7 @@ export default async function Pagos() {
               <li key={m.id}>
                 <Card className="flex flex-col gap-2 p-4 text-sm">
                   <p className={sub}>{m.obra}</p>
-                  <p className="text-base font-bold">{m.nombre} · {m.concepto === "inscripcion" ? "Inscripción" : `Mensualidad de ${m.periodo ? mesNombre(m.periodo) : "—"}`}</p>
+                  <p className="text-base font-bold">{m.nombre} · {m.concepto === "extra" ? (m.cobro ?? "Cobro extra") : m.concepto === "inscripcion" ? "Inscripción" : `Mensualidad de ${m.periodo ? mesNombre(m.periodo) : "—"}`}</p>
                   <p className="text-texto-2">
                     {pesos(Number(m.monto))} · {m.metodo === "efectivo" ? "Efectivo" : m.metodo === "transferencia" ? "Transferencia" : m.metodo}
                     {m.fecha_pago && <> · pagado el {dia(m.fecha_pago)}</>}
@@ -71,7 +71,7 @@ export default async function Pagos() {
                   {m.metodo === "efectivo" && !m.archivo_path && <p className="text-xs font-bold text-aviso">Sin comprobante: confirma que se recibió el efectivo.</p>}
                   {url && <a href={url} target="_blank" rel="noreferrer" className="self-start font-bold text-violeta-claro underline">Ver comprobante <Icono nombre="externo" /></a>}
                   {m.motivo && <p className="whitespace-pre-line text-texto-2">«{m.motivo}»</p>}
-                  <ReviewForm pid={m.production_id} id={m.id} tipo="pago" monto={Number(m.monto)} conDoc={false} />
+                  <ReviewForm pid={m.production_id} id={m.id} tipo="pago" monto={Number(m.monto)} conDoc={false} queAprueba={m.concepto === "extra" ? `Al aprobar, el pago se registra en ${m.cobro ?? "el cobro"} con este monto y le llega su recibo.` : undefined} />
                 </Card>
               </li>
             );

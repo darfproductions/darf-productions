@@ -1,5 +1,6 @@
 import type { DocType, Enrollment, Fee, FeeTerms, MemberDoc, MemberFile, Payment, PersonFile } from "@/lib/member-rules";
 import { createClient } from "@/lib/supabase/server";
+import { CONCEPTOS_CUOTA } from "@/lib/pago-rules";
 
 // Lecturas del expediente (0041, 0042). Pasan por RLS: el integrante solo ve lo suyo; la
 // producción, según expedientes.ver, mensualidades.gestionar y el registro de incidencias.
@@ -25,7 +26,7 @@ export async function getMemberData(pid: string, uid: string): Promise<MemberDat
     supabase.from("member_doc_types").select("id, nombre, solo_menores, obligatorio, aplica, grupo, personas, descripcion").eq("production_id", pid).order("orden").order("nombre"),
     supabase.from("member_docs").select("id, doc_type_id, archivo_path, subido_at, entregado_at").eq("production_id", pid).eq("user_id", uid),
     supabase.from("production_fees").select("monto, desde, hasta, dia_limite, cobrar, inscripcion, vence_sabado").eq("production_id", pid).maybeSingle(),
-    supabase.from("member_payments").select("id, folio, periodo, monto, metodo, nota, registrado_at, concepto, anulado_at, motivo_anulacion, fecha_pago, recargo, recargo_perdonado_at").eq("production_id", pid).eq("user_id", uid).order("periodo"),
+    supabase.from("member_payments").select("id, folio, periodo, monto, metodo, nota, registrado_at, concepto, anulado_at, motivo_anulacion, fecha_pago, recargo, recargo_perdonado_at").in("concepto", CONCEPTOS_CUOTA).eq("production_id", pid).eq("user_id", uid).order("periodo"),
     supabase.from("member_fee_terms").select("beca, cuota_especial, sin_inscripcion").eq("production_id", pid).eq("user_id", uid).maybeSingle(),
     supabase.from("member_incidents").select("id, tipo, nivel, descripcion, fecha, origen, anulada_at, anulada_motivo, created_at").eq("production_id", pid).eq("user_id", uid).order("fecha", { ascending: false }),
     supabase.from("member_measures").select("id, medida, descripcion, fecha").eq("production_id", pid).eq("user_id", uid).order("fecha", { ascending: false }),

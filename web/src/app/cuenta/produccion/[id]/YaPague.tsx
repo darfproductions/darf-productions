@@ -11,11 +11,17 @@ import { yaPague, type ReqState } from "./actions";
 
 export type MesPago = { periodo: string; nombre: string; estado: string; cls: string; accion: "boton" | "revision" | null; falta: number };
 export type InscripcionPago = { estado: string; cls: string; falta: number; accion: "boton" | "revision" | null };
-type Eleccion = { concepto: "mensualidad"; mes: MesPago } | { concepto: "inscripcion" } | null;
+/** 0202: un cobro extra mío (mis_cobros). */
+export type CobroMio = {
+  id: string; concepto: string; descripcion: string | null; monto: number; pagado: number; fecha_limite: string | null;
+  metodos: string[]; estado: "pendiente" | "por_confirmar" | "pagado" | "perdonado" | "vencido";
+  pagos: { id: string; folio: string | null; monto: number; fecha_pago: string | null }[];
+};
+type Eleccion = { concepto: "mensualidad"; mes: MesPago } | { concepto: "inscripcion" } | { concepto: "extra"; cobro: CobroMio } | null;
 
 const campo = "w-full min-w-0 rounded-lg border border-white/10 bg-telon px-3 py-2.5 text-texto outline-none focus:border-violeta-claro";
 const etiqueta = "flex min-w-0 flex-col gap-1.5 text-sm font-semibold";
-const pesos = (n: number) => n.toLocaleString("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 2 });
+const pesos = (n: number) => n.toLocaleString("es-MX", { style: "currency", currency: "MXN", minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
 
 function Aviso({ pid, uid, eleccion, metodos, onClose }: { pid: string; uid: string; eleccion: NonNullable<Eleccion>; metodos: ("efectivo" | "transferencia")[]; onClose: () => void }) {
   const [state, run, pending] = useActionState<ReqState, FormData>(async (p, f) => {
@@ -23,11 +29,12 @@ function Aviso({ pid, uid, eleccion, metodos, onClose }: { pid: string; uid: str
     if (r?.ok) setTimeout(onClose, 2500);
     return r;
   }, null);
-  const [metodo, setMetodo] = useState<"efectivo" | "transferencia">(metodos[0] ?? "transferencia");
+  const [metodo, setMetodo] = useState<"efectivo" | "transferencia">(
+    eleccion.concepto === "extra" ? (eleccion.cobro.metodos.includes("efectivo") ? "efectivo" : "transferencia") : metodos[0] ?? "transferencia");
   const [subiendo, setSubiendo] = useState(false);
   const hoy = isoMx();
-  const titulo = eleccion.concepto === "mensualidad" ? `Mensualidad de ${eleccion.mes.nombre}` : "Inscripción";
-  const falta = eleccion.concepto === "mensualidad" ? eleccion.mes.falta : null;
+  const titulo = eleccion.concepto === "mensualidad" ? `Mensualidad de ${eleccion.mes.nombre}` : eleccion.concepto === "extra" ? eleccion.cobro.concepto : "Inscripción";
+  const falta = eleccion.concepto === "mensualidad" ? eleccion.mes.falta : eleccion.concepto === "extra" ? Math.max(0, eleccion.cobro.monto - eleccion.cobro.pagado) : null;
   return (
     <FormSinBorrar action={run} limpiarCon={state} className="flex flex-col gap-4 rounded-xl border border-violeta-claro/40 bg-sala p-4" aria-label={`Ya pagué: ${titulo}`}>
       <div className="flex items-start justify-between gap-2">
@@ -37,9 +44,10 @@ function Aviso({ pid, uid, eleccion, metodos, onClose }: { pid: string; uid: str
       <input type="hidden" name="pid" value={pid} />
       <input type="hidden" name="concepto" value={eleccion.concepto} />
       {eleccion.concepto === "mensualidad" && <input type="hidden" name="mes" value={eleccion.mes.periodo.slice(0, 7)} />}
+      {eleccion.concepto === "extra" && <input type="hidden" name="cobro" value={eleccion.cobro.id} />}
       <fieldset className="flex flex-wrap gap-2 text-sm">
         <legend className="mb-1.5 font-semibold">¿Cómo pagaste?</legend>
-        {(["efectivo", "transferencia"] as const).map((m) => (
+        {(["efectivo", "transferencia"] as const).filter((m) => eleccion.concepto !== "extra" || eleccion.cobro.metodos.includes(m)).map((m) => (
           <label key={m} className={`cursor-pointer rounded-full border px-4 py-2 font-semibold ${metodo === m ? "border-texto bg-texto text-sala" : "border-white/25"}`}>
             <input type="radio" name="metodo" value={m} checked={metodo === m} onChange={() => setMetodo(m)} className="sr-only" />
             {m === "efectivo" ? "Efectivo" : "Transferencia"}
@@ -104,6 +112,58 @@ export function MesesPago({ pid, uid, meses, inscripcion, metodos }: { pid: stri
         <Aviso key={eleccion.concepto === "mensualidad" ? eleccion.mes.periodo : "inscripcion"} pid={pid} uid={uid} eleccion={eleccion} metodos={metodos}
           onClose={() => setEleccion(null)} />
       )}
+    </div>
+  );
+}
+
+const ESTADO_COBRO: Record<CobroMio["estado"], { label: string; cls: string }> = {
+  pendiente: { label: "Pendiente", cls: "bg-white/10 text-texto-2" },
+  vencido: { label: "Vencido", cls: "bg-[#5a1a22] text-[#fecdd3]" },
+  por_confirmar: { label: "En revisión", cls: "bg-[#f2b544]/20 text-[#fde68a]" },
+  pagado: { label: "Pagado", cls: "bg-exito/20 text-exito" },
+  perdonado: { label: "No aplica", cls: "bg-white/10 text-texto-3" },
+};
+const diaLargo = (d: string) => new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${d}T12:00:00Z`));
+
+/** 0202: cobros extra de la obra (vestuario, fotos…), cada uno con su «Ya pagué» y sus recibos. */
+export function CobrosExtra({ pid, uid, cobros }: { pid: string; uid: string; cobros: CobroMio[] }) {
+  const [eleccion, setEleccion] = useState<Eleccion>(null);
+  return (
+    <div className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-2">
+        {cobros.map((c) => {
+          const falta = Math.max(0, c.monto - c.pagado);
+          const e = ESTADO_COBRO[c.estado];
+          const abierto = eleccion?.concepto === "extra" && eleccion.cobro.id === c.id;
+          return (
+            <li key={c.id} className={`flex flex-col gap-1.5 rounded-lg bg-sala px-3 py-2.5 text-sm ${abierto ? "ring-1 ring-violeta-claro" : ""}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="min-w-0"><b>{c.concepto}</b> · {pesos(c.estado === "pagado" || c.estado === "perdonado" ? c.monto : falta)}</span>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${e.cls}`}>{e.label}</span>
+                  {(c.estado === "pendiente" || c.estado === "vencido") && (
+                    <button type="button" onClick={() => setEleccion({ concepto: "extra", cobro: c })} aria-label={`Ya pagué ${c.concepto}`}
+                      className="rounded-full border border-white/30 px-3 py-1 text-[11px] font-bold hover:border-white">Ya pagué</button>
+                  )}
+                </span>
+              </div>
+              {(c.descripcion || c.fecha_limite) && (
+                <p className="text-xs text-texto-3">
+                  {c.descripcion}{c.descripcion && c.fecha_limite ? " · " : ""}
+                  {c.fecha_limite && c.estado !== "pagado" && c.estado !== "perdonado" ? `${c.estado === "vencido" ? "Venció" : "Vence"} el ${diaLargo(c.fecha_limite)}` : ""}
+                </p>
+              )}
+              {c.pagado > 0 && c.pagado < c.monto && <p className="text-xs text-texto-2">Llevas {pesos(c.pagado)} de {pesos(c.monto)}.</p>}
+              {c.pagos.filter((p) => p.folio).map((p) => (
+                <a key={p.id} href={`/cuenta/produccion/${pid}/recibo/${p.id}`} className="self-start text-xs font-bold text-violeta-claro underline">
+                  Recibo {p.folio} · {pesos(Number(p.monto))}
+                </a>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+      {eleccion && <Aviso key={eleccion.concepto === "extra" ? eleccion.cobro.id : "x"} pid={pid} uid={uid} eleccion={eleccion} metodos={["efectivo", "transferencia"]} onClose={() => setEleccion(null)} />}
     </div>
   );
 }

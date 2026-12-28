@@ -191,14 +191,14 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
   it("el Director ve las siete pestañas y la venta dentro de Ventas", () => {
     const g = productionGroups(directorG, "showman");
     expect(g.map((x) => x.label)).toEqual(["Resumen", "Equipo y elenco", "Ensayos", "Audiciones", "Ventas", "Página pública", "Más"]);
-    // 0173: Ventas en 10 secciones; ninguna página de antes se pierde.
+    // 0173: Ventas en 11 secciones (Descuentos aparte); ninguna página de antes se pierde.
     const bol = g.find((x) => x.id === "boletos")!;
     expect(bol.tabs.map((t) => t.label)).toEqual(["Resumen", "Órdenes", "Cobranza", "Mapa de lugares", "Vendedores y códigos", "Instituciones y grupos",
-      "Cortesías", "Dinero y conciliación", "Acceso el día de la función", "Configuración"]);
+      "Cortesías", "Descuentos", "Dinero y conciliación", "Acceso el día de la función", "Configuración"]);
     expect(bol.tabs.map((t) => t.items?.map((i) => i.label))).toEqual([
       ["Resumen"], ["Órdenes", "Taquilla", "Venta física"], ["Cobranza"], ["Mapa de lugares"], ["Vendedores y códigos"], ["Instituciones y grupos"],
-      ["Cortesías"], ["Verificar pagos", "Corte de caja"], ["Hoy", "Puerta", "Lista VIP", "Entregas de beneficios"],
-      ["Plan y metas", "Paquetes e incentivos", "Mensajes de WhatsApp", "Funciones y horarios", "Zonas y mapa", "Beneficios", "Preventa privada", "Descuentos"],
+      ["Cortesías"], ["Descuentos"], ["Verificar pagos", "Corte de caja"], ["Hoy", "Puerta", "Lista VIP", "Entregas de beneficios"],
+      ["Plan y metas", "Paquetes e incentivos", "Mensajes de WhatsApp", "Funciones y horarios", "Zonas y mapa", "Beneficios", "Preventa privada"],
     ]);
     expect(bol.path).toBe("boletos/resumen");
     // Todas las páginas de antes (0127) siguen.
@@ -211,7 +211,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(sec("resumen")).toEqual([["", ["Resumen", "Ficha de la producción"]]]);
     expect(sec("gente")).toEqual([
       ["Elenco", ["Elenco y equipos"]],
-      ["Integrantes", ["Expedientes", "Cuotas y recaudación", "Adeudos", "Solicitudes", "Evaluaciones"]],
+      ["Integrantes", ["Expedientes", "Cuotas y recaudación", "Adeudos", "Cobros extra", "Solicitudes", "Evaluaciones"]],
       ["Equipo", ["Notas y juntas", "Tareas", "Permisos"]],
     ]);
     expect(sec("ensayos")).toEqual([["", ["Ensayos", "Avisos al elenco", "Materiales", "Preguntas"]]]);
@@ -257,7 +257,7 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     const g = productionGroups(directorG, "showman", false, { tipo: "escuela", con_boleteria: false });
     expect(g.map((x) => x.id)).toEqual(["resumen", "gente", "ensayos", "audiciones", "publico", "mas"]);
     expect(g.find((x) => x.id === "gente")!.tabs.map((t) => [t.label, t.items?.map((i) => i.id)])).toEqual([
-      ["Elenco", ["elenco"]], ["Integrantes", ["expedientes", "solicitudes", "evaluaciones"]], ["Equipo", ["equipo", "tareas", "permisos"]],
+      ["Elenco", ["elenco"]], ["Integrantes", ["expedientes", "cobros", "solicitudes", "evaluaciones"]], ["Equipo", ["equipo", "tareas", "permisos"]],
     ]);
     expect(g.find((x) => x.id === "publico")!.tabs.map((t) => t.label)).toEqual(["Página", "Promoción"]);
     const mas = g.find((x) => x.id === "mas")!;
@@ -271,8 +271,8 @@ describe("pestañas de la obra (0085, esqueleto nuevo 0138)", () => {
     expect(gv.map((x) => x.id)).toContain("boletos");
     expect(gv.find((x) => x.id === "boletos")!.tabs.map((t) => [t.id, t.items?.map((i) => i.id)])).toEqual([
       ["v-resumen", ["resumen-venta"]], ["v-ordenes", ["boletos", "taquilla", "venta-fisica"]], ["v-cobranza", ["cobranza"]], ["v-lugares", ["lugares"]],
-      ["v-instituciones", ["instituciones"]], ["v-cortesias", ["cortesias"]], ["v-dinero", ["dinero", "corte"]],
-      ["v-acceso", ["hoy", "puerta", "vip", "entregas"]], ["v-config", ["plan", "paquetes", "mensajes", "funciones", "mapa", "descuentos"]],
+      ["v-instituciones", ["instituciones"]], ["v-cortesias", ["cortesias"]], ["v-descuentos", ["descuentos"]], ["v-dinero", ["dinero", "corte"]],
+      ["v-acceso", ["hoy", "puerta", "vip", "entregas"]], ["v-config", ["plan", "paquetes", "mensajes", "funciones", "mapa"]],
     ]);
     // Profesional (Showman): solo Cuotas, Adeudos y Evaluaciones van a Más.
     const gp = productionGroups(directorG, "showman", false, { tipo: "profesional", con_boleteria: true });

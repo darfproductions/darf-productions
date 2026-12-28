@@ -21,7 +21,7 @@ import { ASISTENCIA, fechaEnsayo, type Rehearsal } from "@/lib/rehearsal-rules";
 import { TIPO_MATERIAL, porCarpeta, signMaterials, type Material } from "@/lib/materials";
 import { RequestCard } from "@/components/requests/RequestCard";
 import { accionesYaPague, inscripcionEnRevision } from "@/lib/request-rules";
-import { MesesPago } from "./YaPague";
+import { CobrosExtra, MesesPago, type CobroMio } from "./YaPague";
 import { avisoFaltaHoras, listRequests, toleranciaMin } from "@/lib/requests";
 import { horaMx, puedeAvisarFalta, puedeAvisarLlegada, textoLimite, type RequestTipo } from "@/lib/request-rules";
 import { TIPO_CREDITO } from "@/lib/casting-rules";
@@ -67,13 +67,14 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
   const { data } = await supabase.rpc("my_productions");
   const prod = ((data ?? []) as MyProd[]).find((p) => p.production_id === id);
   if (!prod) notFound();
-  const [d, reh, asis, solicitudes, horasAviso, obraRes, confRes] = await Promise.all([
+  const [d, reh, asis, solicitudes, horasAviso, obraRes, cobrosRes, confRes] = await Promise.all([
     getMemberData(id, session.userId),
     supabase.from("rehearsals").select("*").eq("production_id", id).order("inicia"),
     supabase.from("rehearsal_attendance").select("rehearsal_id, estado, minutos_tarde").eq("user_id", session.userId),
     listRequests(id, { uid: session.userId, limit: 100 }),
     avisoFaltaHoras(id),
     supabase.rpc("obra_portal", { pid: id }),
+    supabase.rpc("mis_cobros", { pid: id }),
     supabase.from("rehearsal_confirmations").select("rehearsal_id").eq("user_id", session.userId),
   ]);
   const tolerancia = await toleranciaMin(id);
@@ -135,6 +136,7 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
   const cuota = d.fee && d.fee.cobrar !== false && !d.terms.beca ? Number(d.terms.cuota_especial ?? d.fee.monto) : null;
   const activa = !d.alta?.baja_at;
   const conPagos = !!d.fee && d.fee.cobrar !== false;
+  const misCobros = ((cobrosRes.data ?? []) as CobroMio[]).map((c) => ({ ...c, monto: Number(c.monto), pagado: Number(c.pagado) }));
   // 0191: «Ya pagué» por mes; los métodos que acepta la obra (Academy puede tener solo uno configurado).
   const accionesMes = accionesYaPague(ms, solicitudes);
   const metodosPago: ("efectivo" | "transferencia")[] = pagoAcademy
@@ -373,6 +375,13 @@ export default async function MyProduction({ params, searchParams }: PageProps<"
                 </div>
               )}
               <p className="text-xs text-texto-3">¿Ya pagaste? Toca «Ya pagué» en el mes: en efectivo basta con avisar; por transferencia sube tu comprobante. La producción lo aprueba y te llega tu recibo. Si ves algo que no coincide, mándales un <a href="?nueva=otro#pedir" className="font-bold text-violeta-claro underline">Tema de pagos</a>.</p>
+            </div>
+          )}
+          {misCobros.length > 0 && (
+            <div id="cobros" className="flex flex-col gap-3 scroll-mt-16">
+              <p className={sub}>Otros cobros</p>
+              <CobrosExtra pid={id} uid={session.userId} cobros={misCobros} />
+              <p className="text-xs text-texto-3">Cobros de la obra aparte de la mensualidad (vestuario, fotos…). Al pagar, toca «Ya pagué»: la producción lo confirma y te llega tu recibo.</p>
             </div>
           )}
           {evaluaciones.length > 0 && (

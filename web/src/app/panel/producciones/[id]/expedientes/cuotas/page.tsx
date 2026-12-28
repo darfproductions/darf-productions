@@ -11,7 +11,7 @@ import { getPagosFicha } from "@/lib/adeudos";
 import { isoMx, mayus } from "@/lib/dates";
 import { mesNombre, pesos, recaudacion, type Enrollment, type Fee, type FeeTerms, type Payment } from "@/lib/member-rules";
 import { columnas, fila, valorCasilla, type Celda } from "@/lib/pago-tabla";
-import { METODOS } from "@/lib/pago-rules";
+import { METODOS, CONCEPTOS_CUOTA } from "@/lib/pago-rules";
 import { can } from "@/lib/panel-nav";
 import { requirePanel } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/server";
@@ -32,7 +32,7 @@ export default async function Cuotas({ params }: PageProps<"/panel/producciones/
   const supabase = await createClient();
   const [fee, pagos, ficha, roster, terms, altas] = await Promise.all([
     supabase.from("production_fees").select("monto, desde, hasta, dia_limite, cobrar, inscripcion, vence_sabado").eq("production_id", id).maybeSingle(),
-    todasLasFilas((a, b) => supabase.from("member_payments").select("user_id, periodo, monto, concepto, registrado_at, anulado_at").eq("production_id", id).order("id").range(a, b)),
+    todasLasFilas((a, b) => supabase.from("member_payments").select("user_id, periodo, monto, concepto, registrado_at, anulado_at").eq("production_id", id).in("concepto", CONCEPTOS_CUOTA).order("id").range(a, b)),
     getPagosFicha(id),
     supabase.rpc("cast_roster", { pid: id }),
     supabase.from("member_fee_terms").select("user_id, beca, cuota_especial, sin_inscripcion").eq("production_id", id),

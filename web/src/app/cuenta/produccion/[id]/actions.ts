@@ -102,7 +102,10 @@ export async function yaPague(_p: ReqState, f: FormData): Promise<ReqState> {
   const archivo = String(f.get("archivo") ?? "").trim() || null;
   const fecha = String(f.get("fecha") ?? "");
   const monto = montoValido(String(f.get("monto") ?? ""));
-  if (concepto !== "mensualidad" && concepto !== "inscripcion") return { ok: false, message: "Pago no válido." };
+  if (concepto !== "mensualidad" && concepto !== "inscripcion" && concepto !== "extra") return { ok: false, message: "Pago no válido." };
+  // 0202: un cobro extra (vestuario, fotos…) va con su id; la base revisa que sea para ti y su forma de pago.
+  const cobro = concepto === "extra" ? String(f.get("cobro") ?? "") : null;
+  if (cobro !== null && !/^[0-9a-f-]{36}$/i.test(cobro)) return { ok: false, message: "Cobro no válido." };
   const periodo = concepto === "mensualidad" ? periodoDeMes(String(f.get("mes") ?? "")) : null;
   if (concepto === "mensualidad" && !periodo) return { ok: false, message: "Mes no válido." };
   if (metodo !== "efectivo" && metodo !== "transferencia") return { ok: false, message: "Elige cómo pagaste." };
@@ -112,7 +115,7 @@ export async function yaPague(_p: ReqState, f: FormData): Promise<ReqState> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("pago_ya_pague", {
     pid, p_concepto: concepto, p_periodo: periodo, p_monto: monto, p_metodo: metodo, p_fecha: fecha,
-    p_archivo: archivo, p_nota: String(f.get("nota") ?? "").trim().slice(0, 1000) || null,
+    p_archivo: archivo, p_nota: String(f.get("nota") ?? "").trim().slice(0, 1000) || null, p_cobro: cobro,
   });
   if (error) return { ok: false, message: errorClaro(error) };
   revalidatePath(`/cuenta/produccion/${pid}`);

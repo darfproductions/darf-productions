@@ -36,14 +36,14 @@ export const PAGINAS_BOLETERIA = ["funciones", "mapa", "beneficios", "preventa",
 // Qué página de la obra NO aplica a cada tipo (ids de panel-nav). Lo demás se ve igual que siempre.
 const NO_APLICA: Record<TipoObra, string[]> = {
   profesional: ["cuotas", "adeudos", "evaluaciones"],
-  showcase: ["ensayos", "comunicados", "materiales", "preguntas", "expedientes", "cuotas", "adeudos", "solicitudes", "evaluaciones", "audiciones", "fanzone", "fotos", "vendedores", "preventa", "beneficios"],
+  showcase: ["ensayos", "comunicados", "materiales", "preguntas", "expedientes", "cuotas", "adeudos", "cobros", "solicitudes", "evaluaciones", "audiciones", "fanzone", "fotos", "vendedores", "preventa", "beneficios"],
   taller: ["vendedores"],
   escuela: ["cuotas", "adeudos", "fanzone", "fotos", "vendedores", "preventa", "beneficios"],
 };
 
 /** Nombre de cada página que puede no aplicar (para encenderla en la ficha). */
 export const NOMBRE_PAGINA: Record<string, string> = {
-  cuotas: "Cuotas y recaudación", adeudos: "Adeudos", evaluaciones: "Evaluaciones", ensayos: "Ensayos", comunicados: "Comunicados",
+  cuotas: "Cuotas y recaudación", adeudos: "Adeudos", cobros: "Cobros extra", evaluaciones: "Evaluaciones", ensayos: "Ensayos", comunicados: "Comunicados",
   materiales: "Materiales", preguntas: "Preguntas frecuentes", expedientes: "Expedientes", solicitudes: "Solicitudes",
   audiciones: "Audiciones", fanzone: "Fan Zone", fotos: "Fotos", vendedores: "Vendedores", preventa: "Preventa privada", beneficios: "Beneficios",
 };

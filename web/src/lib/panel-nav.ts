@@ -182,7 +182,7 @@ const GRUPOS: { id: GrupoObra; label: string; secciones: { id: string; label: st
   { id: "resumen", label: "Resumen", secciones: [{ id: "sec-resumen", label: "", items: ["resumen", "ficha"] }] },
   { id: "gente", label: "Equipo y elenco", secciones: [
     { id: "sec-elenco", label: "Elenco", items: ["elenco"] },
-    { id: "sec-integrantes", label: "Integrantes", items: ["expedientes", "cuotas", "adeudos", "solicitudes", "evaluaciones"] },
+    { id: "sec-integrantes", label: "Integrantes", items: ["expedientes", "cuotas", "adeudos", "cobros", "solicitudes", "evaluaciones"] },
     { id: "sec-equipo", label: "Equipo", items: ["equipo", "tareas", "permisos"] },
   ] },
   { id: "ensayos", label: "Ensayos", secciones: [{ id: "sec-ensayos", label: "", items: ["ensayos", "comunicados", "materiales", "preguntas"] }] },
@@ -207,6 +207,8 @@ function paginasObra(a: PanelAccessData, pid: string, mias: Map<string, Tab>): M
   const cobra = mias.has("expedientes") && can(a, pid, "mensualidades.gestionar");
   extra("cuotas", "Cuotas y recaudación", "expedientes/cuotas", cobra);
   extra("adeudos", "Adeudos", "expedientes/adeudos", cobra);
+  // 0202: cobros aparte de la mensualidad (vestuario, fotos, viaje…); aplican en cualquier tipo de obra con elenco.
+  extra("cobros", "Cobros extra", "expedientes/cobros", cobra);
   const edita = mias.has("pagina") && can(a, pid, "obra.editar");
   extra("contenido", "Textos", "pagina/contenido", edita);
   extra("imagen", "Imágenes", "pagina/imagen", edita);
@@ -252,9 +254,9 @@ export function boletosSubtabs(a: PanelAccessData, pid: string): SubTab[] {
   ].filter((t) => t.show).map(({ id, label, path }) => ({ id, label, path }));
 }
 
-// 0173: Ventas en 10 secciones, en el orden en que se trabaja la venta. Ninguna página de antes se pierde: todas
-// quedan dentro de alguna sección (Taquilla y Venta física en Órdenes; Funciones, Zonas, Beneficios, Preventa y
-// Descuentos en Configuración; Hoy, Puerta y Entregas en Acceso). Las rutas no cambian.
+// 0173: Ventas en 11 secciones (Descuentos aparte desde 0201), en el orden en que se trabaja la venta. Ninguna página de antes se pierde: todas
+// quedan dentro de alguna sección (Taquilla y Venta física en Órdenes; Funciones, Zonas, Beneficios y Preventa en
+// Configuración; Hoy, Puerta y Entregas en Acceso). Las rutas no cambian.
 const SECCIONES_BOLETOS: { id: string; label: string; items: string[] }[] = [
   { id: "v-resumen", label: "Resumen", items: ["resumen-venta"] },
   { id: "v-ordenes", label: "Órdenes", items: ["boletos", "taquilla", "venta-fisica"] },
@@ -263,16 +265,18 @@ const SECCIONES_BOLETOS: { id: string; label: string; items: string[] }[] = [
   { id: "v-vendedores", label: "Vendedores y códigos", items: ["vendedores"] },
   { id: "v-instituciones", label: "Instituciones y grupos", items: ["instituciones"] },
   { id: "v-cortesias", label: "Cortesías", items: ["cortesias"] },
+  // Descuentos (códigos y promos) con su propia sección para encontrarlos rápido (antes en Configuración).
+  { id: "v-descuentos", label: "Descuentos", items: ["descuentos"] },
   { id: "v-dinero", label: "Dinero y conciliación", items: ["dinero", "corte"] },
   { id: "v-acceso", label: "Acceso el día de la función", items: ["hoy", "puerta", "vip", "entregas"] },
-  { id: "v-config", label: "Configuración", items: ["plan", "paquetes", "mensajes", "funciones", "mapa", "beneficios", "preventa", "descuentos"] },
+  { id: "v-config", label: "Configuración", items: ["plan", "paquetes", "mensajes", "funciones", "mapa", "beneficios", "preventa"] },
 ];
 const ETIQUETA_BOLETOS: Record<string, string> = {
   funciones: "Funciones y horarios", mapa: "Zonas y mapa", boletos: "Órdenes", preventa: "Preventa privada", vendedores: "Vendedores y códigos",
   instituciones: "Instituciones y grupos",
 };
 
-/** Páginas de Ventas que veo agrupadas en sus 10 secciones (solo las que tienen algo). */
+/** Páginas de Ventas que veo agrupadas en sus 11 secciones (solo las que tienen algo). */
 export function boletosSecciones(a: PanelAccessData, pid: string, conPuerta: boolean): SubTab[] {
   const paginas = new Map(boletosSubtabs(a, pid).map((t) => [t.id, { ...t, label: ETIQUETA_BOLETOS[t.id] ?? t.label }]));
   // "Hoy" junta el día de función para quien lo coordina; quien solo escanea entra directo a Puerta.

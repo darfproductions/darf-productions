@@ -18,6 +18,7 @@ import { AjustesSeccion } from "@/components/panel/AjustesSeccion";
 import { PrintButton } from "@/components/PrintButton";
 import { SeasonSummaryView } from "@/components/panel/SeasonSummaryView";
 import type { SeasonSummary } from "@/lib/season-rules";
+import { CONCEPTOS_CUOTA } from "@/lib/pago-rules";
 
 export const metadata: Metadata = { title: "Reportes" };
 
@@ -53,7 +54,7 @@ export default async function Reportes({ params }: PageProps<"/panel/produccione
     verVentas ? listOrders(id, { todas: true }) : Promise.resolve([]),
     verVentas ? salesSummary(id) : Promise.resolve(null),
     verVentas ? seatCount(id) : Promise.resolve(0),
-    verTaller ? todasLasFilas((a, b) => supabase.from("member_payments").select("monto, concepto, registrado_at").eq("production_id", id).is("anulado_at", null).order("id").range(a, b)) : none,
+    verTaller ? todasLasFilas((a, b) => supabase.from("member_payments").select("monto, concepto, registrado_at").eq("production_id", id).in("concepto", CONCEPTOS_CUOTA).is("anulado_at", null).order("id").range(a, b)) : none,
     verAsist ? supabase.rpc("attendance_summary", { pid: id }) : none,
     verAsist ? supabase.rpc("cast_roster", { pid: id }) : none,
     verAud ? supabase.from("auditions").select("id, titulo, estado, audition_applications!audition_applications_audition_id_fkey(estado)").eq("production_id", id).order("created_at", { ascending: false }) : none,
